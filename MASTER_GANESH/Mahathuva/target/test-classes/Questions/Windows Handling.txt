@@ -1,0 +1,172 @@
+1. How do you handle multiple windows in Selenium?
+In Selenium, you can handle multiple windows using getWindowHandles() method, which returns a 
+set of window handles. You can switch between different windows using switchTo().window(windowHandle).
+
+// Get all window handles
+Set<String> windowHandles = driver.getWindowHandles();
+
+// Switch to the new window
+for (String handle : windowHandles) {
+if (!handle.equals(mainWindowHandle)) {
+driver.switchTo().window(handle);
+// Perform operations on the new window
+}
+}
+
+==========================================================================================================
+2. How do you switch between windows in Selenium?
+You can switch between windows using driver.switchTo().window(windowHandle). The window handle can be 
+retrieved using getWindowHandles().
+
+// Get current window handle
+String mainWindowHandle = driver.getWindowHandle();
+
+// Perform operations that open a new window
+
+// Get all window handles
+Set<String> windowHandles = driver.getWindowHandles();
+
+// Switch to the new window
+for (String handle : windowHandles) {
+if (!handle.equals(mainWindowHandle)) {
+driver.switchTo().window(handle);
+// Perform actions on the new window
+}
+}
+
+==========================================================================================================
+3. How do you close a specific window in Selenium?
+You can close a specific window using driver.close(). However, you need to switch to that window first.
+
+// Switch to the specific window
+driver.switchTo().window(windowHandle);
+
+// Close the window
+driver.close();
+
+// Switch back to the original window
+driver.switchTo().window(mainWindowHandle);
+
+==========================================================================================================
+4. How do you handle pop-up windows (Alerts, Confirmations, and Prompt dialogs) in Selenium?
+You can handle pop-up windows (alert dialogs) using driver.switchTo().alert(). The actions include 
+accepting, dismissing, and getting the text from the alert.
+
+// Switch to alert
+Alert alert = driver.switchTo().alert();
+
+// Accept the alert
+alert.accept();
+
+// Dismiss the alert
+// alert.dismiss();
+
+// Get the text from the alert
+String alertText = alert.getText();
+
+// Send text to a prompt alert
+alert.sendKeys("Input Text");
+alert.accept();
+
+==========================================================================================================
+5. How do you switch to an iframe in Selenium?
+You can switch to an iframe using driver.switchTo().frame(). You can locate the iframe by its index, 
+name, or WebElement.
+
+// Switch by index
+driver.switchTo().frame(0);
+
+// Switch by name or ID
+driver.switchTo().frame("frameName");
+
+// Switch by WebElement
+WebElement frameElement = driver.findElement(By.id("frameId"));
+driver.switchTo().frame(frameElement);
+
+==========================================================================================================
+6. How do you handle a scenario where a new window or popup is opened after clicking a button or a link?
+You can use getWindowHandles() to handle multiple windows or popups. After performing the action that 
+triggers the new window, you can switch to the new window using its window handle.
+
+// Store the main window handle
+String mainWindowHandle = driver.getWindowHandle();
+
+// Click the button/link that opens a new window
+driver.findElement(By.id("buttonId")).click();
+
+// Get all window handles
+Set<String> windowHandles = driver.getWindowHandles();
+
+// Switch to the new window
+for (String handle : windowHandles) {
+if (!handle.equals(mainWindowHandle)) {
+driver.switchTo().window(handle);
+// Perform actions on the new window
+}
+}
+
+==========================================================================================================
+7. How do you close all windows except the main window?
+You can close all windows except the main window by iterating over the window handles and closing the windows that are not the main one.
+// Get main window handle
+String mainWindowHandle = driver.getWindowHandle();
+
+// Get all window handles
+Set<String> windowHandles = driver.getWindowHandles();
+
+// Close all windows except the main window
+for (String handle : windowHandles) {
+if (!handle.equals(mainWindowHandle)) {
+driver.switchTo().window(handle);
+driver.close();
+}
+}
+// Switch back to the main window
+driver.switchTo().window(mainWindowHandle);
+
+==========================================================================================================
+8. How do you wait for a new window or popup to appear in Selenium?
+You can wait for a new window to appear using WebDriverWait along with ExpectedConditions to wait for the window handle to change.
+// Store the current window handle
+String mainWindowHandle = driver.getWindowHandle();
+
+// Click the button to open a new window
+driver.findElement(By.id("openWindowButton")).click();
+
+// Wait for new window to appear
+WebDriverWait wait = new WebDriverWait(driver, 10);
+wait.until(ExpectedConditions.numberOfWindowsToBe(2));
+
+// Switch to the new window
+Set<String> windowHandles = driver.getWindowHandles();
+for (String handle : windowHandles) {
+if (!handle.equals(mainWindowHandle)) {
+driver.switchTo().window(handle);
+// Perform actions on the new window
+}
+}
+
+==========================================================================================================
+9. How do you switch to the parent window from a child window?
+You can switch to the parent window by using the window handle of the parent window, which you can store before switching to the child window.
+// Store the parent window handle
+String parentWindowHandle = driver.getWindowHandle();
+
+// Switch to the child window and perform actions
+
+// Switch back to the parent window
+driver.switchTo().window(parentWindowHandle);
+
+==========================================================================================================
+10. What is the difference between switchTo().window() and switchTo().alert() in Selenium?
+switchTo().window() is used to switch between different browser windows or tabs, while switchTo().alert() is used to switch to alert boxes (popups) that appear on the webpage.
+switchTo().window(): Used for switching between multiple windows.
+switchTo().alert(): Used for switching to alert popups.
+
+// Switching to a new window
+driver.switchTo().window("windowHandle");
+// Switching to an alert popup
+Alert alert = driver.switchTo().alert();
+alert.accept();
+
+==========================================================================================================

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testng-results ignored="0" total="1" passed="1" failed="0" skipped="0">
+  <reporter-output>
+  </reporter-output>
+  <suite started-at="2025-07-05T10:43:03 IST" name="Default suite" finished-at="2025-07-05T10:43:13 IST" duration-ms="10166">
+    <groups>
+    </groups>
+    <test started-at="2025-07-05T10:43:03 IST" name="Default test" finished-at="2025-07-05T10:43:13 IST" duration-ms="10166">
+      <class name="Practice.GooglePopulate">
+        <test-method signature="googlePopulateMethod()[pri:0, instance:Practice.GooglePopulate@692f203f]" started-at="2025-07-05T10:43:03 IST" name="googlePopulateMethod" finished-at="2025-07-05T10:43:13 IST" duration-ms="10039" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- googlePopulateMethod -->
+      </class> <!-- Practice.GooglePopulate -->
+    </test> <!-- Default test -->
+  </suite> <!-- Default suite -->
+</testng-results>

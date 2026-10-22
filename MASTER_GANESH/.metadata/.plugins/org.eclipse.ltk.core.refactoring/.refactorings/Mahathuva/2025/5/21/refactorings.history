@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;MahathuvaPractice/src/test/java/TestngNotes/Definitions.txt&apos; to &apos;Annotations.txt&apos;" description="Rename resource &apos;Definitions.txt&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/test/java/TestngNotes/Definitions.txt" name="Annotations.txt" stamp="1747827550643" updateReferences="true"/>
+</session>

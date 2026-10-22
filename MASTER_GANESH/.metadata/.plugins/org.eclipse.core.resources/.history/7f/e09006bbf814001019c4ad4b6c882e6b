@@ -1,0 +1,38 @@
+package LogicalPrograms;
+
+import org.testng.annotations.Test;
+
+public class ArrayPrograms {
+	@Test
+	public void m1() {
+		String [] marks = {"12","56","55","89"};
+		for(int i=0; i<marks.length; i++) { // 0 to 3 ; 12,56,55,89
+			System.out.println(marks[i]);
+		}
+		
+		for(int i=0; i<=marks.length-1; i++) { // 0,1,2,3; 12,56,55,89
+			System.out.println(marks[i]);
+		}
+		
+		for(int i=1; i<=marks.length; i++) { // 1,2,3,4; 12,56,55,89
+			System.out.println(marks[i-1]);
+		}
+	}
+	
+public void sortTheGivenArray() {
+	int [] number = {6,-9,85,74,0,13,56}; //-9,0,6,13,56,74,85
+	int temp=0;
+	for(int i=0; i<number.length; i++) {
+		for(int j=0; j<number.length; j++) {
+			if(number[i]<number[j]) {
+				temp = number[i];
+				number[i] = number[j];
+				number[j]= temp;
+			}
+		}
+	}
+	
+}
+		
+
+}

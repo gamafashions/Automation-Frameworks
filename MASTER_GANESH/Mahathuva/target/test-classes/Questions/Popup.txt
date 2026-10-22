@@ -1,0 +1,179 @@
+Popup:
+1. what is popup & how to handle popups using selenium?
+A popup is a window or message box that appears on the screen to capture user input or display information. 
+It can be of various types: such as,
+JavaScript Alert/Confirmation/Prompt,
+Browser Popups (e.g., authentication popups),
+Window-based popups (e.g., file upload/download dialog),
+HTML Popups/Modal Dialogs (within the webpage)
+
+Each type requires different strategies. 
+Below are methods for handling various types of popups using Selenium WebDriver.
+1. JavaScript Alerts / Confirmations / Prompts - Use Alert class to interact.
+   JavaScript popups include alerts, confirmation dialogs, and prompt dialogs. 
+   Selenium provides a class called Alert to interact with these types of popups.
+
+ Alert Popup
+ a.Simple Popup
+   Scenario: A simple message with an "OK" button.
+   Steps to handle: Switch to the alert, read the message, and accept it.
+// Switch to alert
+   Alert alert = driver.switchTo().alert();
+
+// Get the text from alert
+   String alertText = alert.getText();
+   System.out.println(alertText);
+
+// Accept the alert
+   alert.accept();
+ 
+ b. Confirmation Popup
+    Scenario: A message with "OK" and "Cancel" buttons.
+    Steps to handle: You can either accept or dismiss the confirmation.
+// Switch to confirmation alert
+    Alert confirmAlert = driver.switchTo().alert();
+
+// Get the text from the confirmation
+   String confirmText = confirmAlert.getText();
+   System.out.println(confirmText);
+
+// Accept the confirmation (click OK)
+   confirmAlert.accept();
+
+// Or dismiss the confirmation (click Cancel)
+   confirmAlert.dismiss();
+ 
+ c. Prompt Popup
+    Scenario: A popup that allows user input.
+    Steps to handle: You can enter text into the prompt and accept it.
+// Switch to prompt alert
+   Alert promptAlert = driver.switchTo().alert();
+
+// Get the text from the prompt
+   String promptText = promptAlert.getText();
+   System.out.println(promptText);
+
+// Enter some text into the prompt
+   promptAlert.sendKeys("Sample Input");
+
+// Accept the prompt
+   promptAlert.accept();
+
+// Or dismiss the prompt
+   promptAlert.dismiss();
+
+2. Modal Popups (HTML/CSS Based) - Treat them like normal web elements.
+Modal popups are built using HTML/CSS/JavaScript and behave like regular web elements. 
+we can handle these using standard Selenium commands such as findElement().
+
+a. Close a Modal Popup
+   Scenario: A modal popup appears with a close or cancel button.
+   Steps to handle: Find the close button or interact with elements inside the modal.
+// Switch to modal by finding the popup element
+   WebElement closeModal = driver.findElement(By.id("closeButton"));
+
+// Click the close button to dismiss the modal
+   closeModal.click();
+
+3. Window-Based popup: (File upload popup)
+A window-based popup is a dialog box that is triggered by the operating system, not the browser, 
+and is not part of the HTML DOM. Examples include file upload dialogs, authentication windows, 
+and print dialogs. Since Selenium WebDriver can only interact with web elements inside the browser, 
+it cannot handle window-based popups directly. To handle them, we use external tools like Robot Class, 
+AutoIt, or Sikuli.
+The Robot Class in Java (java.awt.Robot) is used to simulate keyboard and mouse actions, which helps us 
+interact with OS-level popups like file upload dialogs, which Selenium can't control directly.
+
+Step-by-Step Flow:
+Click the upload button in the browser.
+File chooser (OS popup) appears.
+Use Robot class to paste the file path and press Enter.
+
+Use Robot to paste path and press Enter:
+Robot robot = new Robot();
+// CTRL + V (paste)
+robot.keyPress(KeyEvent.VK_CONTROL);
+robot.keyPress(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_CONTROL);
+
+// Press Enter
+robot.keyPress(KeyEvent.VK_ENTER);
+robot.keyRelease(KeyEvent.VK_ENTER);
+
+4. Browser Notifications - Use options to disable them at startup.
+Browser notifications are system-level popups. These are harder to handle directly using Selenium, 
+but you can either:
+
+ Disable notifications in the browser settings when launching WebDriver.
+ Use browser-specific options to block notifications.
+a. Disabling Notifications in Chrome
+   ChromeOptions options = new ChromeOptions();
+   options.addArguments("--disable-notifications");
+   WebDriver driver = new ChromeDriver(options);
+ 
+b. Disabling Notifications in Firefox
+   FirefoxOptions options = new FirefoxOptions();
+   options.addPreference("dom.webnotifications.enabled", false);
+   WebDriver driver = new FirefoxDriver(options);
+   
+5. Authentication Popups (HTTP Basic Auth) - Pass credentials in the URL.
+Authentication popups often ask for username and password before entering the site. 
+These can be handled by embedding credentials in the URL.
+
+Example:
+driver.get("https://username:password@www.example.com");
+
+6. File Upload Dialogs - Send file path directly to input element.
+File upload dialogs are native system windows. However, if the file upload field is a normal HTML element 
+(<input type="file">), you can interact with it directly by sending the file path.
+
+WebElement uploadElement = driver.findElement(By.id("uploadFile"));
+uploadElement.sendKeys("C:\\path\\to\\file.txt");
+Summary of Steps for Handling Popups:
+JavaScript Popups: Use Alert class to switch, accept, or dismiss alerts.
+HTML/CSS Popups (Modals): Locate and interact with elements inside the modal using standard Selenium methods.
+Window-Based Popups: Switch between windows using getWindowHandles() and switchTo().window().
+Browser Notifications: Disable them via browser options.
+Authentication Popups: Include credentials in the URL (for basic authentication).
+File Uploads: Use sendKeys() with file paths for HTML file inputs.
+ 
+7. Brower window based popup: (New Window/Tab):  getWindowHandles() and switchTo().window()
+When a popup opens in a new browser window/tab, handle it using getWindowHandles().
+
+(New Tab/Window) - Use getWindowHandles() and switchTo().window().
+When a popup opens in a new browser window or tab, Selenium allows you to handle multiple windows 
+through window handles.
+
+a. Switch to New Window
+   Scenario: A popup opens in a new browser window or tab.
+   Steps to handle: Get all window handles, switch to the new window, perform actions, and switch back.
+// Get the main window handle
+   String mainWindow = driver.getWindowHandle();
+
+// Trigger the popup (e.g., by clicking a button that opens a new window)
+   driver.findElement(By.id("popupButton")).click();
+
+// Get all window handles
+   Set<String> allWindows = driver.getWindowHandles();
+
+// Switch to the new window
+   for (String window : allWindows) {
+   if (!window.equals(mainWindow)) {
+   driver.switchTo().window(window);
+   break;
+   }
+   }
+
+// Perform actions in the new window
+   System.out.println("Title of new window: " + driver.getTitle());
+
+// Close the new window
+   driver.close();
+
+// Switch back to the main window
+   driver.switchTo().window(mainWindow);
+
+
+
+ 

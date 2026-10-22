@@ -1,0 +1,158 @@
+Actions:
+
+1. What is the purpose of the Actions class in Selenium? 
+Can you tell me what the Actions class in Selenium is used for?
+The Actions class is used to handle mouse and keyboard actions like mouse hover, right-click, double-click, 
+drag and drop, click and hold, keyup, keydown, etc., which are not possible with basic WebDriver commands. 
+When basic methods like WebElement.click() or sendKeys() if don’t behave as expected — 
+for example, when a button needs to be hovered before clicking, we can use the Actions class to perform 
+those steps properly.
+
+2. Actions Methods : 
+Mouse Actions in Selenium:
+1. click() : performs click action 
+2. doubleClick(): Performs double click on the element 
+3. clickAndHold():Performs long click on the mouse without releasing it 
+4. dragAndDrop(): Drags the element from one point and drops to another 
+5. moveToElement(): Shift the mouse pointer to the element 
+6. contextClick(): To Perform right-click on the mouse 
+7. ScrollToElement() : To perform scrolling functions but not recommended
+
+Keyboard Actions in Selenium:
+keyUp(): Performs key release // examples : shift,fn, ctrl,alt
+keyDown():Performs keypress without release
+sendKeys(): Sends a series of keys to the element
+
+3. How do you perform a mouse hover using the Actions class?
+We use moveToElement() from the Actions class to perform a mouse hover over a web element in Selenium.
+Actions action = new Actions(driver);
+action.moveToElement(element).perform();
+
+4. How do you right-click on a web element using Actions class?
+To right-click on a web element in Selenium, use the contextClick() method from the Actions class.
+Actions action = new Actions(driver);
+action.contextClick(element).perform();
+
+5. How do you perform double-click using Actions class?
+We use the doubleClick() method of the Actions class to perform a double-click on a web element in Selenium.
+Actions action = new Actions(driver);
+action.doubleClick(element).perform();
+
+6. How do you perform drag and drop using the Actions class?
+We use dragAndDrop(source, target) method of the Actions class to drag one element and drop it onto another 
+in Selenium.
+Actions action = new Actions(driver);
+action.dragAndDrop(sourceElement, targetElement).perform();
+
+7. How do you click and hold an element using Actions class?
+The clickAndHold() method is used to click on an element without releasing the mouse button in Selenium.
+Actions action = new Actions(driver);
+action.clickAndHold(element).perform();
+
+8. What is the difference between build() and perform() methods in Actions class?
+perform():
+Use this when we have a single action.It directly executes the action.
+Actions actions = new Actions(driver);
+actions.moveToElement(element).perform();
+
+build().perform():
+Use this when we want to do the sequence of multiple actions like mouseHover and click and then execute 
+them all at once. 
+action.moveToElement(el).click().build().perform();
+
+9. Can we chain multiple actions using the Actions class?
+Yes, we can chain multiple actions using the Actions class in Selenium.
+It allows us to perform a sequence like move to element → click → double-click → send keys, all in a 
+single flow.
+Actions actions = new Actions(driver);
+actions.moveToElement(element).click().sendKeys("Test").build().perform();
+
+10. How do you simulate pressing the Shift key using the Actions class?
+To simulate pressing the Shift key using the Actions class, we use keyDown() and keyUp() methods.
+Actions action = new Actions(driver);
+action.keyDown(Keys.SHIFT).sendKeys("selenium").keyUp(Keys.SHIFT).perform();
+
+11. How do you move the mouse by offset using the Actions class?
+To move the mouse by a specific offset (x, y) using the Actions class, we use the moveByOffset(x, y) method.
+Actions action = new Actions(driver);
+action.moveByOffset(100, 50).click().perform();
+Moves the mouse pointer by 100 pixels right and 50 pixels down from the current position and clicks.
+
+12. How do you send keys to an element using the Actions class?
+To send text to an input field using the Actions class, we use the sendKeys() method.
+It simulates typing like a real user.
+Actions actions = new Actions(driver);
+actions.sendKeys(element, "Hello World").perform();
+
+13. How to use enum (Keys) with sendKeys() in the Actions class?
+We can use the Keys enum with sendKeys() to simulate special keyboard keys like Enter, Tab, Shift, etc., 
+using the Actions class.
+Actions actions = new Actions(driver);
+actions.sendKeys(Keys.ENTER).perform();  // Presses Enter key
+actions.sendKeys(element, Keys.TAB).perform();  // Sends Tab to the element
+
+
+14. Why is Keys an enum?
+Keys is an enum in Selenium that represents keyboard keys (like ENTER, SHIFT, CTRL, etc.). 
+Enums provide a type-safe way to represent constants and prevent typos, making your code more reliable and 
+readable.
+
+15. How to explain method overloading with sendKeys() in Selenium?
+Method overloading means having multiple methods with the same name but different parameters.
+In Selenium, the sendKeys() method is overloaded — it has different versions based on what input we give.
+This is a classic example of compile-time polymorphism in Java.
+
+Examples:
+WebElement.sendKeys(String keysToSend):
+WebElement input = driver.findElement(By.id("username"));
+input.sendKeys("java");
+
+Actions.sendKeys(CharSequence keysToSend):
+Actions action = new Actions(driver);
+action.sendKeys("java").perform();
+
+Actions.sendKeys(WebElement element, CharSequence keysToSend):
+WebElement input = driver.findElement(By.id("username"));
+Actions action = new Actions(driver);
+action.sendKeys(input, "java").perform();
+
+Each version is overloaded:
+Same method name sendKeys()
+Different parameters (e.g., with or without WebElement)
+Different behavior/context
+
+16. Actions act = new Actions (driver) - why we need pass driver?
+In Selenium, the Actions class cannot directly touch the browser. 
+It needs the driver to know which browser to act on — because driver is the one that opened and 
+owns the browser session.
+
+17. moveByOffset?
+When you're doing drag-and-drop actions using Selenium's Actions class, sometimes methods like 
+dragAndDropBy() don't work properly — especially if the web element wasn't correctly focused or 
+interacted with before the drag starts. In such cases, using a manual approach with clickAndHold() and 
+moveByOffset() gives more control and tends to work better.
+Actions actions = new Actions(driver);
+actions.clickAndHold(sourceElement)
+       .moveByOffset(100, 0)   // Move 100 pixels horizontally
+       .release()
+       .perform();
+This manually clicks the element, moves it by an offset, and then releases it — a workaround for 
+flaky dragAndDropBy() behavior.
+
+18. Slider Function?
+In Selenium, sliders (like volume controls, price filters, etc.) are UI elements that users can drag 
+left or right. We can simulate this using the Actions class — especially with methods like 
+clickAndHold(), moveByOffset(), and release().
+WebElement slider = driver.findElement(By.id("slider"));
+Actions actions = new Actions(driver);
+actions.clickAndHold(slider)     // Click on the slider
+       .moveByOffset(50, 0)      // Move it 50 pixels to the right
+       .release()                // Release the mouse
+       .perform();               // Execute the action
+
+
+
+
+
+
+

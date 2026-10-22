@@ -1,0 +1,115 @@
+Selenium WebDriver Advantages: 
+* Selenium WebDriver is a popular open-source Tool 
+* It is used for web based applications automation testing  
+* Its supports different programming languages such as Java, JavaScript, C#, Python, etc. 
+* Its supports different browsers such as EDGE, CHROME, FIREFOX,SAFARI etc. 
+* if any suggestions doubts clarity needs we can get support from Selenium community. 
+*E2E testing 
+*Framework Integration 
+*UI, Functional (SFT) Testing 
+      
+Top Alternators: 
+* Cypress   -- Cypress is an open-source automation testing tool 
+* Playwright -- Playwright is an open-source automation testing tool developed by Microsoft contributors. 
+      
+* TOSCA -- paid version 
+* Low code platform 
+* In-build methods 
+      
+
+Selenium WebDriver Architecture 3 & 4: 
+*  Selenium 3 Architecture 
+*  Version 3.141.59 
+        
+*  Selenium 4 Architecture 
+*  Oct 2021 
+*  Current version 4.24.0 Aug 2024 
+*  Project version 4.18.1 
+      
+vulnerability: 
+A vulnerability in dependency means a security issue that can affect a software product. 
+While choosing dependency , we have to avoid to select the vulnerable version 
+
+Difference between Selenium 3 & Selenium 4:    
+The communication between Selenium Library and Driver follows Json Wire Protocol in Selenium 3.  
+Whereas in Selenium 4 follows W3C. 
+JSON Wire Protocol is used to encode and decode the requests and responses between Client and Server.  
+All the browser drivers and the browsers in Selenium 4 architecture follow W3C Protocol .  
+The communication between the client  libraries and the browser drivers made easy and more stability. 
+
+Components of Selenium 
+Selenium IDE 
+Selenium RC
+Selenium WebDriver 
+Selenium Grid 
+ 
+Selenium IDE: 
+It is used  to record the user interactions in the browser and play them as automated tests .  
+
+Selenium RC 
+Selenium RC was built to automate the web application testing across different browsers and platforms. 
+
+Selenium WebDriver: 
+It is a powerful and enhanced version of Selenium RC. 
+WebDriver communicates with browsers directly with the help of  native methods 
+WebDriver works closely with Selenium IDE and Selenium Grid resulting in reliable test 
+
+Selenium Grid 
+It is a proxy server and it allows to run tests in parallel on multiple machines. 
+
+Driver initialization: 
+Java Project 
+Type – 01:  
+System.setProperty("webdriver.chrome.driver","driverpath"); 
+WebDriver driver = new ChromeDriver(); 
+
+Maven Project : 
+Type – 02: (In Selenium 3) 
+WebDriverManager.ChromeDriver().setup(); 
+WebDriver driver = new ChromeDriver(); 
+
+Type – 03: (In Selenium 4) 
+WebDriver driver = new ChromeDriver(); 
+ 
+Selenium 4 Advantages: 
+Available Methods for relative locator in Selenium 4: 
+Relative Locators: 
+The RelativeLocators class in Selenium provides five methods to locate elements: 
+above(): Locates an element that is above the specified element. 
+below(): Locates an element that is below the specified element. 
+toLeftOf(): Locates an element that is to the left of the specified element. 
+toRightOf(): Locates an element that is to the right of the specified element. 
+near(): Locates an element that is within a certain proximity (50px by default) of the specified element. 
+
+2. Improved Selenium Grid 
+New Grid Architecture: Selenium Grid now supports a fully distributed mode, allowing multiple nodes 
+to be run independently. 
+Support for Docker: Simplified setup using Docker containers for running Grid. 
+Observability Features: Provides built-in dashboards for monitoring Grid status and session details. 
+Declarative YAML Configuration: Easier to configure the Grid using YAML files. 
+
+Shadow DOM Handling: 
+Selenium 4 introduces enhanced methods to handle iframes and shadow DOM elements, which are common in 
+modern web applications. 
+
+New WebDriver Commands 
+Action APIs Enhancements: More refined APIs for handling complex actions like drag-and-drop, keyboard 
+shortcuts, and multi-touch gestures. 
+Deprecation of Legacy Features 
+Legacy features and APIs (e.g., the DesiredCapabilities class) have been replaced with more intuitive 
+alternatives, like Options classes, leading to cleaner and more modern code. 
+
+Driver.switchTo().newWindow(WindowType.WINDOW); 
+Driver.switchTo().newWindow(WindowType.TAB); 
+Duration.ofSeconds(); 
+Capture screenshot for specific web element. 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 

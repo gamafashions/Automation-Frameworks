@@ -1,0 +1,116 @@
+Topics:
+1.  Actions
+2.  Alert
+3.  Chrome Options
+4.  Select - Dropdown
+5.  Exceptions
+6.  Frames
+7.  JavascriptExecutor 
+8.  Popup  
+9.  Remote WebDriver Class
+10. Robot 
+11. Selenium Architecture 
+12. Selenium Methods
+13. Slider Function
+14. TakeScreenshot
+15. Waits
+16. WebDriver Methods
+17. WebElement
+18. Web Table
+19. Windows Handling 
+20. Xpath
+21. Css Selector
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

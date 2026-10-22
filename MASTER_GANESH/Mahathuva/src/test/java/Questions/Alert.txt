@@ -1,0 +1,65 @@
+Alert:
+
+1. What is Alert?
+Alert is a JavaScript popup.It blocks the user action. without handling Alert we can't do any action.
+It is kind of information or permission to perform that operation.
+we can't inspect Alert window.
+
+Types of Alert:
+1.simple Alert - OK button
+2. confirm Alert - ok  & cancel button
+3. prompt Alert -- have to provide some prompt(type some info)
+
+2. How to handle Alert?
+How do you handle JavaScript alerts, confirms, and prompts in Selenium?
+Use driver.switchTo().alert() and methods like accept(), dismiss(), and sendKeys() for prompts.
+
+3. How do you verify the text present in an alert box?
+Use alert.getText() and compare it with the expected value using assertions.
+
+4. How do you handle alerts when they appear unexpectedly during a test?
+When an alert appears unexpectedly during a test, we use a try-catch block to check and handle it safely 
+without failing the test.
+try {
+    Alert alert = driver.switchTo().alert();  // Switch to alert
+    alert.accept();  // Or alert.dismiss() depending on your needs
+} catch (NoAlertPresentException e) {
+    // No alert is present, continue with the test
+    System.out.println("No alert present. Continuing with the test execution.");
+} catch (UnhandledAlertException ua) {
+    // Handle the case where an alert is present but not handled
+    Alert alert = driver.switchTo().alert();
+    alert.accept();  // Or alert.dismiss() depending on your needs
+    System.out.println("Handled unhandled alert.");
+}
+
+5. What is the difference between dismiss() and accept() methods in handling alerts?
+accept() clicks OK, while dismiss() clicks Cancel.
+
+6. How do you enter text into a prompt alert and accept it?
+To enter text into a prompt alert, use sendKeys() to type the input, then accept() to submit it.
+Alert alert = driver.switchTo().alert();
+alert.sendKeys("Test Input");
+alert.accept();
+
+7. Can you interact with alerts using WebDriverWait? How?
+Yes, we can interact with alerts using WebDriverWait. This is useful to wait for the alert to be present 
+before interacting with it, avoiding exceptions if the alert hasn't appeared yet.
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.alertIsPresent());
+driver.switchTo().alert().accept();
+
+8. What exception is thrown when there’s no alert present and switchTo().alert() is called?
+NoAlertPresentException
+
+9. How to check if an alert is present before interacting with it?
+To check if an alert is present before interacting with it, use a try-catch block to handle 
+the potential NoAlertPresentException.
+
+10. Can we handle alerts using Actions class?
+No, JavaScript alerts are browser popups, not HTML elements, so only Alert interface can handle them.
+
+11. What are the types of alerts you’ve worked with in Selenium?
+Simple alert (alert()), Confirmation alert (confirm()), Prompt alert (prompt()).
+
+

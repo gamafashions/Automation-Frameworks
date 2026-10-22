@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Ganesh_Cucumber_Automation_Parallel__TestNG&apos; to &apos;Ganesh_Automation_Parallel_Execution&apos;" description="Rename resource &apos;Ganesh_Cucumber_Automation_Parallel__TestNG&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/Ganesh_Cucumber_Automation_Parallel__TestNG" name="Ganesh_Automation_Parallel_Execution" stamp="1735794824378" updateReferences="true"/>
+</session>

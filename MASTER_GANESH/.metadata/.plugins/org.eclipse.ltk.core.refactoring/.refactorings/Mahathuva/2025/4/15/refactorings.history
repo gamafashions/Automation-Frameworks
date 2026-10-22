@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename compilation unit &apos;Practice.FindMinNuminArray.java&apos; to &apos;LogicalProgramForArray.java&apos;&#x0D;&#x0A;- Original project: &apos;MahathuvaPractice&apos;&#x0D;&#x0A;- Original element: &apos;Practice.FindMinNuminArray.java&apos;&#x0D;&#x0A;- Renamed element: &apos;Practice.LogicalProgramForArray.java&apos;" description="Rename compilation unit &apos;FindMinNuminArray.java&apos;" flags="2" id="org.eclipse.jdt.ui.rename.compilationunit" input="/src\/test\/java=/optional=/true=/=/maven.pomderived=/true=/=/test=/true=/&lt;Practice{FindMinNuminArray.java" name="LogicalProgramForArray.java" references="false" stamp="1744275472158" version="1.0"/>
+</session>

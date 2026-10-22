@@ -1,0 +1,30 @@
+Over 30 years experience, Synergy is a solution integrator in the construction and property mgmt industry. 
+Synergy supplies both accounting and operational software module, forecasting software and end-to end services
+like project mgmt module over 400 customers.
+So I have worked for Bunnings Warehouse which is the top retail services in Australia. I was involved in 
+invoice mgmt module. We have many modules in it, like merc invoice, credit memo, debit memo, distributed 
+wright off. My last project was create merc invoice, for that first i have to launch the url,
+
+
+(I worked in a retail domain and creating invoices like merc invoice, credit memo, debit memo and 
+distribution write off. My last project was create merc invoice, for that first i have to launch the url,)
+
+then the home page will be displayed. Then I will click the eProcurement button, then the new window called 
+Timberline Export will be open. In that window I will click Timberline Export button. It will lead to the 
+another window and there are 4 menus will be displayed called Job cost, Approved Invoices, PC Direct Cost and 
+Accounts Receivable. For all the four menu, the process will be the same. For example, if we click the 
+Job Cost, there is a plus icon will be displayed. If I click the plus button, the form will be open. In that
+form I need validate, whether I have Original Order Header, Original Order Header Detail, Change Order Header
+and Change Order Header Detail. So once validated everything, i need to verify whether the Original Order
+Header and Change Order Header have the status as only selected for export or any error. If we have any error 
+status, i will go to DB and remove the duplicate data for the specific user. Again I will come to the form 
+click generate batch button. Once batch is created i will validate the file name, date and time. 
+
+Then I will go to another module called Timberline Import. In that module I need to click PO/Subcontract Order 
+button and the dialog box will open. I will select the file from FilesFromProjectCentre and then I will click 
+Ok and start button. Then a small popup will display and it says completed Normally. Then I will go to History 
+and check if there are any errors is there. If I have any error, I will go to DB and delete the duplicate 
+records for the specific users. Then come to Invoices Approval page and choose the specific file and click 
+ok and start button again. The popup window will be display and it says completed normally. The whole process 
+purpose is, we are creating merc invoice.
+

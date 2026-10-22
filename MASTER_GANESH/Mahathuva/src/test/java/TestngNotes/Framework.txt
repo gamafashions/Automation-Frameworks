@@ -1,0 +1,80 @@
+Framework:
+It is a structured approach in software testing. It explains how tests are written, executed, and reported.
+	
+Types of Framework in Industry
+1.TDD (Test-Driven Development) 	-- TestNG,Junit
+2.BDD (Behavior-Driven Development) -- Cucumber
+
+HYBRID Framework:(TDD+BDD)
+1.Cucumber (Cucumber+TestNG+Junit) - Hybrid Framework
+2.TestNG  (Cucumber+TestNG) - Hybrid Framework
+3.Junit  (Cucumber+Junit) - Hybrid Framework
+4.Robot
+	
+TDD (Test-Driven Development):
+Test-Driven Development (TDD) is a software development methodology.
+Test cases will be written before the actual code written. 
+The goal of TDD is to ensure that the function works as expected by writing enough code.
+	
+BDD (Behavior-Driven Development):
+BDD is an extension of TDD and it focuses on the behavior of the system from a user’s perspective.
+BDD uses simple, natural language to describe the behavior of an application, making it easier to understand 
+for both technical and non-technical stakeholders (such as developers, testers, and business analysts).
+The goal is to ensure that the software meets the user’s needs and expectations.
+	
+TestNG:
+1. TestNG is a testing framework for Java
+2. The "NG" in TestNG stands for "Next Generation
+3. It is more powerful and flexible than JUnit
+4. It is used primarily for unit testing, integration testing, functional testing, and end-to-end testing 
+in Java applications.
+5. Parallel Execution, Parameterized Testing, Grouping of Tests, Test Reports, Data-Driven Testing
+Exception Testing: You can specify that a particular test method is expected to throw a certain type of 
+exception, making it easier to test for exceptions in code.
+Example: @Test(expectedExceptions = ArithmeticException.class)
+==============================================================================================================
+TestNG Workflow
+1. Set Up TestNG
+a.Add TestNG dependency to your project using a build tool like Maven or Gradle.
+b.Add TestNG Pluggin in our IDE like Eclipse, IntelliJ.
+
+2. Write Test Cases
+Create a test class and annotate methods with TestNG annotations like:
+@Test – Marks a method as a test method.
+@BeforeMethod, @AfterMethod – Execute before or after each test method.
+@BeforeClass, @AfterClass – Execute once before or after all methods in the class.
+@BeforeSuite, @AfterSuite – Execute before or after all tests in the suite.
+
+4.Write Automation Scripts inside the TestCases :
+Integrate with tools like Selenium, Appium, or REST-assured for web, mobile, and API automation.
+
+5. Create testng.xml File
+
+6. Execute Tests
+a.Run tests via:IDE (e.g., Run testng.xml or the test methods).
+b.Command Line using testng testng.xml.Build tools like Maven (mvn test).
+
+7. generate Reports(if external reports needs)
+a.TestNG generates default HTML and XML reports after execution.
+b.For advanced reporting, integrate libraries like Extent Reports or Allure.
+
+8. Integrate with CI/CD(Jenkins)
+a.Add TestNG to CI/CD pipelines for automated test execution (e.g., Jenkins, GitHub Actions).
+==============================================================================================================
+Choosing a Right Framework
+The choice of framework depends on:
+1.Client Requirements:Analyse Client Requirements Carefully
+2.Application type :Web based, mobile, API
+3.Tool Selection :{Selenium,Appium,Rest Assurred}
+4.Programming language Selection: Language Selection (Java,Phythen,Ruby,C#)
+5.Framwork Selection: TestNG,Cucumber,Phytest,Karate,Robot
+6.Team Selection : Based on Tools & Language Expertise
+7.CI/CD and scalability needs : Jenkins
+Each tool has its strengths, and combining tools is often the best approach for comprehensive automation.
+==============================================================================================================
+	
+
+	
+	
+	
+	

@@ -1,0 +1,10 @@
+Enum:
+Enum(Enumeration) is a special data type in Java used to define a set of named constant values.
+Ex:
+days, directions, status codes.
+
+1. Enum constants are final, it cannot be changed once defined.
+2. It is type safe, because we cannot assign invalid values accidently.
+3. Enum can have fields and constructors.
+4. We cannot extend Enum in another class.
+5. It is in java.lang.Enum package.

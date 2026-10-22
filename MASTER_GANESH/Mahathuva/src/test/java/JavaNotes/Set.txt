@@ -1,0 +1,50 @@
+Set:
+Set is a child interface of the collection.
+1. Value based.
+2. It never allows duplicate. (which means if we have duplicates, it will take the 1st value of the duplicate)
+3. No fixed size.
+4. Runtime memory allocation.
+5. It support only enhanced for loop. (Set supports iteration using enhanced for loop, Iterator.)
+6. We can store both similar and dissimilar data type.
+7. It has pre-defined methods.
+8. It supports only object (non-primitive).
+9. Value stored in random order for HashSet, Insertion order for LinkedHashSet and Ascending order based on
+   ascii value or natural order for TreeSet.
+
+Implementing classes:
+1. HashSet
+2. LinkedHashSet
+3. TreeSet
+
+HashSet:
+1. It allows only one null value
+2. Fast for add, remove, and search
+3. It maintains random order
+4. We can store dissimilar datatype
+5. default capacity (size) is 16. growable size is 75%
+
+LinkedHashSet:
+1. It allows only one null value
+2. Fast for add, remove, and search 
+3. It maintains insertion order
+4. We can store dissimilar datatype
+5. default capacity (size) is 16. growable size is 75%
+
+TreeSet:
+1. It never allows null values (if we adding null, it will throw NullPointerException). 
+2. It  maintains ascending order of the ascii value which natural sort order.
+3. It allows only similar data type, if we give dissimilar data type, it will throw ClassCastException.
+
+Methods:
+1. add			-	to add the value.
+2. addAll		-	add all elements from one collection (like another list or set) into the current Set.
+3. contains		-	to check whether the values have or not.
+4. isEmpty		-	to check whether the set is empty or not.
+5. remove		-	removes the item from the set.
+6. removeAll	-	compare the 2 set and remove the common values in 1st set and keep the remaining values 
+					in the 1st set.
+7. retainAll	-	compare the 2 set and keep the common values in the 1st set and remove the uncommon 
+					values from the 1st set.
+8. size			-	to know the count or length in the set.
+9. clear		-	delete all the value from the set.
+10. toArray		-	Converts the set into an array.

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Mahathuva/src/test/java/CucumberNotes/Framework.txt&apos; to &apos;CucumberFramework.txt&apos;" description="Rename resource &apos;Framework.txt&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/test/java/CucumberNotes/Framework.txt" name="CucumberFramework.txt" stamp="1748686104839" updateReferences="true"/>
+</session>

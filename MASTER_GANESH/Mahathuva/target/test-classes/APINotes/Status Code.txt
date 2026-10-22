@@ -1,0 +1,379 @@
+2XX: for Successful response
+200 - indicates OK (for successful response)
+The request was successful, and the server returned the requested data. 
+200 status code can be used with GET, PUT, PATCH, POST(rare) request.
+
+if we want to add more filter we can use post  
+
+201 - indicates Created 
+The request was successful, and a new resource was created.
+201 status code can be used with  POST and PUT request.
+
+202 - indicates Accepted - (This code Rarely used) i am not facing this.
+The request has been accepted for processing, but the processing is not complete yet. 
+202 status code can be used with PUT request.
+
+203 - indicates Non-Authoritative Information
+The request was successful, but the returned metadata is from a local or third-party copy, 
+not the original server.
+
+204 - indicates No Content
+The request was successful, but there is no content to send back.
+204 status code commonly used for DELETE requests.
+
+When the Client send the request to delete the resource from the server, if deleted successfully it will 
+return 204 status code. 
+
+//205 - Reset Content
+The server successfully processed the request and asks the client to reset the view.
+
+//206 - Partial Content
+The server is delivering only part of the resource due to a range header sent by the client 
+(used in resumable downloads).
+
+
+3XX: Redirection Status Codes
+301 - Moved permanently
+The url of the requested resource has been changed permanently and the new url is given in the response.
+
+302 - found
+Resource is temporarily at another URL — original URL should be used for future requests.
+
+4XX: Client Side Errors
+400 - Bad Request
+The server couldn’t understand the request due to invalid syntax or data. 
+
+401	- Unauthorized
+Authentication is required (missing or wrong token). 
+You are a authenticated person(you have valid user name & password), but you missed to provide authorization
+(token) or wrong token (token expired) provided. 
+
+403	- Forbidden
+You’re authenticated but not authorized to access the resource. 
+
+404 - Not Found
+Resource doesn't exist at the given URL.
+
+405 - Method Not Allowed
+Used HTTP method is not supported for the request (e.g., DELETE when only GET is allowed).
+
+
+406 - Not Acceptable
+Requested resource is not available in acceptable format (e.g., content negotiation failure).
+
+409 - Conflict
+Request conflict with current state (e.g., duplicate entry). 
+
+415 - Unsupported Media Type
+Server cannot process the media format (e.g., sending XML when only JSON is supported).
+
+429 - Too Many Requests
+The user has sent too many requests in a given amount of time (rate limiting). 
+for example per day ,you are allowed to create 1000 new user, when you are trying to create 1001 user , 
+it will through 429 - Too many requests 
+
+//422	Unprocessable Entity
+Validation failed; request is syntactically correct but semantically wrong.
+
+Rarely used:
+//402 - Payment Required - I am not faced this error
+
+5XX - Common Server Side Error
+
+500 Internal Server Error (Server crashed )
+This error is generic, Something went wrong on the server-side.
+1.Database connection failed 
+2. API Crashes on a Request 
+  
+501 Not Implemented 
+The request method is not supported by the server and not yet implemented 
+(The methods that only supported by the servers are required.) 
+
+502 Bad Gateway (Invalid response) 
+Server acting as a gateway received an invalid response. 
+“One server tried to talk to another server on your behalf, but the second one gave back a bad or no response. 
+For example payment provider doesn’t respond properly: 
+Maybe their servers are down 
+Maybe they’re slow and timeout 
+Maybe they send back a invalid response 
+  
+503 Service Unavailable (Server down) 
+Server is temporarily unavailable (maybe under maintenance). 
+
+504 Gateway Timeout 
+This error response is given when the server cannot get a response in time. 
+  
+505 HTTP Version Not Supported 
+The HTTP version used in the request is not supported by the server. 
+==============================================================================================================
+How Use PUT?
+The client knows the product_id and wants to ensure the product is created or replaced at that exact ID.
+PUT is idempotent – sending the same request multiple times won’t create duplicates.
+
+Example: Add a Product
+Endpoint: PUT /api/products/12345
+Request Body (JSON):
+{"name": "Wireless Mouse",
+"description": "Ergonomic wireless mouse with adjustable DPI.",
+"price": 25.99,
+"currency": "USD",
+"stock": 100,
+"category": "electronics",
+"brand": "TechNova" } 
+
+Explanation:
+If product 12345 doesn’t exist, this request creates it.
+If it already exists, this request replaces the current product data.
+
+Response:
+If Created (201 Created):
+{"message": "Product created successfully","product_id": "12345" } 
+
+If Replaced (200 OK):
+{"message": "Product updated successfully","product_id": "12345" }
+==============================================================================================================
+Real-Time Example for 202 Accepted in an eCommerce App
+Scenario: Asynchronously Updating Product Inventory
+Let’s say the product inventory is updated in an external warehouse system, which takes time to process. 
+You want to allow the client to initiate the update but not block until it's done.
+Example: Update Inventory via PUT
+Endpoint:
+PUT /api/products/12345/inventory
+Request Body:
+{"stock": 150 } 
+Server Behavior:
+Validates the request.
+Initiates an async task to update inventory in the warehouse backend.
+Returns 202 Accepted immediately, signaling that the request has been received but is not yet complete.
+Response (202 Accepted):
+{"message": "Inventory update accepted. Processing in progress.","status_url": "/api/operations/78910/status" } 
+The status_url lets the client poll or subscribe to updates to check the result later.
+Follow-Up (Optional):
+Client can call:
+GET /api/operations/78910/status
+Response:
+{"status": "completed","result": "success" } 
+When to Use 202:
+Use 202 Accepted with PUT when:
+The operation is long-running or offloaded to a background job.
+You want the client to know the request is valid and will be processed, but the result is not immediate.
+==============================================================================================================
+What is 203 Non-Authoritative Information?
+The 203 status code means:
+The server successfully processed the request, but is returning information that may come from a third-party 
+source and is not the original authoritative content.
+Real-Time eCommerce Example
+Scenario: Product Details Served from a Caching Proxy or Aggregator
+Suppose your eCommerce API fetches product data from an external product catalog service, such as a third-party 
+supplier or distributor, and modifies or filters some of the fields before returning it to the client.
+Example Request:
+Client sends:
+GET /api/products/12345
+Backend Behavior:
+Your API proxy fetches the product from the supplier API.
+It filters out sensitive internal pricing or adds your platform-specific metadata.
+It responds with a modified version of the product resource.
+Response:
+Status: 203 Non-Authoritative Information
+Body:
+{"name": "Wireless Mouse",
+"description": "Ergonomic wireless mouse with adjustable DPI",
+"price": 27.99,
+"currency": "USD",
+"available": true,
+"source": "external_supplier" } 
+Why Use 203 Here?
+The original data came from an external source (e.g. supplier-api.com).
+Your server modified or filtered it before returning.
+You want the client to know that the data is not fully original or authoritative.
+When to Use 203 in eCommerce:
+Serving proxy responses from third-party inventory or catalog services.
+Returning sanitized or localized data from an upstream system.
+Indicating that the source of truth lies elsewhere.
+Note: Many APIs today just use 200 OK even in these cases, but 203 can be useful for transparent data pipelines 
+or proxy-aware systems.
+==============================================================================================================
+Real-Time eCommerce Scenario for 200 OK with POST
+Scenario: Submitting a Search Form or Filter Request
+Imagine a user is searching for products using various filters (like category, price range, brand, etc.). 
+Instead of using GET with query parameters (which can be long and unwieldy), your API allows sending a POST 
+request with a JSON body.
+Example: Product Search
+Endpoint:
+POST /api/products/search
+Request Body:
+{"category": "electronics","price_min": 50,"price_max": 300,"brand": "TechNova" } 
+Server Behavior:
+Processes the filters.
+Queries the database.
+Returns the search results.
+Response: 200 OK
+{"results": [{"product_id": "12345","name": "Wireless Headphones","price": 120.00},
+{"product_id": "12346","name": "Bluetooth Speaker","price": 80.00}],"total_results": 2 } 
+Why 200 OK Here?
+The POST didn't create a resource, just processed a request.
+The response is successful and returns data, so 200 OK is appropriate.
+Think of it like “here are your results,” not “a resource was created.”
+Other Valid 200 OK POST Scenarios
+ 
+Use Case			Description
+Login				POST /login returns 200 OK with a token or user data.
+Form submission		Like contact forms or feedback, where no new resource is created.
+Webhook receiver	A 3rd-party system posts data and receives 200 OK as acknowledgment.
+Batch operations	You POST to an endpoint that processes multiple actions and returns a result summary.
+--------------------------------------------------------------------------------------------------------------
+Recap: What's the Standard?
+GET: Used to retrieve data. Safe, idempotent, cacheable.
+POST: Used to create resources. Not safe or idempotent, and typically not cacheable.
+But yes, POST can be used to fetch resources, and it is used that way in real-time systems — when GET isn’t 
+practical.
+
+Real-Time eCommerce Scenarios for Using POST to Fetch
+1. Complex Search Queries
+Why not GET? URL length and readability.
+Example:
+POST /api/products/search
+
+Body:
+{"categories": ["electronics", "appliances"],"brands": ["Samsung", "LG"],"price": { "min": 5000, "max": 15000 },
+"inStock": true,"sortBy": "price","sortOrder": "asc" } 
+
+You could try to do this with a GET, but the query string would be long and hard to manage:
+GET /api/products/search?categories=electronics,appliances&brands=Samsung,LG&min_price=5000&max_price=15000&inStock=true&sortBy=price&sortOrder=asc 
+
+2. Sensitive Search (e.g., Customer Data)
+If you're passing sensitive or large filters (like customer purchase history, preferences), using POST keeps 
+the data out of the URL, which:
+Avoids browser history leaks
+Prevents logging sensitive info in access logs
+Supports larger payloads (GET has length limits)
+3. Batch Fetching
+POST /api/products/batch
+Body: {"product_ids": ["123", "456", "789"] } 
+
+This lets you fetch multiple products at once. GET is awkward here because:
+
+URLs like /api/products?ids=123,456,789 are less flexible
+You might hit character limits with many IDs
+
+Summary: When to Use POST for Fetching?
+Use Case							Use POST?				Reason
+Simple filtering					❌ No					Use GET
+Complex or deeply nested filters	✅ Yes					GET URLs get messy/long
+Sensitive query data				✅ Yes					POST hides it from URLs/logs
+Batch fetch by IDs					✅ Yes					Easier and more flexible
+Requires body in request			✅ Must					GET doesn't support body by spec
+ 
+Bonus Tip:
+Some APIs even restrict GET on purpose and require POST for searches to improve:
+Security (hiding sensitive filter logic)
+Control (e.g., rate-limiting search vs read access)
+------------------------------------------------------------------------------------------------------------
+what is maximum url length for rest for get req?
+ 
+The maximum URL length for a GET request in REST APIs isn't strictly defined by the HTTP specification — but 
+there are practical limits imposed by:
+Key Factors:
+Browsers
+Web servers
+Proxies and middleware
+Operating systems
+
+Practical Maximum URL Lengths (Real-World Constraints):
+Platform/Tool					Max URL Length
+Internet Explorer (legacy)		~2,048 characters
+Chrome, Firefox, Safari			~80,000+ (technically), but not recommended
+NGINX (default)					8,192 characters (large_client_header_buffers can raise this)
+Apache (default)				8,192 characters
+Tomcat							8,192 characters
+ASP.NET							16,384 characters (can be increased via config)
+ 
+Best Practice: Stay under 2,000 characters to be safe across all clients and servers.
+
+Why This Matters in REST APIs?
+Long query strings in GET requests (e.g., for search or filters) may be cut off or rejected by some servers 
+or proxies.
+URLs may not be logged properly or can be vulnerable to injection attacks if they’re too long or unescaped.
+
+Real Use Case Limit Example:
+GET /api/products/search?category=electronics&brand=Samsung&price_min=100&price_max=10000&...
+If this URL, with all filters and values, exceeds ~2,000 characters — switch to POST.
+
+When to Use POST Instead?
+Complex filters or large payloads
+Sending long lists (like product IDs)
+Passing JSON (not possible in GET)
+Avoiding exposure of sensitive query data
+
+TL;DR:
+Safe maximum URL length: ~2,000 characters
+For long queries or JSON filters → Use POST
+============================================================================================================== 
+Common Real-Time Reasons for 400 Bad Request in an eCommerce App
+ 
+Scenario						Why It Happens
+Invalid JSON format:			Malformed body (e.g., missing brackets or quotes)
+Missing required fields:		Request body lacks fields like email, product_id, etc.
+Invalid data type:				Sending a string instead of a number ("price": "twenty" instead of "price": 20.00)
+Unsupported query parameters:	Unknown or disallowed filters (GET /products?sort=banana)
+Empty body:						Required body not sent in POST, PUT, or PATCH request
+Invalid enum or format:			For example: "status": "donez" instead of "status": "done"
+Malformed Authorization header:	Header exists but isn’t formatted correctly (Bearer, Basic, etc.)
+============================================================================================================== 
+400 Bad Request 
+1. Malformed URL 
+Example: You type something like https://example.com/%%/bad^url 
+2. Invalid Characters in the URL 
+Example: You copy-paste some special characters or emojis into a URL or form input that the server can't handle. 
+3. Incorrect Headers 
+Example: A browser or app sends a request with missing or malformed headers — the rules the server expects 
+aren't being followed. 
+5. Suspicious Request 
+Example: You try to access something that looks like a hack attempt or isn't allowed. 
+ 
+401 UnAuthorized 
+1.You're not authenticated 
+a.You're not logged in 
+b.Your login session expired 
+c.You entered wrong login details 
+  
+2.your auth token is missing/invalid/expired. 
+a.You forgot to send the auth token 
+b. invalid token 
+  
+  
+402 - I am not faced at all. 
+403 Forbidden 
+1.You are authenticated (logged in or sent a valid token). But you don’t have permission to access that 
+resource. 
+2.Though you area a authenticated user but he does not have access rights to the content. 
+3.Even though you area a authenticated user but you don’t have permission, You’re not allowed to access this. 
+  
+404 Not Found 
+The server cannot find the requested resource.   
+which means the endpoint is valid but the resource does not exist 
+  
+405 Method Not Allowed 
+The request method is known by the server but is not supported by the target resource.  
+The HTTP method you’re using is not allowed for that URL. 
+which means For example, you can only view the resource, can't be delete or update on a resource, 
+  
+406 Not Acceptable 
+he client (your browser or app) says: 
+“I’ll only accept responses in this format (like JSON, HTML, XML, etc.)” 
+But the server says: 
+“I don’t have any content that matches what you asked for — so I can’t give you anything.” 
+  
+409 Conflict 
+1. you are trying to create Duplicate Resource which already exist. 
+While creating email: 
+You: “I want the username @john123.” 
+Server: “Conflict! That username is already exist.” 
+  
+429 Too Many Requests 
+The user has sent too many requests in a given amount of time (rate limiting). 
+for example per day ,you are allowed to create 1000 new user, when you are trying to create 1001 user , it 
+will through 429 - Too many requests 
+==============================================================================================================
+
+==============================================================================================================

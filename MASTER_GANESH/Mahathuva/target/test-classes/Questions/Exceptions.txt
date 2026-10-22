@@ -1,0 +1,118 @@
+NoSuchElementException:
+Thrown when the element is not found in the DOM.
+
+ElementClickInterceptedException:
+Thrown when an element is present, but another element receives the click instead (e.g., popup overlaps).
+
+StaleElementReferenceException
+Thrown when the referenced element is no longer attached to the DOM.
+
+TimeoutException
+Thrown when a command doesn’t complete in the specified time, often with WebDriverWait.
+
+InvalidSelectorException
+Thrown when a given selector is invalid (e.g., malformed XPath).
+
+WebDriverException
+Generic exception thrown when the WebDriver is unable to perform the action.
+
+SessionNotCreatedException
+Thrown when the driver session fails to start (often due to version mismatch).
+
+ElementNotInteractableException
+The element is hidden or off-screen.
+It's disabled (e.g., <input disabled>).
+It's not yet fully loaded or rendered.
+It's covered by another element like a modal or loader.
+
+=========================================================================================================
+WebDriverException:
+Description: This is a general exception thrown when WebDriver cannot complete an action or 
+when there is an issue during the interaction with the browser.
+Causes: It can be caused by various reasons like a failure to interact with the browser, 
+issues in the browser itself, or miscommunication between the test script and WebDriver.
+Example: When WebDriver is unable to locate an element or execute a command due to an invalid session or 
+invalid state.
+throw new WebDriverException("Failed to interact with the WebDriver");
+
+SessionNotCreatedException:
+Description: This exception is thrown when a new WebDriver session cannot be created, 
+typically due to an issue with the browser setup, WebDriver version mismatch, or configuration problems.
+Causes: This can happen if the browser driver is incompatible with the browser version, 
+the WebDriver is not correctly configured, or there are issues starting the browser session.
+Example: Occurs when trying to start a WebDriver session with an unsupported or outdated browser version.
+throw new SessionNotCreatedException("Unable to create new WebDriver session");
+
+SocketException:
+Description: This is a low-level exception related to network communication issues, 
+typically involving problems with the socket connection between WebDriver and the browser.
+Causes: It occurs when there’s a failure in establishing or maintaining a socket connection between 
+the WebDriver client and the server (e.g., browser driver or Selenium Grid).
+Example: A connection failure, such as when the network is unreachable or the browser is not properly 
+communicating with the WebDriver server.
+throw new SocketException("Network issue when connecting to the WebDriver server");
+
+In summary:
+WebDriverException: General failure in WebDriver actions.
+SessionNotCreatedException: Failure to create a WebDriver session due to browser or configuration issues.
+SocketException: Network or communication failure during WebDriver-server interaction.
+
+=========================================================================================================
+Common Checked Exceptions:
+IOException: Input-output operations (e.g., reading from or writing to a file).
+SQLException: Database access issues.
+ClassNotFoundException: When trying to load a class that does not exist.
+InterruptedException: If a thread is interrupted while it is sleeping, waiting, or performing I/O operations.
+
+=========================================================================================================
+JAVA EXCEPTIONS:
+Unchecked Exceptions:
+NullPointerException:
+Description: Thrown when attempting to use an object reference that has not been initialized 
+(null reference).
+Common Cause: Calling methods or accessing members of a null object.
+String str = null;
+int length = str.length(); // Throws NullPointerException
+
+ArrayIndexOutOfBoundsException:
+Description: Thrown when attempting to access an index of an array that is out of bounds.
+Common Cause: Trying to access an array element with an invalid index.
+int[] arr = new int[5];
+int value = arr[10]; // Throws ArrayIndexOutOfBoundsException
+
+ClassCastException:
+Description: Thrown when trying to cast an object to a subclass it is not an instance of.
+Common Cause: Incorrect type casting.
+Object obj = new String("Hello");
+Integer num = (Integer) obj; // Throws ClassCastException
+
+
+IllegalArgumentException:
+Description: Thrown when a method receives an inappropriate argument.
+Common Cause: Passing invalid data to a method.
+Thread.sleep(-1000); // Throws IllegalArgumentException
+
+IllegalStateException:
+Description: Thrown when a method is invoked at an illegal or inappropriate time.
+Common Cause: Calling a method that should not be called at that specific time.
+Thread thread = new Thread();
+thread.start();
+thread.start(); // Throws IllegalStateException (cannot start a thread twice)
+
+IndexOutOfBoundsException:
+Description: Thrown when accessing an invalid index in a list or string.
+Common Cause: Trying to access an element of a list or string with an invalid index.
+List<String> list = new ArrayList<>();
+list.get(0); // Throws IndexOutOfBoundsException
+
+=========================================================================================================
+Checked exceptions are exceptions that must be either caught or declared in the method signature, 
+such as IOException, SQLException, FileNotFoundException.
+
+Unchecked exceptions are exceptions that are not required to be caught, such as NullPointerException, 
+ArithmeticException, ClassCastException.
+
+Errors are serious issues (e.g., OutOfMemoryError, StackOverflowError) that typically cannot be 
+handled by the program itself.
+
+

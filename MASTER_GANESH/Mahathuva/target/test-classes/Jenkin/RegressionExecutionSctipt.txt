@@ -1,0 +1,70 @@
+pipeline {
+agent any
+triggers {
+// Triggers build at 9 PM on the second Friday of May every year
+cron('0 21 8-14 5 5')
+}
+ 
+environment {
+MAVEN_OPTS = "-Dmaven.test.failure.ignore=false"
+}
+ 
+tools {
+maven 'Maven 3.8.6'   // Make sure this matches the name configured in Jenkins
+jdk 'JDK 11'          // Use the correct JDK name as configured in Jenkins
+}
+ 
+stages {
+stage('Checkout Code') {
+steps {
+echo 'Checking out source code...'
+checkout scm
+}
+}
+ 
+stage('Build') {
+steps {
+echo 'Building the project...'
+sh 'mvn clean compile'
+}
+}
+ 
+stage('Run Tests') {
+steps {
+echo 'Running tests...'
+sh 'mvn test'
+}
+}
+ 
+stage('Package') {
+steps {
+echo 'Packaging the application...'
+sh 'mvn package'
+}
+}
+ 
+stage('Archive Artifacts') {
+steps {
+echo 'Archiving artifacts...'
+archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+}
+}
+ 
+stage('Post Actions') {
+steps {
+echo 'Build and tests completed.'
+}
+}
+}
+ 
+post {
+success {
+echo 'Pipeline completed successfully.'
+}
+
+failure {
+echo 'Pipeline failed.'
+}
+}
+}
+

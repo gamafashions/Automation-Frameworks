@@ -1,0 +1,121 @@
+* Folder Structure: Maven Project - UI functional testing.
+
+src/main/java
+    ├── utilities  (Generic reusable methods)  // Utility classes (e.g., WebDriverManager, ConfigReader,reusable methods)
+    ├── hooks     					   // Cucumber Hooks
+    ├── stepDefinitions                // Cucumber Step Definitions
+    ├── POM                            
+    ├── Page Object Manager 
+    └── reports						   // Test Reports (e.g., Extent Reports)
+src/main/resource
+    ├── properties file      // Test Data (Credentials like username,password,url)       
+    └── yaml                 // Test Data (Credentials like Environment,role)
+src/test/java
+    ├── TestRunner
+    └── FailedRunner
+src/test/resource
+    ├── features             // Cucumber Feature Files
+    
+ 
+    --- properties file for login credentials)
+    --- yaml file for Role & Env Credentials
+    
+-----------------------------
+In Utilities we maintain reusable methods
+In Hooks we maintain cucumber annotations like @BeforeAll, @Before, @BeforeStep, @AfterAll, @After and @AfterStep
+In StepDefinitions we maintain code snippets for the respective feature file steps
+In POM package, we maintain different page classes that contain locators and corresponding methods for their 
+respective pages.
+In Page Object Manager, we maintain object instances for the respective page classes,so we can easily use 
+them wherever needed without creating them again and again.  
+In reports we have methods to generate execution reports and logs.
+
+The properties file we have static configuration details such as the base URL, username, password, and other
+details like implicitly wait, page load time, etc.. 
+In yaml file contains structured test data like environment setup and user roles.
+
+TestRunner – Execute Cucumber feature files using Cucumber + TestNG.
+@CucumberOptions(
+		features="C:\\Users\\admin\\MASTER_GANESH\\Ganesh_Cucumber_Framework_Automation\\src\\test\\resources\\Features\\Login.feature", // Folder Of Feature File
+		glue="Stepdefinitions", // Packages Of Stepdefinition
+		tags="@validlogin",
+		plugin = {
+				        "html:target/cucumber-reports/cucumber.html",
+				        "json:target/cucumber-reports/cucumber.json",
+				        "junit:target/cucumber-reports/cucumber.xml",
+				        "rerun:target/failed_scenarios.txt"
+		},
+		snippets =SnippetType.CAMELCASE, //  To Avoid Underscore In Methods
+		dryRun=false,  // To Generate If Any Missed Snippets without execution(true)/with execution(false)
+		monochrome=true   // to make console output in the readable format
+FailedRunner – Re-runs only failed scenarios from the previous run.
+
+features – Contains Cucumber feature files written in Gherkin syntax like
+1. Feature – Describes the overall functionality or requirement being tested.
+2. Background – Defines common steps that run before each Scenario in a Feature.
+3. Scenario – Represents a single test case with steps.
+4. Scenario Outline – Defines a template for multiple Scenarios using different data sets.
+5. Examples – Provides data sets for a Scenario Outline to run tests with multiple inputs.
+6. Given – It describe the prerequisite.
+7. When – Describes the current action.
+8. And – Adds additional steps under Given, When, or Then for better readability.
+9. Then – describes the expected outcome or result after an action.
+10. But – describes a negative outcome.
+==============================================================================================================
+Cucumber Workflow
+1. Set Up Cucumber
+a.Add Cucumber dependency to your project using a build tool like Maven or Gradle.
+b.Add Cucumber Plugin in our IDE like Eclipse, IntelliJ.
+
+2. Utilities
+Create Reusable Methods
+
+Note: After Utilities Creation need to follow below steps
+1.Create Folder Structure
+a.Feature File        -- src/test/resources
+b.TestRunner          -- src/test/java
+c.StepDefinition      -- src/main/java
+(Create Step Definitions for the corresponding feature file:
+Mapping each Gherkin step to code logic)
+
+3.Create a Feature File:
+Write high-level requirements in a structured, natural language.
+
+Note: Execute Runner Class 
+1.Generate snippets
+2.paste all snippets into corresponding stepdefinition file
+
+4. Page Object Model
+Maintain Page Objects/Webelements and Corresponding Methods
+
+5. Page Object Manager
+Maintain Objects for page Classes
+
+6.Write Automation Scripts inside the Step Definitions :
+Call methods from Page object model
+(Integrate with tools like Selenium, Appium, or REST-assured for web, mobile, and API automation.)
+
+7A.Execute Runner Class:
+TestNG:
+Extends AbstractTestNgCucumberTests
+Add @CucumberOptions()
+
+JUnit:
+Add @RunWith(Cucumber.class)
+Add @CucumberOptions()
+
+TestNG:
+Add @CucumberOptions()
+
+
+7B.Execute Tests:
+Execute using the runner class or a build tool like Maven/Gradle.
+
+8.Generate Reports:
+Use reporting plugins (e.g., HTML, JSON) for execution summaries.
+
+9. Integrate with CI/CD(Jenkins)
+a.Add TestNG to CI/CD pipelines for automated test execution (e.g., Jenkins, GitHub Actions).
+
+--- properties file (User Credentials)
+--- yaml/yml file(Role & Env)

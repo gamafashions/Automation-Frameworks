@@ -1,0 +1,20 @@
+1. What is Robot Class?
+Robot class is used to handle OS level functions like File upload, print dialogs. It simulates Keyboard and 
+mouse actions which selenium cannot handle alone.
+Methods in Robot Class:
+keyPress
+keyRelease
+mouseMove
+mousePress
+mouseRelease
+
+robot.keyPress(KeyEvent.VK_CONTROL);
+robot.keyPress(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_CONTROL);
+
+robot.keyPress(KeyEvent.VK_ENTER);
+robot.keyRelease(KeyEvent.VK_ENTER);
+
+
+We can use for copy, paste, tab, enter, shift, etc..

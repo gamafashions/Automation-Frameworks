@@ -1,0 +1,312 @@
+String:
+String is a pre-defined class, which is presenting in Java.lang package. 
+We can store a sequence of character as a string with in double quote " ". 
+It has pre-defined methods to manipulate the string.  
+
+Types: 
+Literal String 
+Non-Literal String 
+
+Literal String: 
+Literal String can be declare like a variable and it will be store in String Constant Pool. 
+Literal String share their own memory to the duplicate value. 
+Ex: 
+String name = "java"; 
+String name1 = "java"; 
+
+Non-Literal String: 
+Non-Literal String can be declare like an object and it will be store in Heap memory. 
+Non- Literal String did not share their memory for the duplicate value. Each variable will create a new 
+memory. 
+Ex: 
+String name = new String ("java"); 
+String name1 = new String ("java");
+
+String Methods:
+1.	toLowerCase
+2.	toUpperCase
+3.	equals		
+4.	equalsIgnoreCase	
+5.	contains			
+6.	trim				 
+7.	length			 
+8.	startsWith	 
+9.	endsWith	 
+10.	replace	
+11.	replaceAll	 
+12.	concat		
+13.	indexOf		
+14.	lastIndexOf	
+15.	split		 
+16.	charAt	
+17.	toCharArray
+18.	subString
+19.	compareTo
+
+// 1. toUpperCase () ;
+// String name = "Mahathuvasri"; // (we need this line for syntax)
+// String text = name.toUpperCase (); // syntax
+// change the given string to uppercase.	
+
+// 2. toLowerCase () ;
+// String city = "CHEnnai";
+// String collect = city.toLowerCase (); // syntax
+// change the given string to lowercase.
+	
+// 3. equals ();
+// String group1 = "Mana";
+// String group2 = "Nana";
+// boolean combine = group1.equals (group2); // syntax
+// to compare the 2 different string with case sensitive.
+	
+// 4. equalsIgnoreCase ();
+// String group1 = "Mana";
+// String group2 = "MAna";
+// boolean combine = group1.equalsIgnoreCase (group2); // syntax
+// to compare the 2 different string without case sensitive.
+
+// 5. contains ();
+// String country = "India is my country";
+// boolean check = country.contains ("India"); // syntax for String
+// boolean check1 = country.contains ('t'); // syntax for char
+// to check whether the given String or Char is available or not.
+	
+// 6. trim ();
+// String value = " 8504578962";
+// String value1 = "123456786 ";
+// String value2 = " 124564646 ";
+// String space = value.trim (); // syntax
+// It is used to remove the space from the 1st and last. It is not removed the space in between the String.	
+
+// 7. length ();
+// String value = "46578154654";
+// String fruit = "Apple";
+// int howmuch = value.length (); // syntax
+// int kitna = fruit.length (); // syntax
+// to find the count from the given string. (The string should be a group of character or numeric)
+	
+// 8. startsWith ();
+// String university = "Sathyabama";
+// boolean check = university.startsWith ('S'); // syntax
+// boolean check1 = university.startsWith ("Sath"); // syntax
+// To check whether the given string startswith the character or String which is the specific.
+	
+// 9. endsWith ();
+// String university = "Sathyabama";
+// boolean check = university.endsWith ('S'); // syntax // result "FALSE"
+// boolean check1 = university.endsWith ("ama"); // syntax // result "TRUE"
+// To check whether the given string endswith the character or String which is the specific. 
+
+// 10. replace ();
+// String hostel = "Babu's PG";
+// String work = hostel.replace ('b', 't'); // syntax
+// String work1 = hostel.replace ("'", ""); // syntax
+// String work2 = hostel.replace ("PG", "Hostel"); // syntax
+// String work3 = hostel.replace (" ", ""); // syntax	
+// To replace a character/String/Space/Special Character/numeric - (it could be anything)- from the given 
+// string to the single place.
+	
+// 11. replaceAll ();
+// String hostel = "Babu's PG";
+// String work = hostel.replaceAll ('b', 't'); // syntax
+// String work1 = hostel.replaceAll ("'", ""); // syntax
+// String work2 = hostel.replaceAll ("PG", "Hostel"); // syntax
+// String work3 = hostel.replaceAll (" ", ""); // syntax	
+// To replace a character/String/Space/Special Character from the given string to all the places.
+
+// 12. concat ();
+// String city = "Chennai";
+// String city1 = "Madras";
+// String merge = city.concat (city1);  // syntax
+// String merge1 = city+city1; // syntax
+// to merge the 2 different String.
+	
+// 13. indexOf ();
+// String veg = "Coconut";
+// int check = veg.indexOf ('n'); // syntax
+// to find the 1st occurrence of the index for the given character from the string.
+	
+// 14. lastIndexOf ();
+// String veg = "Coconut";
+// int check = veg.lastIndexOf ('o'); // syntax
+// to find the last occurrence of the index for the given character from the string.
+
+// 15. split ();
+// String word = "India is the best country"; 
+// String [] separate = word.split (" ");  // syntax
+// String [] separate1 = word.split ('the'); // syntax
+// To split the given string based on a character/space/special character. 
+// (yendha idathula split panna nenaikiromo, andha character or space a mention pannanum. 
+// So that, nama kudutha input a remove pannitu, namaku split panni kudukum.)
+	
+// 16. charAt ();
+// String name = "Mahathuvasri";
+// char find = name.charAt (5);  // syntax 
+// to find the character by passing the index from the string.
+
+// 17. toCharArray ();
+// String name = "Mahathuva";
+// char [] show = name.toCharArray (); // syntax
+// To get a each character from the given string. 
+// Ex: 
+// M
+// A
+// H
+// A
+// T
+// H
+// U
+// V
+// A
+	
+// 18. subString ();
+// String name = "Mahimasri";
+// String result = name.subString (0,6); // syntax // 
+// fetch the value from 0th index to 5th index. It wont take 6th index char.
+// String result1 = name.subString (6); // syntax // 	
+// if we given 1 index, it will calculate from the exact index which we given. 
+// So it will give the result from the index and after that values.	
+	
+	
+// 19. compareTo ();
+// String city = "Chennai";
+// String city1 = "Madras";
+// int result = city.compareTo (city1); // syntax //
+// to compare and subtract the 2 different string based on the ASCCI value.
+=====================================================================================================
+Why string is always immutable? 
+Immutability means once a String object is created, it cannot be changed.
+Value can be editable, but it will not store in the existing memory.
+Java has a special memory area called the String pool.
+If two variables are assigned the same string literal, Java reuses the same object from this pool to 
+save memory.
+String a = "Java";
+String b = "Java";
+Java will create one object "Java" in the pool, and both a and b will point to it.
+If Java strings were not immutable, changing a would also affect b — because both point to the same 
+object.
+(Why does this matter?
+Because:
+Many variables may point to the same string object.
+If strings were changeable, changing one would affect all — causing bugs.
+Making strings immutable prevents this.
+That’s why once a string is created, it can’t be changed.)
+
+Any modification like replace(), concat(), toUpperCase() - it creates a new String object rather than 
+changing the existing one. Even though it looks like you're changing the String value, the new value is 
+stored in a new memory location. (The previous String object remains unchanged and will be available for 
+garbage collection if no reference points to it. - if its stored in heap memory which non literal string)
+For example:
+String name = "Java";		// "Java" is created in String pool
+name = "Selenium";			// new String "Selenium" is created; name now points to it
+System.out.println(name);	// Output: Selenium
+
+Here, i am trying to replace the value as selenium and i can get the output as "Selenium", 
+but it will not store in the same memory. It is stored in the new memory.
+So, using StringBuilder and StringBuffer we can change the string as mutable. 
+
+StringBuilder name = new StringBuilder("Java");
+name.replace(0, name.length(), "Selenium");		// modifies the same object
+System.out.println(name);  						// Output: Selenium
+
+In String builder value store in the existing memory. Modifications happen in the same object’s memory 
+without creating new objects.
+
+Ex: concat 
+**Using String**
+String str = "Java";
+str = str.concat(" is awesome");	// creates new String object
+System.out.println(str);  			// Output: Java is awesome
+ 
+**Using StringBuider**
+StringBuilder sb = new StringBuilder("Java");	
+sb.append(" is awesome");						// modifies the existing object
+System.out.println(sb);  						// Output: Java is awesome
+
+Ex: 
+**normal replace - using String**
+String name = "java";
+name = "selenium";
+System.out.println(name);
+
+**replace - using String**
+String name="java";
+name = name.replace("java","selenium");
+System.out.println(name);
+
+**replace - using StringBuilder**
+StringBuilder name = new StringBuilder("Java");
+name.replace(0, name.length(), "Selenium");
+System.out.println(name);  // Output: Selenium
+
+Notes:
+instance variable variable and final variable will store in heap memory once object is created.
+static variable will be store in 
+=====================================================================================================
+What is the difference btw equalsIgnoreCase/equals & == ? 
+Equals is comparing the value based.
+equalsIgnoreCase is comparing the value based on the ASCII value. 
+== is comparing the value based on the memory address. (There is no pre-defined methods to compare 
+all data types, except String. So that we are using == to compare the value for all other data types. 
+String can also using == to compare the null values). 
+In String to compare the null values, we can use only ==.  
+Ex: 
+String name = null, name1 = "java"; 
+If(name1==null){ 
+System.out.println(name1); 
+} 
+=====================================================================================================
+What does "escape character" mean in Java?
+In Java, the backslash (\) is used to give special meaning to characters inside a string.
+It's like telling Java:
+“Hey, the next character is not ordinary — treat it differently.”
+Examples of Escape Sequences
+Escape Code	What it Means	
+Example Output:
+\n	-	New line						-	Breaks the line
+\t	-	Tab space						-	Adds horizontal spacing
+\"	-	Double quote inside a string	-	"Hello"
+\\	-	A single backslash \			-	\
+
+Example:
+System.out.println("Hello\nWorld!");
+Output:
+Hello
+World!
+
+Why this matters for replaceAll()?
+"price$100".replaceAll("\\$", "")
+Step-by-step Breakdown:
+"$" is a special regex symbol (means “end of string”).
+
+You want to match a literal dollar sign, not its regex meaning. So, in regex, 
+you write \ to escape the $: \$
+But in Java, a single backslash \ can’t be used directly in a string — it must also be escaped!
+✅ That’s why in Java code, you write "\\$":
+First \ tells Java: “next character is special”
+Second \ goes into the actual regex pattern, so regex sees just \$
+So:
+Java string sees → \\$
+Regex engine receives → \$
+
+🧁 One-Liner Summary:
+\ is the escape character in Java strings, used to insert special characters 
+like \n, \t, \", or to escape things like \$, \\, etc.
+=====================================================================================================
+Why Java Made String Immutable
+Security:
+Strings are widely used in Java for file paths, network connections, database URLs, etc.
+If Strings were mutable, an attacker could change the content after validation.
+E.g., changing "jdbc:mysql://db" to "jdbc:hack://malicious" would be dangerous.
+
+String Pooling (Memory Efficiency):
+Java uses a String constant pool to save memory by reusing string literals.
+If Strings were mutable, one object’s change would affect all references — breaking this mechanism.
+
+Thread Safety:
+Because they can't be changed, Strings are automatically thread-safe. No need for synchronization.
+
+Hashcode Caching:
+Strings are often used as keys in hash-based collections (like HashMap).
+Their hashcode is cached at creation. If the content could change, the hashcode would break the map. 
+=====================================================================================================

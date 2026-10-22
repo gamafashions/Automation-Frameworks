@@ -1,0 +1,8 @@
+public String getDataFromProperty(String key) throws IOException {
+		Properties prop = new Properties();
+		File file = new File(System.getProperty("user.dir") + "\\Credentials.properties");
+		FileInputStream stream = new FileInputStream(file);
+		prop.load(stream);
+		String value = prop.get(key).toString();
+		return value;
+	}

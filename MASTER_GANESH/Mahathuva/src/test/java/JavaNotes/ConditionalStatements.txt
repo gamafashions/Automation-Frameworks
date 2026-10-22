@@ -1,0 +1,153 @@
+Conditional Statements:
+It is used to create some conditions. 
+We can use break or continue inside the conditional class. 
+
+Types: 
+1. If 			-	condition should be inside the if. 
+2. Else 		-	inside the else block only have the implementation, does not contain condition.  
+3. Else if 		-	used to check multiple conditions in sequence. 
+4. Else if else	-	good for multi-branch decision making.
+5. Switch Case 	-	Used as an alternative to multiple else if when comparing one variable to multiple 
+					constant values.
+
+If: 
+To check only one condition.  
+If we want to check each and every condition compulsory, we can use multiple "if" conditions.  
+
+Ex 1: 
+String name = "java"; 
+if (name.equalsignorecase("java")){ 
+System.out.println(name); 
+} 
+
+Ex 2: 
+Int value = 3; 
+If (value==5){ 
+System.out.println(value); 
+} 
+
+Ex 3: 
+char c = 'f'; 
+If (c=='f'){ 
+System.out.println(c); 
+} 
+=========================================================================================================
+Else: 
+If condition is fails, then else block will be execute. (this or that) 
+Ex 1: 
+String name = "java"; 
+if (name.equalsignorecase("java")){ 
+System.out.println(name); 
+} 
+else{ 
+System.out.println("Selenium"); 
+} 
+
+Ex 2: 
+Int value = 3; 
+If (value==5){ 
+System.out.println(value); 
+} 
+else { 
+System.out.prinltn(3); 
+} 
+
+Ex 3: 
+char c = 'f'; 
+If (c=='f'){ 
+System.out.println(c); 
+} 
+else { 
+System.out.println('g'); 
+} 
+=========================================================================================================
+Else if: 
+To check multiple if condition. Only, If condition failed, then only the next condition will be checked.  
+Ex 1: 
+String name = "java"; 
+if (name.equalsignorecase("java")){ 
+System.out.println(name); 
+} 
+else if (name.equalsIgnoreCase("Selenium")){ 
+System.out.println(name); 
+} 
+
+Ex 2: 
+Int value = 3; 
+If (value==5){ 
+System.out.println(value); 
+} 
+else if (value==3){ 
+System.out.println(value); 
+} 
+
+Ex 3: 
+char c = 'f'; 
+If (c=='f'){ 
+System.out.println(c); 
+} 
+else if (c=='g'){ 
+System.out.println(c); 
+} 
+=========================================================================================================
+Else if else: 
+To check multiple if condition using if, else if. But no conditions meet their expected conditions, 
+at that time we can finally use else if else. 
+Ex 1: 
+String name = "java"; 
+if (name.equalsignorecase("java")){ 
+System.out.println(name); 
+} 
+else if (name.equalsIgnoreCase("Selenium")){ 
+System.out.println(name); 
+} 
+Else{ 
+System.out.println("API"); 
+} 
+
+Ex 2: 
+Int value = 3; 
+If (value==5){ 
+System.out.println(value); 
+} 
+else if (value==3){ 
+System.out.println(value); 
+} 
+Else{ 
+System.out.println(10); 
+} 
+
+Ex 3: 
+char c = 'f'; 
+If (c=='f'){ 
+System.out.println(c); 
+} 
+else if (c=='g'){ 
+System.out.println(c); 
+} 
+Else{ 
+System.out.println('y'); 
+} 
+=========================================================================================================
+Switch Case: 
+It just like if, else if statement. 
+We must use "break" between each case. We cannot use "continue" in switch statement. 
+It supports byte, short, int, long, String, wrapper class & enum. Other data types does not support 
+(float, double, char, boolean). 
+
+String name = "selenium": 
+switch (name) 
+case "java": 
+System.out.println("java"): 
+break: 
+case "selenium": 
+System.out.println("selenium"): 
+break: 
+case "API": 
+System.out.println("API"): 
+break: 
+default: 
+System.out.println("Python"): 
+break: 
+(break is not mandatory for default) 
+=========================================================================================================

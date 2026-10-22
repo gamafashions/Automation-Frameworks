@@ -1,0 +1,137 @@
+Driver Methods:
+driver.get("www.facebook.com"); - to open the URL 
+driver.getCurrentURL(); - to get current window URL 
+driver.getPageSource(); - to retrieve the current window DOM Structure in console 
+driver.getTitle(); - to get the title of the web page 
+driver.getWindowHandle(); - to get the current window ID 
+driver.getWindowHandles(); - to get all the windows ID 
+driver.close(); - to close the current window 
+driver.findElement(); - to find the single element 
+driver.findElements(); - to find the multiple elements 
+driver.manage().window().maximize(); - to maximize the window 
+driver.manage().window().minimize(); - to minimized the window 
+driver.manage().deleteAllCookies(); - to delete all the cookies  
+driver.manage().timeOuts().implicitlyWait(Duration.ofSeconds(10)); - to wait until element visible  
+driver.manage().timeOuts().implicitlyWait(10,TimeUnit.SECONDS); - to wait until element visible  
+driver.manage().timeOuts().pageLoadTimeOut(Duration.ofSeconds(10)); - to wait until element visible 
+driver.navigate().back(); - to navigate back 
+driver.navigate().forward(); - to navigate forward 
+driver.navigate().refresh(); - to refresh the window 
+driver.navigate().to("www.facebook.com"); - to launch URL with forward & backward moments 
+driver.quit(); - to close the browser 
+driver.switchTo().frame(); - to switch to frame element 
+driver.switchTo().alert(); - to switch to alert window 
+driver.switchTo().defaultContent(); - to switch to primary window  
+driver.switchTo().newWindow(); - to create new window  
+driver.switchTo().parentFrame(); - to switch to 1st frame  
+===========================================================================================================
+Selenium Methods:
+UI Testing     -->  User Interface Testing 
+GUI Testing  -->  Graphical user Interface Testing 
+
+ 
+UI Tesing: 14 
+findElement();  
+findElements(); 
+isDisplayed(); 
+isEnabled(); 
+isSelected();  --> only for check box & radio button 
+click(); 
+clear(); 
+sendKeys(); 
+getAttribute("value"); 
+getScreenshotAs();  --> to take screenshot of the specific element 
+getTagName();  --> to get tagname  
+getText();  --> to get text of the element 
+getDomAttribute("value");  --> to get the DOM attribute 
+getDomProperty(); 
+
+GUI Testing: 4 
+getCSSValue();   ---> to find the color of the element 
+getLocation();  --> to get the location & return type is point 
+getRect();  --> return type is rectangle 
+getShadowRoot();  --> return type is searchcontext 
+getSize();  --> return type is dimension 
+
+TakesScreenshot:   -->  while automating something goes wrong, it helps to show visual representation 
+of the exact anomaly. 
+
+getSceenshotAs(OutputType.FILE) 
+getSceenshotAs(OutputType.Base64) 
+
+TakesScreenshot shot = (TakesScreenshot)driver;  -->  downcast WebDriver to TakesScreenshot 
+File src = shot.getScreenshotAs(OutputType.FILE);// to take screenshot of the entire page  -->  using ref call the method 
+File dest = new File(""); 
+FileUtils.copyFile(src, dest); 
+
+JavaScriptExecutor: 
+JavascriptExecutor js = (JavascriptExecutor)driver; 
+js.executeScript("arguments[0].click()", element); 
+=========================================================================================================== 
+
+Actions -  selenium class  --> Actions act = new Actions(driver);  
+Select   -  selenium class --> Select select = new Select(element);  
+Robot   -  java class      --> Robot robo = new Robot(); 
+Alert     -  Interface     --> Alert alert = driver.switchTo().alert(); 
+
+=========================================================================================================== 
+Actions :  
+Mouse Actions in Selenium:  7  
+click();                       -->   performs click action  
+contextClick();         -->   to Perform right-click on the mouse 
+doubleClick();           -->  Performs double click on the element  
+clickAndHold():        -->  performs long click on the mouse without releasing it. 
+& Slider moving actions can be done through clickandhold method 
+Slider Manipulation: 
+Scenario: Testing sliders, such as price filters or volume control. 
+Example: Moving a slider to a certain position 
+dragAndDrop():       -->  drag the element from one point and drop to another point 
+moveToElement():  -->  it is used to move the cursor to the hover element 
+scrollToElement();   -->  to perform scrolling functions but not recommended 
+
+Keyboard Actions in Selenium: 4 
+Keys(); 
+keyUp():        -->  Performs key release // examples : shift,fn, ctrl,alt  
+keyDown():   -->  Performs keypress without release 
+sendKeys():   -->  Sends a series of keys to the element 
+
+Note: 
+perform();                --> If we want to do a single function using actions class use perform() 
+build().perform();   --> If we want to do a multiple function using actions at a time use build().perform(); 
+===========================================================================================================
+Robot: 
+Importance of Robot class: 
+Uploading a file is easy when we use the robot class 
+It can simulate and handle the mouse and keyboard functions 
+It can handle pop-ups as well 
+
+Methods: 5 
+KeyPress(); 
+KeyRelease(); 
+MouseMove(); 
+MousePress(); 
+MouseRelease(); 
+===========================================================================================================
+Alert: 
+An Alert is a small message box that appears on the screen to give some kind of information or 
+permission to perform that operation. 
+Without handling Alert we can't do any action the webpage 
+we can't inspect Alert window 
+May have ok or ok, cancel either text box & ok 
+
+Types of Alert: 
+simple Alert - ok button 
+confirm Alert - ok  & cancel button 
+prompt Alert -- have to provide some prompt(type some info) 
+
+How to handle Alert: 
+step1 : first we have to switch to Alert window using driver.switchTo().alert(); 
+accept()  -- to click OK Button 
+dismiss()  -- To click Cancel Button 
+getText() - to fetch text 
+
+ 
+
+ 
+
+ 

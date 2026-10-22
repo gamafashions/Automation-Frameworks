@@ -1,0 +1,9 @@
+
+git config --global username gamafashions
+git config --global useremail in.gamafashions.gmail.com
+git init
+git remote add origin bjxxjvnjk -> bjxxjvnjk - we have to pass the remote repo url 
+git pull origin master
+git status
+git add -a (to add all files) or git add test1.txt (specific file name)
+git commit -m "message"

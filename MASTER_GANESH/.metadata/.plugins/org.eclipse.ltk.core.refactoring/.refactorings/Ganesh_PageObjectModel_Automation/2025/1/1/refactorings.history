@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Copy package &apos;PageObjectManager&apos; to &apos;Ganesh_Automation_Parallel_Execution/src/main/java&apos;&#x0D;&#x0A;- Original project: &apos;Ganesh_PageObjectModel_Automation&apos;&#x0D;&#x0A;- Destination element: &apos;Ganesh_Automation_Parallel_Execution/src/main/java&apos;&#x0D;&#x0A;- Original element: &apos;Ganesh_PageObjectModel_Automation/src/test/java/PageObjectManager&apos;" description="Copy package" destination="=Ganesh_Automation_Parallel_Execution/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/" element1="/src\/test\/java=/optional=/true=/=/maven.pomderived=/true=/=/test=/true=/&lt;PageObjectManager" flags="589830" fragments="1" id="org.eclipse.jdt.ui.copy" policy="org.eclipse.jdt.ui.copyPackages" stamp="1735802108771" version="1.0"/>
+</session>

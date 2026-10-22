@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;PageObjectModel&apos; to &apos;Ganesh_PageObjectModel_Automation&apos;" description="Rename resource &apos;PageObjectModel&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/PageObjectModel" name="Ganesh_PageObjectModel_Automation" stamp="1733179372720" updateReferences="true"/>
+</session>

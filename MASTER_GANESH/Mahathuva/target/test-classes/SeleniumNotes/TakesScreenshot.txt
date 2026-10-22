@@ -1,0 +1,16 @@
+1. Takescreenshot?
+TakesScreenshot is an interface and it is used to take the screenshot of the current browser window.
+
+method:
+getScreenshotAs();
+
+code:
+First we have to downcast the driver to takesScreenshot.
+TakesScreenshot ts = (TakesScreenshot)driver;
+using that ref, we can write a method of getScreenshotAs & inside the bracket, we have to mention the file type.
+File src= ts.getScreenshotAs(OutputType.FILE);
+After that we have to mention the dest path.
+File dest = new File("");
+Then we have merge src and dest.
+using, fileutils.copyfile and inside the bracket we have mention both src and dest.
+FileUtils.copyFile(src, dest);

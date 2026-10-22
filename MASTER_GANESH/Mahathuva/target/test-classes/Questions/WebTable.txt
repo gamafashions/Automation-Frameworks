@@ -1,0 +1,119 @@
+1. What is a WebTable in Selenium?
+A WebTable in Selenium refers to an HTML table on a webpage, where data is organized in rows and columns. 
+Selenium provides ways to interact with WebTables by locating elements within the table structure using 
+locators like XPath, CSS selectors, etc.
+
+2. How do you find the number of rows and columns in a WebTable?
+You can use the findElements() method to get all the rows (<tr>) and columns (<td>) in a table. 
+By using size() on the list of rows and columns, you can determine their counts.
+// Get all rows in the table
+List<WebElement> rows = driver.findElements(By.xpath("//table[@id='table_id']//tr"));
+int rowCount = rows.size();
+// Get all columns in the first row
+List<WebElement> columns = driver.findElements(By.xpath("//table[@id='table_id']//tr[1]//td"));
+int columnCount = columns.size();
+System.out.println("Row count: " + rowCount);
+System.out.println("Column count: " + columnCount);
+
+3. How do you get the value of a specific cell in a WebTable?
+To get the value of a specific cell, you can locate the row and column by index and use XPath or 
+CSS selectors to retrieve the text.
+// Get the text of a specific cell (row 2, column 3)
+WebElement cell = driver.findElement(By.xpath("//table[@id='table_id']//tr[2]//td[3]"));
+String cellText = cell.getText();
+System.out.println("Cell value: " + cellText);
+
+4. How do you verify the data in a specific cell of a WebTable?
+You can use the getText() method to fetch the text from a specific cell and then compare it 
+with the expected value.
+// Verify data in the specific cell
+WebElement cell = driver.findElement(By.xpath("//table[@id='table_id']//tr[2]//td[3]"));
+String actualText = cell.getText();
+String expectedText = "Expected Value";
+if (actualText.equals(expectedText)) {
+System.out.println("Cell data matches");
+} else {
+System.out.println("Cell data does not match");
+}
+
+5. How do you iterate over rows and columns in a WebTable?
+You can use a nested loop to iterate over all rows and columns in a table to extract or verify data.
+// Get all rows in the table
+List<WebElement> rows = driver.findElements(By.xpath("//table[@id='table_id']//tr"));
+for (int i = 1; i < rows.size(); i++) { // Skip header row
+List<WebElement> columns = rows.get(i).findElements(By.tagName("td"));
+for (int j = 0; j < columns.size(); j++) {
+System.out.println("Row " + i + " Column " + (j+1) + ": " + columns.get(j).getText());
+}
+}
+
+6. How do you find a cell with specific data in a WebTable?
+To find a cell with specific data, you can loop through the rows and columns and match the text.
+// Find the cell containing specific text
+String searchText = "Selenium";
+List<WebElement> rows = driver.findElements(By.xpath("//table[@id='table_id']//tr"));
+for (WebElement row : rows) {
+List<WebElement> columns = row.findElements(By.tagName("td"));
+for (WebElement column : columns) {
+if (column.getText().equals(searchText)) {
+System.out.println("Found text in: " + row.getText());
+break;
+}
+}
+}
+
+7. How do you handle dynamic WebTables in Selenium?
+To handle dynamic WebTables, you can use dynamic XPath expressions that can adapt to changing table 
+structures, such as using relative XPath or indexing with contains().
+// Dynamic XPath to locate a cell
+WebElement dynamicCell = driver.findElement(By.xpath("//table[@id='table_id']//tr[td[contains(text(),'Specific Text')]]//td[3]"));
+String dynamicText = dynamicCell.getText();
+System.out.println("Dynamic Cell Text: " + dynamicText);
+
+8. How do you handle the pagination of a WebTable in Selenium?
+To handle pagination, you can detect the "Next" or "Previous" button for pagination, click on it, 
+and repeat the process until you reach the last page.
+// Check for pagination and click the next button
+WebElement nextButton = driver.findElement(By.xpath("//button[@id='nextButton']"));
+while (nextButton.isEnabled()) {
+nextButton.click();
+// Add logic to extract data from the current page
+// Wait for the page to load and update the table
+WebDriverWait wait = new WebDriverWait(driver, 10);
+wait.until(ExpectedConditions.stalenessOf(driver.findElement(By.xpath("//table[@id='table_id']"))));
+// Reassign the nextButton to check again
+nextButton = driver.findElement(By.xpath("//button[@id='nextButton']"));
+}
+
+9. How do you sort data in a WebTable using Selenium?
+To sort data in a WebTable, you can simulate clicking on a column header to sort the data, 
+then verify the order by reading the table contents.
+// Click on column header to sort data
+driver.findElement(By.xpath("//table[@id='table_id']//th[2]")).click();  // Sort by column 2
+// Verify the sorting order
+List<WebElement> rows = driver.findElements(By.xpath("//table[@id='table_id']//tr"));
+for (WebElement row : rows) {
+System.out.println(row.getText());
+}
+
+10. How do you handle the header row of a WebTable?
+The header row is typically located at the top of the table. To avoid including the header in your 
+data extraction or iteration, you can skip the first row when iterating over the table.
+// Skip header row and iterate over data rows
+List<WebElement> rows = driver.findElements(By.xpath("//table[@id='table_id']//tr"));
+for (int i = 1; i < rows.size(); i++) { // Start from 1 to skip header row
+List<WebElement> columns = rows.get(i).findElements(By.tagName("td"));
+for (WebElement column : columns) {
+System.out.println(column.getText());
+}
+}
+
+11. How do you retrieve all rows and columns in a WebTable using JavaScriptExecutor in Selenium?
+You can use JavaScriptExecutor to execute JavaScript code to retrieve all rows and columns, 
+especially in cases where traditional Selenium methods may be slow or not working.
+JavascriptExecutor js = (JavascriptExecutor) driver;
+String script = "return document.querySelectorAll('#table_id tr')";
+List<WebElement> rows = (List<WebElement>) js.executeScript(script);
+for (WebElement row : rows) {
+System.out.println(row.getText());
+}

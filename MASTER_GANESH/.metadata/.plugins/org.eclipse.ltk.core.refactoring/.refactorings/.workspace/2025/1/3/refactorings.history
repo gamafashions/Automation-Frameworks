@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;API_Project&apos; to &apos;API_Project_New_Approach&apos;" description="Rename resource &apos;API_Project&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/API_Project" name="API_Project_New_Approach" stamp="1736754965659" updateReferences="true"/>
+</session>

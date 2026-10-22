@@ -1,0 +1,200 @@
+Framework:
+It is a structured approach in software testing. It explains how tests are written, executed, and reported.
+	
+Types of Framework in Industry
+1.TDD (Test-Driven Development) 	-- TestNG,Junit
+2.BDD (Behavior-Driven Development) -- Cucumber
+
+HYBRID Framework:(TDD+BDD)
+1.Cucumber (Cucumber+TestNG+Junit) - Hybrid Framework
+2.TestNG  (Cucumber+TestNG) - Hybrid Framework
+3.Junit  (Cucumber+Junit) - Hybrid Framework
+4.Robot
+	
+TDD (Test-Driven Development):
+Test-Driven Development (TDD) is a software development methodology.
+Test cases will be written before the actual code written. 
+The goal of TDD is to ensure that the function works as expected by writing enough code.
+	
+BDD (Behavior-Driven Development):
+BDD is an extension of TDD and it focuses on the behavior of the system from a user’s perspective.
+BDD uses simple, natural language to describe the behavior of an application, making it easier to understand 
+for both technical and non-technical stakeholders (such as developers, testers, and business analysts).
+The goal is to ensure that the software meets the user’s needs and expectations.
+
+Cucumber:
+1. Cucumber is a popular Behavior-Driven Development (BDD) framework 
+2.It reduce the gap between technical teams (developers/testers) and non-technical stakeholders 
+(business analysts/product owners).
+3.It  can be written in plain english, using the Gherkin language.
+4.It supports code reusability
+5.It is an Open Source Tool: Freely available	
+6.It supports Multi-Languages like Java, Python, Ruby, etc.
+7.It supports multiple operating system like Windows,MAC,Linux.
+
+==============================================================================================================
+Advantages of the Cucumber Framework
+	
+1.Easy Readable and Understandable:
+Feature files are written in plain English,It reduce the gap between technical teams (developers/testers) 
+and non-technical stakeholders (business analysts/product owners).
+	
+2.Collaboration-Friendly:
+Encourages communication between developers, testers, and business stakeholders.
+	
+3.Reusable Steps:
+Common steps across scenarios can be reused so reducing redundancy.
+	
+4.Open Source Tool: Freely available
+	
+5.Multi-Language Support:
+Works with multiple programming languages (Java, Python, Ruby, etc.).
+	
+6.Supports multiple operating system (Windows,MAC,Linux)
+==============================================================================================================
+Choosing a Right Framework
+The choice of framework depends on:
+1.Client Requirements:Analyse Client Requirements Carefully
+2.Application type :Web based, mobile, API
+3.Tool Selection :{Selenium,Appium,Rest Assurred}
+4.Programming language Selection: Language Selection (Java,Phythen,Ruby,C#)
+5.Framwork Selection: TestNG,Cucumber,Phytest,Karate,Robot
+6.Team Selection : Based on Tools & Language Expertise
+7.CI/CD and scalability needs : Jenkins
+Each tool has its strengths, and combining tools is often the best approach for comprehensive automation.
+==============================================================================================================	
+Ghekin keywords:
+1.Feature
+2.Background
+3.Scenario
+4.Scenario Outline
+5.Examples
+6.Given
+7.When
+8.And
+9.Then
+10.But
+	
+1. Feature – Describes the overall functionality or requirement being tested.
+2. Background – Defines common steps that run before each Scenario in a Feature.
+3. Scenario – Represents a single test case with steps.
+4. Scenario Outline – Defines a template for multiple Scenarios using different data sets.
+5. Examples – Provides data sets for a Scenario Outline to run tests with multiple inputs.
+6. Given – Set up the precondition before an action.
+7. When – Describes the action or behavior.
+8. And – Adding more steps for better readability.
+9. Then – States the expected outcome or result after an action.
+10. But – Specifies a negative outcome.
+	
+Scenario vs Scenario Outline:
+Scenario is used to test a single flow with fixed input data.
+Scenario Outline is used when the same test needs to run multiple times with different sets of input data.
+Scenario Outline works with the Examples keyword to drive data-driven testing.
+	
+Purpose of Scenario Context:
+ScenarioContext is used to store, retrieve, and share data across different step definitions within the same 
+Scenario.
+It helps avoid using global variables and keeps the test flow clean, organized, and specific to a single 
+Scenario.
+The main purpose is to maintain test data in a safe, isolated way without leaking into other Scenarios.
+==============================================================================================================
+* passing string value in the step as hardcoded value--> "java" or 'java'
+* passing integer value in the step as hardcoded value--> numeric value (5)
+* passing string value in the step through examples--> "<value>" or '<value>'
+* passing integer value in the step through examples--> <value>
+* for title we need to use like <TC_Name>
+* ex:Scenario Outline: Validate Webshop login with <TC_Name>
+==============================================================================================================	
+* TagName (@) - @Regression
+* Purpose : To control the execution
+* Place : Top of the title 
+* Tag name will not be applicable for background
+* we can provide feature/scenario/scenario outline/examples
+==============================================================================================================
+* Background:
+* 1.its applicable only for the corresponding feature file , will not work for other feature file
+* 2.we can't create more than one background for each feature file
+* 3.should contain common steps of each scenario and scenario outline 
+* 4.Will execute before each scenario and scenario outline for every execution
+==============================================================================================================
+* Hooks(Annotations):
+1.Hooks are blocks of code in the Cucumber execution cycle. 
+2.Used for setup and teardown(quit) of the environment/Browser/URL before and after each scenario.
+
+Types of Hooks :
+1.Normal Hooks
+@Before
+@After
+@BeforeStep
+@AfterStep
+2.Global Hooks
+@BeforeAll
+@AfterAll
+3.Conditional Hooks/Tagged Hooks
+@Before("@Login1")
+@After()
+
+*Note:
+*we can implement multiple hooks annotation
+*For Example , we can use @before,many times
+
+1. we can specify an explicit order for hooks execution
+@Before(order = 10)
+public void doSomething(){
+// Do something before each scenario
+}
+==============================================================================================================
+* Tags:
+How to use:
+1.Tags are placed above a Feature,Scenario, Scenario Outline,Hooks and Examples.
+Ignoring scenarios using "not @smoke" or ~(tilde) like "~ @smoke"(Currently deprecated):
+You can tell Cucumber to ignore scenarios with a particular tag:
+Ex:
+@Smoke
+@Smoke and not @Sanity
+@Smoke and @Sanity (To Execute the scenarios which matches both the tags)
+@Smoke or @Sanity (To Execute the scenarios which matches any one of the tags)
+(@smoke or @ui) and (not @slow)
+Ex :Using JUnit runner class:
+@CucumberOptions(tags = "not @smoke")
+public class RunCucumberTest {}
+==============================================================================================================	
+* Data Tables:
+Data Table is a way to pass multiple set of data to a single step definition.
+DataTable is automatically flattened to a List<String> by Cucumber (using DataTable.asList(String.class)) 
+before invoking the step definition.
+Data tables from Gherkin can be accessed by using the DataTable object as the last parameter in a step 
+definition. This conversion can be done either by Cucumber or manually.
+
+Depending on the table shape as one of the following collections:
+List<List<String>> table
+List<Map<String, String>> table
+Map<String, String> table
+Map<String, List<String>> table
+Map<String, Map<String, String>> table
+==============================================================================================================	
+* PICO Container:
+It helps to share objects between step definition classes and hooks without the need for global variables 
+or manually managing object instances.
+
+Work Flow:
+1.PICO Container automatically injects objects into step definitions and hooks when they are defined as 
+constructor parameters.
+2.Objects can be shared across different step definition classes and hooks by ensuring they are registered 
+with PICO Container.
+Advantages:
+1.Reduces manual object creation.
+2.Ensures cleaner and more maintainable test code.
+3.Promotes reusability of components.
+==============================================================================================================
+*Parallel Execution
+Note:
+1.Scenario classes & methods
+2.Cucumber will in order of precedence parse properties from system properties, environment variables and 
+the cucumber.properties file.
+3.For example, if you are using Maven and want to run a subset of scenarios tagged with @smoke:
+mvn mvn test -Dcucumber.filter.tags="@smoke"
+@CucumberOptions(tags = "@smoke and @fast")  
+@CucumberOptions(tags = "not @smoke")
+mvn test -Dcucumber.filter.tags="@smoke and @fast" 
+==============================================================================================================

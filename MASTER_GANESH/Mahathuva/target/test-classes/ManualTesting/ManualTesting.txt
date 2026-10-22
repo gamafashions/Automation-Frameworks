@@ -1,0 +1,392 @@
+Testing:
+Why do we need testing?
+We need to deliver quality product to the customer.
+We need to find out the defect in the software according to the customer requirements it is work or not.
+
+Manual Testing:
+Phase 1: Testing Concepts
+Phase 2: Project work
+Phase 3: Tools -> Agile-> Jira
+
+Phase 1: Testing Concepts:
+SDLC & STLC:
+-----------------------------------------------------------------------------------
+QA & QC:
+-----------------------------------------------------------------------------------
+Static Testing & Dynamic Testing:
+-----------------------------------------------------------------------------------
+Verification & Validation:
+-----------------------------------------------------------------------------------
+Different Levels of Software Testing:
+-----------------------------------------------------------------------------------
+White Box & Black Box Testing:
+-----------------------------------------------------------------------------------
+Functional & Non-Functional Testing Types:
+-----------------------------------------------------------------------------------
+2. Regression Testing & Re-Testing :
+Regression:
+Dependent functionality. 
+Does the new change break anything that was working before?
+Regression Testing is the process of retesting the existing features to ensure that new code changes haven't 
+broken previously working functionality.
+
+When to Perform Regression Testing?
+After bug fixes
+After adding new features
+During every build in CI/CD
+Before a release
+
+Retesting:
+Retesting is the process of re-executing a test to verify that a specific defect has been fixed.
+When is Retesting Done?
+A defect is reported by a tester.
+The developer fixes the defect and provides a new build.
+The tester retests the same functionality with the same test case to confirm the fix works as expected.
+
+Example:
+🔸 Bug: "Submit" button doesn't work
+🔸 Developer fixes the bug
+🔸 Tester re-executes the test case related to the "Submit" button
+🔸 If it works → mark test as Pass
+🔸 If it fails again → reopen the bug
+
+Retesting vs Regression Testing
+| Aspect    | **Retesting**                           | **Regression Testing**                           |
+| --------- | --------------------------------------- | ------------------------------------------------ |
+| Purpose   | To check if a **specific bug is fixed** | To check if **existing features are unaffected** |
+| Scope     | Narrow (one defect area)                | Wide (multiple modules)                          |
+| Test Case | Same test case re-executed              | Set of previously passed test cases              |
+| Mandatory | Yes, if defect is fixed                 | Optional or risk-based       
+-----------------------------------------------------------------------------------
+Exploratory Testing:
+Exploring your skill on that particular project without depending on any documentation.
+It is all about discovery, investigation and learning. We dont know about the application flow, we have to 
+learn thru play around the application without the document.
+-----------------------------------------------------------------------------------
+Adhoc Testing:
+Random testing. There is no proper plan, proper strategy, proper flow or structure. We know the functionality
+of the application, so whenever we got the time, we can do the ad-hoc testing. 
+(testers randomly test the application without following any documents and test design techniques. 
+They use domain knowledge + intuition to find hidden defects quickly.)
+
+| Ad-Hoc Testing     	| Monkey Testing    		| Exploratory Testing          				|
+| ------------------ 	| ----------------- 		| ---------------------------- 				|
+| No Documentation   	| No Documentation  		| No Documentation             				|
+| No Plan            	| No Plan           		| No Plan                      				|
+| Informal Testing	 	| Informal Testing	 		| Informal Testing	 	       				|
+| Tester should know 	| Testers doesnot know		| Testers doesnot know the	   				|
+| the application flow	| application functionality	| application functionality    				|		
+| Random                | Random     				| Random					   				|
+| Intension is to break | Intension is to break 	| Intension is to learn or explore 			|
+| the application / find| the application / find	| functionality of application				|
+| out corner defects	| out corner defects   		| Learn and test intelligently 				|
+| QA testers         	| Anyone or scripts 		| Skilled testers              				|
+| Any Application		| Gaming Applications		| Any applications which is new to tester	|
+-----------------------------------------------------------------------------------------------------------
+1. Smoke & Sanity Testing:
+Smoke --> Verifies critical functionalities like application starts successfully?..
+Is the build stable enough for deeper testing?
+When?
+After receiving a new build
+Before proceeding to detailed testing 
+
+Sanity --> Verifies new functionality, bug fixes in the build.
+Has this specific part been fixed or broken?
+When?
+After minor bug fixes or small code changes
+
+| Feature        | **Smoke Testing**         | **Sanity Testing**                |
+| -------------- | ------------------------- | --------------------------------- |
+| Scope          | Broad, high-level         | Narrow, focused                   |
+| Purpose        | Check build stability     | Check correctness of specific fix |
+| Performed When | New build is deployed     | After bug fix or minor change     |
+| Type           | Shallow and wide          | Deep and narrow                   |
+| Example        | App launches, login works | Search button works after fix     |
+-----------------------------------------------------------------------------------
+End-To-End Testing:
+Testing the overall functionalities of the system including the data integration among all the modules is 
+called end-to-end testing.
+The entire application flow is tested — from start to finish — to ensure everything works together as 
+expected in a real-world user scenario.
+-----------------------------------------------------------------------------------
+Test Design Techniques:
+| Technique                					   | Description                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| Equivalence Partitioning (focusing on value) | Divide input data into valid/invalid groups and test one from each group |
+| Boundary Value Analysis  (focusing on range) | Test at the edge (boundaries) of valid input ranges                      |
+| Decision Table Testing   					   | Use a table of conditions and actions to generate test cases             |
+| State Transition Testing 					   | Test valid/invalid state changes based on inputs                         |
+| Error Guessing           					   | Use experience to guess areas where the system might fail                |
+-----------------------------------------------------------------------------------
+Use Case, Test Scenario & Test case:
+Use Case  - Describes functional requirement, prepared by BA
+Test Case - Describes Test Steps / Procedure, prepared by Test Engineer.
+-----------------------------------------------------------------------------------
+Defect Reporting:
+-----------------------------------------------------------------------------------
+Defect Tracking & Defect Reporting:
+-----------------------------------------------------------------------------------
+Generating Excel Reports:
+-----------------------------------------------------------------------------------
+Status Reports:
+-----------------------------------------------------------------------------------
+Preparing Test Summary Reports and Test Closure:
+-----------------------------------------------------------------------------------
+Phase 2: Project work:
+Requirement Analysis (BRS & FRS review)
+Test strategy and Test plan
+Creating Test Specifications
+Test Scenario Preparation
+Test Case Preparation
+Test Data Preparation
+Peer review
+Requirement Traceability Matrix (RTM)
+Introduction to Test Management & Bug Tracking Tools
+Build Deployment
+Conducting Build Acceptance Testing (Sanity)
+Conducting System Testing
+Formal Testing
+Ad-hoc Testing
+Exploratory Testing
+Re-testing
+Regression Testing
+End to End Testing 
+
+Phase 3: Agile Tool Jira
+
+Phase 1:
+SDLC:
+Business Requirement (Business Analyst)
+Design
+Development
+Testing (STLC)
+UAT
+Deployment
+
+STLC: 
+STLC is the part of SDLC. 
+Phases of STLC:
+Requirements Analysis -> Test Planning -> Test Case Development -> Environment Setup -> Test Execution -> 
+Defect Reporting & Tracking -> Test Cycle Closure.
+
+|S.No| **Phase**                  | **Input**                  | **Activities**                          | **Responsibility**           | **Outcome**           |
+|--- | -------------------------- | -------------------------- | --------------------------------------- | -----------------------------| --------------------- |
+|  1 | Test Planning              | Project Plan               | ➤ Identify the Resources                | Test Lead / Team Lead (70%)  | Test Plan Document    |
+|    |  What to Test              | Functional Requirements    | ➤ Team Formation                        | Test Manager (30%)           |                       |
+|    |  How to Test               |                            | ➤ Test Estimation                       |                              |                       |
+|    |  When to Test              |                            | ➤ Preparation of Test Plan              |                              |                       |
+|    |                            |                            | ➤ Reviews on Test Plan                  |                              |                       |
+|    |                            |                            | ➤ Test Plan Sign-off                    |                              |                       |
+|  2 | Test Designing             | Project Plan               | ➤ Preparation of Test Scenarios         | Test Lead / Team Lead (30%)  | Test Cases Document   |
+|    |                            | Functional Requirements    | ➤ Preparation of Test Cases             | Test Engineers (70%)         | Traceability Matrix   |
+|    |                            | Test Plan                  | ➤ Reviews on Test Cases                 |                              |                       |
+|    |                            | Design Docs                | ➤ Traceability Matrix                   |                              |                       |
+|    |                            | Use Cases                  | ➤ Test Cases Sign-off                   |                              |                       |
+|  3 | Test Execution             | Functional Requirements    | ➤ Executing Test Cases                  | Test Lead / Team Lead (10%)  | Status / Test Reports |
+|    |                            | Test Plan                  | ➤ Preparation of Test Report / Test Log | Test Engineers (90%)         |                       |
+|    |                            | Test Cases                 | ➤ Identifying Defects                   |                              |                       |
+|    |                            | Build from Development Team|                                         |                               |                       |
+|  4 | Defect Reporting & Tracking| Test Cases                 | ➤ Preparation of Defect Report          | Test Lead / Team Lead (10%)   | Defect Report         |
+|    |                            | Test Reports / Test Log    | ➤ Reporting Defects to Developers       | Test Engineers (90%)          |                       |
+|  5 | Test Closure / Sign-Off    | Test Reports               | ➤ Analyzing Test Reports                | Test Lead / Test Manager (70%)| Test Summary Reports  |
+|    |                            | Defect Reports             | ➤ Analyzing Bug Reporting               | Test Engineers (30%)          |                       |
+|    |                            |                            | ➤ Evaluating Exit Criteria              |                               |                       |
+
+
+Defect -> A mismatch between expected and actual behavior 
+If any requirement is not working as expected, it is defect. It is reported by the tester when the 
+software doesn’t behave as expected.
+(A human error in code or logic → becomes a bug/defect once it's found in testing.)
+
+Bug -> A defect raised by the tester is analyzed by the developer — and once confirmed, it's referred to as 
+a bug in the code that needs fixing. 
+
+Deferred -> A defect acknowledged but postponed for fixing later  
+Issue that has been reported but will not be fixed immediately. Instead, it's postponed to a 
+future release or sprint.
+Why a Defect is Deferred:
+🔸 Low priority / minor impact
+(e.g., cosmetic issue, doesn’t affect major functionality)
+🔸 Not reproducible consistently
+🔸 Time constraints
+(e.g., tight deadlines — no time to fix now)
+🔸 Planned for future version
+(e.g., the module is going to be rewritten later)
+🔸 Out of current scope
+
+Testing Types:
+White Box-> Developers know what they write internally.. (testing the internal logic)
+Unit Testing & Integration Testing are comes under"White Box Testing". 
+
+Developer will do: unit test & Integrate test will done by developer at the program level.
+Unit Testing -> Usually done by developers during development. (individual units or components of code)
+
+Integration Testing -> Usually done by developers (or QA, depending on the team setup). Integration Testing 
+is the process of testing the interaction between two or more modules or components to ensure they work 
+together as expected.
+Types of Integration Testing:
+| Type          | Description                                          |
+| ------------- | ---------------------------------------------------- |
+| **Big Bang**  | Integrate everything at once and test                |
+| **Top-Down**  | Test from parent module to child modules (use stubs) |
+| **Bottom-Up** | Test from child modules upward (use drivers)         |
+| **Sandwich**  | Combination of top-down and bottom-up                |
+
+Testers will do: (System Testing): The application is working or not according to the customer requirements.
+understanding the customer requirement and the functional flow is very very important for testing.
+
+Black Box Testing (Behavioral Testing):
+Testing the software without knowing its internal code or structure. Based only on inputs and expected 
+outputs.
+Black Box Testing --> System Testing, Functional Testing, Regression Testing, UAT Testing
+
+| Feature            | **White Box Testing**    | **Black Box Testing**             |
+| ------------------ | ------------------------ | --------------------------------- |
+| Visibility of Code | Full access to code      | No access to internal code        |
+| Performed By       | Developers               | QA/Testers                        |
+| Focus On           | Code logic, paths, loops | Inputs and outputs, functionality |
+| Type of Testing    | Unit, integration        | System, functional, acceptance    |
+| Based On           | Code implementation      | Requirements and specifications   |
+
+System Testing:
+System Testing is a type of software testing where the entire application is tested as a whole, after 
+integration of all modules, to ensure it meets the specified requirements.
+It is a black-box testing technique and is usually performed by QA testers in a dedicated test environment.
+
+Focus Areas:
+Functional testing (e.g., login, workflows)
+UI behavior
+Input/output handling
+Error handling
+Performance and security (basic level)
+
+Test comes under system testing:
+Functional Testing
+Smoke Testing
+Sanity Testing
+Regression Testing
+End-to-End Testing
+Usability Testing
+Compatibility Testing
+Performance Testing (basic level in system testing) -> comes under Non-Functional testing
+Security Testing -> comes under Non-Functional testing
+
+UAT Testing:
+User Acceptance Testing (UAT) is the final phase of testing before software goes live, where the end users 
+or clients test the application to ensure it meets their business needs and requirements.
+Purpose:
+To confirm that:
+The software behaves as expected in real-world scenarios
+It’s ready for production use
+All functionalities align with business goals
+
+Who performs UAT?
+Actual end users, clients, or business stakeholders
+Not developers or QA testers
+
+When is UAT done?
+After system testing is completed
+Before deployment to production
+
+Output of UAT:
+Sign-off (approval to release)
+OR rejection (if critical issues are found)
+
+
+
+Verification (Static Testing):
+verifying the documentation- A process to check documents, design, and code without executing the software.
+Validation (Dynamic Testing):
+once software is ready, we will validate (System testing)
+
+Testing Terminologies:
+Smoke Testing (when the initial build)
+Sanity Testing (mid or later on the build)
+Regression Testing (if smoke / sanity will pass then regression will start)
+Re-Testing 
+Globalization Testing/I18N (Product is designed to work in any culture or local)
+Localization Testing/L10N (Product is designed to work for specific culture or local)
+End-To-End Testing
+
+
+Abbreviations:
+BRS		-	Business Requirements Specification
+BRD		-	Business Requirements Document
+FRS		-	Functional Requirement Specification
+CRS		-	Customer Requirement Specification
+URS		-	User Requirements Specification
+SRS		-	Software Requirement Specification (Based on BRS) (Business Analyst phase)
+HLS 	-	High Level Design Document(Designing phase)
+LLD		-	Low Level Document (Designing phase)
+
+ISTQB	-	International Software Testing Qualification Board
+ASAM	-	Association for Standardization of Automation and Measuring Systems
+INCOSE	-	International Council On Systems Engineering
+ASPICE	-	Automotive Software Process Improvement and Capability Determination (is an evaluation guideline for software development)
+CSTE	-	Certified Software Test Engineer
+CSQA	-	Certified Software Quality Analyst
+
+NFR Testing			-	Non Functional Requirement Testing
+Penetration testing	-	type of security testing that simulates real-world attacks to identify vulnerabilities in a system.
+ETL Testing			-	Extract, Transform, Load
+
+
+SAAS	-	Software as a Service
+PAAS	-	Platform as a Service
+iPAAS	-	integration Platform as a Service
+IAAS	-	Infrastructure as a Service
+============================================================================================================
+You raised a bug, but developer not agree that is a bug, how can you convince?
+1. Provide clear Evidence – Share clear steps to reproduce, screenshots, logs, or expected vs. actual results.
+2. Refer Requirements  – Point to the requirement document(FRS), user story, or acceptance criteria that supports the bug.
+3. Discuss Impact – Explain how the issue affects functionality, user experience, or business flow.
+4. Collaborate, Not Argue – Request a discussion with BA/PO if needed, to clarify the expected behavior.
+============================================================================================================
+If you need to complete 1000 test cases within a month but it’s not possible, how do you approach this?
+First, analyze the time available vs. effort required.
+Prioritize test cases based on risk, business impact, and critical functionalities.
+Discuss with stakeholders about test coverage and timelines.
+Suggest risk-based testing or test case optimization (remove duplicates, automate where possible).
+Provide a realistic plan and request approval for revised timelines or scope adjustment.
+Subject: MoM – Test Case Execution Plan Discussion
+
+Dear [Client Name],
+Please find the discussion summary and actions to be taken based on today’s meeting:
+
+Discussion Summary:
+Completing all 1000 test cases within the month is not feasible.
+It was agreed to follow a risk-based approach by fixing flaky test cases first and executing critical test cases on priority.
+Low-risk and non-critical test cases will be considered in later cycles if required.
+
+Actions to be Taken:
+QA team will share the prioritized list of flaky and critical test cases.
+QA lead will prepare and share the revised execution plan based on prioritization.
+QA team will provide daily execution status updates until completion.
+
+Regards,
+[Your Name]
+Senior Software Test Engineer
+SIS BMS Information Systems Pvt Ltd
+============================================================================================================
+Next week is release, but testing is not complete and you know it’s not possible to finish. How do you handle it?
+
+Immediately inform the project manager and stakeholders about the status.
+Share metrics of completed vs. pending test cases and risks of releasing without full testing.
+Propose deferring low-risk features or performing post-release validation.
+Provide a clear risk report so that management can take a decision on release vs. delay.
+============================================================================================================
+A defect was not identified during testing, but someone found it in production. What is the approach?
+
+First, analyze and reproduce the defect.
+Conduct root cause analysis (RCA) to find why it was missed (test gap, missing scenario, requirement gap, 
+environment issue). 
+Add new test cases to prevent future misses.
+Share findings with the team and update lessons learned to improve testing process.
+============================================================================================================
+Tomorrow we have a release, but today you found a bug. What do you do next?
+
+Immediately report the bug with clear details, severity, and impact.
+Discuss with stakeholders and developers to check if a quick fix is possible.
+If not fixable before release, document it as a known issue and plan to fix in the next patch.
+Ensure business impact is communicated before release decision.
+============================================================================================================

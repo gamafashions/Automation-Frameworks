@@ -1,0 +1,57 @@
+Chrome Options:
+
+1. What is ChromeOptions in Selenium?
+ChromeOptions is a class used to customize and configure the Chrome browser session in Selenium, 
+like running in headless mode or disabling notifications.
+
+2. How do you run Chrome in headless mode using ChromeOptions?
+Headless mode allows running tests without opening the browser window, which is useful for CI/CD pipelines.
+ChromeOptions options = new ChromeOptions();
+options.addArguments("--headless");
+WebDriver driver = new ChromeDriver(options);
+
+3. How do you run Chrome in incognito mode using ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.addArguments("--incognito");
+
+4. How do you disable browser notifications using ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.addArguments("--disable-notifications");
+
+5. How can you start Chrome maximized using ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.addArguments("start-maximized");
+
+6. How to accept insecure SSL certificates using ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.setAcceptInsecureCerts(true);
+
+7. How do you add extensions using ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.addExtensions(new File("path/to/extension.crx"));
+
+8. How to set a custom user profile in ChromeOptions?
+ChromeOptions options = new ChromeOptions();
+options.addArguments("user-data-dir=C:/Users/YourUser/AppData/Local/Google/Chrome/User Data");
+
+9. Chrome Options method?
+
+// To Enables headless mode
+options.addArguments("--headless");
+
+// To run incognito mode
+options.addArguments("--incognito");
+		
+// Disable notifications
+options.addArguments("--disable-notifications");
+
+// Start the browser maximized
+options.addArguments("--start-maximized");
+
+// To Set window resolution for screenshots quality(optional)
+options.addArguments("--window-size=1920x1080");
+
+// Set custom window size
+options.addArguments("--width=1280", "--height=1024");
+
+

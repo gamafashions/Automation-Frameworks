@@ -1,0 +1,30 @@
+How to handle the dropdown?
+We have 3 types of dropdown.
+1. Select Class
+2. Bootstrap
+3. Hidden Dropdown.
+
+1. Select Class:
+Select Class is also known as static dropdown. The main tag name should be as select and the child tag name 
+should be as option.
+We have mathods in Select class to handle the dropdown. 
+For example, 
+1. If we want to select the dropdown, we can use selectByVisibleText, selectByValue, selectByIndex.
+2. If we want to deselect the dropdown, we can use deselectByVisibleText, deselectByValue, deselectByIndex.
+3. If we want to deselect all the dropdown, we can use deselectAll().
+4. If we want to check the default selected element or first selected element, we can use 
+getFirstSelectedOption and it will return the WebElement.
+5. If we want to fetch all the selected elements, we can use getAllSelectedOptions and it will return 
+List<WebElement>.
+6. If we want to get all the options, we can use getOptions.
+7. If we want to check whether the dropdown is multi select, then we can use isMultiple. 
+
+2. Bootstrap:
+Bootstrap dropdown also known as custom dropdown. The structure should be like div-ul-ul-li. We can handle 
+this dropdown like webdriver methods using xpath or cssSelector. 
+
+3. Hidden Dropdown:
+To handle this, first we have to freeze the UI and go to event Listeners, inside we have a menu called
+Blur and inside the blur we have to delete all the documents. Then we will get the xpath and handle the 
+dropdown.
+

@@ -1,0 +1,77 @@
+Assertion: 
+Assertion is a way to compare the actual result of a test with the expected result, to decide whether 
+the test passed or failed. Description message  should be a negative message, because message will be
+thrown only when case failed.
+Actually the purpose is, ensures that the application behaves as expected.
+Used to validate data, status codes, UI elements, values, etc.
+
+Example (API Test with RestAssured):
+Assert.assertEquals(response.getStatusCode(), 200);
+
+
+There are 2 types of assertion we have:
+1. Hard Assert
+2. Soft Assert
+
+1. Hard Assert:
+If Hard Assert fails , next line of code will not be executed. The purpose of Hard Assert is to check the 
+mandatory fields.
+
+Methods:
+1. Assert.assertEquals() 			-	Compares two values (actual vs expected)   --> pass
+2. Assert.assertNotEquals()			- 	Verifies that two values are not equal  --> pass
+3. Assert.assertTrue(true/false) 	-	Verifies that a condition is true
+4. Assert.assertFalse(true/false) 	-	Verifies that a condition is false
+5. Assert.assertNull() 				-	Verifies that an object is null
+6. Assert.assertNotNull() 			-	Verifies that an object is not null 
+7. Assert.fail() 					-	Forces a test to fail when it's called
+
+Inside the assertWquals we can pass Object, Array, Class, Map & Set.
+Assert.assertEquals(obj1, obj2);
+Assert.assertEquals(array1, array2)
+Assert.assertEquals(class1, class2)
+Assert.assertEquals(map1, map2)
+Assert.assertEquals(set1, set2)
+	 
+
+2. Soft Assert:
+If Soft Assert fails, next line of code will be executed and it will collect all the errors and give the 
+report at the end of the test. For that we need to use assertAll method at the last statement in the @Test.
+If we are declaring assertAll() in middle of the code, after assertAll(), next line of code won't executed.
+For Soft Assert we need to create an object, which is not needed in Hard Assert.
+SoftAssert assert = new SoftAssert();
+The purpose of Soft Assert is to check non-mandatory fields.
+
+Methods:
+1. assert.assertEquals() 			-	Compares two values (actual vs expected)   --> pass
+2. assert.assertNotEquals() 		-	Verifies that two values are not equal  --> pass
+3. assert.assertTrue(true/false) 	-	Verifies that a condition is true
+4. assert.assertFalse(true/false) 	-	Verifies that a condition is false
+5. assert.assertNull() 				-	Verifies that an object is null
+6. assert.assertNotNull() 			-	Verifies that an object is not null 
+7. assert.fail() 					-	Forces a test to fail when it's called
+
+Advantages of Soft Assert: 
+Comprehensive Testing: 
+It helps in identifying multiple issues in a single test run instead of stopping at the first failure.
+Improved Reporting: 
+You can see all assertion failures in one go, making it easier to diagnose issues.
+Flow Continuity: 
+Useful in scenarios where you want to verify multiple conditions without terminating the test early, 
+especially in UI tests or when validating multiple inputs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

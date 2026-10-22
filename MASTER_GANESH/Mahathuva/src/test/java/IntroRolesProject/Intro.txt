@@ -1,0 +1,54 @@
+Hi, This is Mahathuvasri. I have been working as a senior software test engineer over 7+ year. 
+I started my career as a manual tester, after that I moved into automation testing. I have had chance to 
+work with different domains like eCommerce, Retail and Healthcare which has given me a wide range of experience. I am
+a quick leaner and always keen to update new tools and technologies. I have hands on experience with 
+various framework like testng, Cucumber with Page Object Model design pattern. I have an experience with 
+different tools like,
+Selenium webdriver for UI functional testing with cucumber & testng hybrid framework,
+Postman and RestAssured for API testing,
+Git for source code mgmt,
+jira for defect tracking and ticket mgmt,
+Xray for testcase mgmt, and 
+jenkin for CI/CD pipeline.
+
+I am good at core Java and I can write SQL queries and worked with Oracle database. I also worked in agile 
+scrum methodologies. I look forward to contributing my expertise and experience to you team.  
+
+
+ISTQB
+ASAM
+INCOSE
+ASPICE
+what is it in qa?
+
+These are all standards or organizations related to Quality Assurance (QA) and systems/software engineering,
+especially in automotive, aerospace, or systems-based industries. Here's a breakdown:
+1. ISTQB – International Software Testing Qualifications Board
+A globally recognized certification body for software testers.
+Offers certifications like Foundation Level, Advanced Level, etc.
+Focuses on structured software testing methodologies, testing levels, techniques, and QA best practices.
+
+✅ Relevance to QA: Directly related — validates testing knowledge and skills.
+
+2. ASAM – Association for Standardisation of Automation and Measuring Systems
+An organization that creates standards for automotive development and testing tools (e.g., simulation, HIL, 
+SIL).
+Promotes interoperability of tools in automotive test environments.
+
+✅ Relevance to QA: Used in automotive testing environments, especially for automation and simulation-based 
+QA.
+
+3. INCOSE – International Council on Systems Engineering
+A professional body for systems engineering.
+Publishes best practices, standards, and certifications for managing complex systems across their lifecycle.
+
+✅ Relevance to QA: Indirect — helpful in understanding system-level quality and requirements engineering, 
+especially in aerospace, defense, or automotive.
+
+4. ASPICE – Automotive SPICE (Software Process Improvement and Capability dEtermination)
+A framework for assessing and improving software development processes in the automotive industry.
+
+Similar to CMMI, but specific to automotive OEM and suppliers.
+
+✅ Relevance to QA: Critical in automotive QA — ensures that software development and QA processes meet high 
+safety and quality standards.

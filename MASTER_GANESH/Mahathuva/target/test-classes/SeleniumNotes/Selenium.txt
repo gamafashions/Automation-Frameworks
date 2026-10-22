@@ -1,0 +1,225 @@
+1. What is Selenium?
+
+1. Selenium is an open source tool that is used to automate the web based applications.
+2. It supports multiple operating system like windows, mac, linux...
+3. It supports multiple languages like java, python, ruby, c#...
+4. It supports multiple frameworks like testng, cucumber, junit...
+
+============================================================================================================
+2. Selenium Architecture?
+currently we are using selenium 3 & 4. 
+In selenium 3 the communication between selenium libraries and driver follows json wire protocol, 
+whereas selenium 4 follows w3c protocol.
+Json wire protocol encode and decode the request and response between the client and the server.
+In selenium 3 & 4 they both follow the communication between browser driver and driver follows http 
+protocol. Why we are preferred Selenium 4,  it is easy and more stability.
+
+Selenium 3 last Version 3.141.59;
+Selenium 4 latest version 4.32.0 on May 2, 2025
+
+============================================================================================================
+3. Selenium Components?
+There are 4 types of selenium components, which is
+1. Selenium IDE,
+2. Selenium RC,
+3. Selenium WebDriver and
+4. Selenium Grid.
+
+Selenium IDE is used to record and play the user interactions.
+Selenium RC is deprecated.
+Selenium WebDriver is used to automate the web based applications.
+Selenium Grid is used to perform the parallel execution.
+
+============================================================================================================
+4. Selenium 4 advantages?
+1. In Selenium 3 for WebDriverSetup, we need to initialize WebDriverManager.Setup(). It is provided by 
+bonigarcia. But in Selenium 4 we dont need this setup, we can directly initialize the driver. 
+2. In selenium 3 the communication between selenium libraries and driver follows json wire protocol, 
+whereas selenium 4 follows w3c protocol.
+Json wire protocol encode and decode the request and response between the client and the server.
+In selenium 3 & 4 they both follow the communication between browser driver and driver follows http 
+protocol. Why we are preferred Selenium 4,  it is easy and more stability.
+3. They introduced relative locators like near, above, below, torightof, toleftof.
+4. We can handling complex actions like drag-and-drop, keyboard shortcuts.
+5. We can handle shadow dom element.
+6. ChromeOptions is replaced for DesiredCapabilities.
+7. And some of the methods are introduced in selenium 4, like
+   duration.ofSeconds(); (old-> driver.manage().timeouts().implicitlyWait(20, TimeUnit.SECONDS);
+   driver.switchTo().newWindow(WindowType.WINDOW); 
+   driver.switchTo().newWindow(WindowType.TAB); 
+   Capture screenshot for specific web element. 
+
+============================================================================================================
+5. what is SAAS Lab?
+SAAS Lab is a cloud based testing tool which is used to perform the cross browser in web based applications
+and mobile applications. Using Saas Lab, we can perform cross browser and cross platform testing.
+
+============================================================================================================
+6. How to handle shadow dom element?
+First we have to findElement for Shadow host.
+Then downcast the driver (WebDriver instance) to JavascriptExecutoe.
+After that using that reference, like
+WebElement shadowRoot = (WebElement) js.executeScript("return arguments[0].shadowRoot", shadowhost);
+After this using the reference, we have to findElement for Shadow Element.
+
+Structure:
+<host-element>
+  #shadow-root
+    <div class="inside-shadow">Click Me</div>
+</host-element>
+
+Code:
+public static void main(String[] args) {
+WebDriver driver = new ChromeDriver();
+driver.get("https://example.com");
+
+// Step 1: Locate the shadow host element
+WebElement shadowHost = driver.findElement(By.cssSelector("host-element"));
+
+// Step 2: Use JavaScriptExecutor to get shadow root
+JavascriptExecutor js = (JavascriptExecutor) driver;
+WebElement shadowRoot = (WebElement) js.executeScript("return arguments[0].shadowRoot", shadowHost);
+
+// Step 3: Find element inside shadow root
+WebElement insideShadow = shadowRoot.findElement(By.cssSelector(".inside-shadow"));
+
+// Step 4: Interact with the shadow DOM element
+insideShadow.click();
+
+driver.quit();
+}
+
+Why do we put (WebElement) before js.executeScript(...)?
+This is called type casting in Java.
+executeScript() returns a generic Object.
+But we know that the returned value is a DOM element (specifically, a shadow root), which Selenium 
+treats as a WebElement.So we cast it.
+
+Why do we write return in the script?
+In JavaScript, return is used to send a value back to the Java Selenium code.
+Here, we're asking JavaScript to: Return the shadow root of the element passed (shadowHost).
+Without return, the script would run but give no result back to Selenium.
+
+============================================================================================================
+7. How to handle svg element?
+SVG refers Scalable Vector Graphics. SVG elements commonly used for graphics in web pages.
+Commonly used for icons, charts, and interactive diagrams.
+The syntax is:
+
+//*[local-name()='svg']//*[local-name()='circle']
+
+============================================================================================================
+8. WebDriver driver = new ChromeDriver(); what is it?
+We are creating an object for chromeDriver and assigning it to the webdriver instance.This is called upcast,
+and it is a runtime polymorphism, a kind of method overrride.
+============================================================================================================
+9. If your Selenium script works fine locally but fails with a NoSuchElementException in the pipeline 
+(e.g., Jenkins, GitLab CI/CD, Azure DevOps, etc.), here are the common causes and solutions
+✅ --headless
+Purpose: Runs Chrome in headless mode (i.e., without opening a visible browser window).
+
+Why: CI/CD pipelines often run in environments without a display, so headless mode is needed.
+
+✅ --window-size=1920,1080
+Purpose: Sets the browser window size.
+
+Why: In headless mode, if the window size is not explicitly set, the default may be too small, causing 
+elements to be hidden or off-screen. This leads to NoSuchElementException or 
+ElementNotInteractableException.
+============================================================================================================
+10. Flaky test in selenium?
+Flaky test cases in software testing, especially when using Java with Selenium, are tests that 
+intermittently(not continuously) pass or fail without any changes to the code. These can be frustrating 
+because they reduce trust in the test suite and slow down development.
+
+Common Reasons for Flaky Test Cases in Java Selenium:
+Timing Issues / Race Conditions
+Cause: The test tries to interact with a page element before it is available (not yet rendered or 
+interactive).
+Mitigation:
+Use Explicit Waits (WebDriverWait) instead of hardcoded sleeps (Thread.sleep).
+Avoid Implicit Waits mixed with Explicit Waits — it can lead to unpredictable delays.
+
+Element Not Found or Detached
+Cause: DOM updates or page re-renders after you locate an element.
+Mitigation:
+Re-locate the element just before interaction.
+Use ExpectedConditions.stalenessOf() or catch StaleElementReferenceException.
+
+Test Dependencies
+Cause: Tests depend on shared state or on the execution order of other tests.
+Mitigation:
+Ensure test isolation: Use setup and teardown methods to clean state.
+Avoid shared mutable data across tests.
+
+Unstable Test Data or Environment
+Cause: Backend, database, or network variability.
+Mitigation:
+Use mock servers or stubs where possible.
+Control test data creation (e.g., use an API to reset or inject test data before running UI tests).
+
+Browser or Selenium Driver Issues
+Cause: Inconsistencies in WebDriver behavior, especially across versions or browsers.
+Mitigation:
+Use stable versions of browsers and drivers.
+Regularly update Selenium/WebDriver binaries.
+Use a headless browser only if needed and test for compatibility.
+
+Animations and AJAX Calls
+Cause: Page elements changing or loading in the background.
+Mitigation:
+Wait for AJAX requests to complete using JavaScript conditions.
+
+Improper Cleanup
+Cause: Previous test artifacts affecting the current test.
+Mitigation:
+Clear cookies, local storage, or reset database between tests.
+✅ Best Practices to Reduce Flakiness
+ 
+Practice									Benefit
+Use Page Object Model						Encapsulates locators and actions, reducing duplication and bugs
+Use Retry Logic for flaky tests (sparingly)	Helps in CI/CD runs but should not mask bugs
+Run tests in headless mode in CI			Reduces UI inconsistencies
+Parallel testing with isolation				Faster and more robust test execution
+Regularly review and refactor flaky tests	Improves long-term maintainability
+============================================================================================================
+11. Why test cases are  failing  in CI/CD pipeline but not in local:
+1. Slower Execution
+CI servers are often shared virtual machines with limited CPU/RAM.
+
+2. Network Latency
+Cloud-based CI environments may take longer to hit services or load content, especially with staging 
+URLs or VPN tunnels.
+
+3. Headless Mode Timing Glitches
+Headless browsers can behave differently — DOM might report elements as not yet attached/rendered even 
+though they would be visible in a full browser.
+
+4. Parallel Test Execution
+In CI, tests often run in parallel, increasing load on the system and causing delays.
+  
+How it works fine locally :
+1. Faster System Resources
+
+Your local machine might load pages, APIs, or DOM elements faster due to:
+	No network proxy or firewall latency
+	Local caching
+	Higher CPU/memory speed
+
+2. Manual Observability
+Even if you didn’t add an explicit wait, you might unknowingly give the app time while debugging or 
+watching the browser.
+
+3. Non-headless Browsing
+Running locally might open a full browser (non-headless), which behaves slightly differently than headless 
+mode used in CI (e.g., animations are sometimes skipped or delayed in headless).
+============================================================================================================  
+
+grooming - test case analyze and prioritize the test the test cases - sprint start panrathuku munnadi
+planning - resource estimation and test case design - - sprint start panrathuku munnadi
+daily standup - what did yesterday, what am doin now - 30 mins
+review - end of the sprint - overall review for the all story for the sprint
+retrospective - what went good, what went bad, what action need to be taken - aduthe sprint oda 1st day
+
+
+epic - contains large user story

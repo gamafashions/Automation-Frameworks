@@ -1,0 +1,22 @@
+1. What is frames and how to handle it?
+Frame is a html doc and is it located inside the another html doc. 
+If we want to switch to the frame, we have method called, driver.switchTo.frame();
+inside we can pass the WebElement, String(name or id) or index.
+If we want to switch to the parent frame, we have switch from the current frame to previous frame.
+driver.switchTo.parentFrame(); 
+If we want to switch to home frame, we can get defaultContent.
+driver.switchTo.defaultContent(); 
+
+
+2. How can you identify a frame in a webpage?
+We can identify a frame by the iframe or frame tags in the HTML source code. Use the id, name, class, 
+or index attributes to locate the frame.
+------------
+first i will get all the dom element using driver.getPageSource. Using that ref, i can check using if condition, 
+String pageSource = driver.getPageSource();
+if (pageSource.contains("frame") || pageSource.contains("iframe") || pageSource.contains("frameset")) {
+System.out.println("Frames or iframes found in the DOM!");
+}
+
+driver.getPageSource() returns the entire HTML content of the page as a String.
+

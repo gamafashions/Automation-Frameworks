@@ -1,0 +1,160 @@
+1. What are frames in Selenium? How are they different from windows?
+Frames are HTML elements used to embed another HTML document within the current page. 
+They are different from windows in that:
+Frames share the same browser window/tab but contain different document contexts.
+Windows are completely different browser instances (can be tabs or new windows).
+
+2. How do you switch to a frame using Selenium? Provide examples.
+You can switch using:
+Index - // By indexdriver.switchTo().frame(0);
+Name or ID - // By name or IDdriver.switchTo().frame("frameName");
+WebElement - 
+// By WebElement WebElement frameElement = driver.findElement(By.xpath("//iframe[@id='frameId']"));
+driver.switchTo().frame(frameElement);
+
+3. How do you switch back from a frame to the main content?
+Use either of these:
+// Switch back to the main pagedriver.switchTo().defaultContent();
+// Switch to the parent frame (one level up)driver.switchTo().parentFrame();
+
+4. How do you handle nested frames in Selenium?
+Use chained switchTo().frame() calls.
+// Switch to outer framedriver.switchTo().frame("outerFrame");
+// Switch to inner framedriver.switchTo().frame("innerFrame");
+// Now interact with elements inside inner frame// Go back to parent framedriver.switchTo().parentFrame();
+// Or go back to main pagedriver.switchTo().defaultContent();
+
+5. How do you count the number of frames on a page?
+Use a common locator like iframe:
+List<WebElement> frames = driver.findElements(By.tagName("iframe"));
+System.out.println("Total frames on page: " + frames.size());
+
+6. Can you perform actions inside a frame without switching to it?
+No. Selenium requires switching to the frame context before interacting with elements inside it.
+
+7. How do you handle NoSuchFrameException?
+Cause: Trying to switch to a frame that doesn't exist.
+Solution: Validate frame presence before switching.
+List<WebElement> frames = driver.findElements(By.id("frameId"));if (!frames.isEmpty()) {
+driver.switchTo().frame("frameId");
+} 
+else {
+System.out.println("Frame not found!");
+}
+
+8. How do you use ExpectedConditions to wait for a frame to be available and switch to it?
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt("frameName"));
+
+9. How do you deal with dynamic frames whose names or indexes change?
+Use relative locators like XPath to find them dynamically.
+WebElement dynamicFrame = driver.findElement(By.xpath("//iframe[contains(@src, 'partialName')]"));
+driver.switchTo().frame(dynamicFrame);
+
+10. How do you handle frames inside popups or modals?
+First switch to the frame inside the popup.
+If the popup is a window, switch to the window first.
+// Switch to popup window for (String handle : driver.getWindowHandles()) {
+driver.switchTo().window(handle);
+if (driver.getTitle().contains("Popup Title")) {
+break;
+}
+}
+// Now switch to frame in popupdriver.switchTo().frame("popupFrame");
+// Work inside frame
+
+1. What is a Frame in Selenium?
+A frame is an HTML element (<iframe>) used to embed another document within the current document. 
+In Selenium, frames can be used to segregate content into different sections, and WebDriver must switch 
+to a frame before interacting with elements inside it.
+
+2. How do you switch to a frame in Selenium?
+You can switch to a frame using one of these methods:
+By index:
+driver.switchTo().frame(0); // 0 is the index of the frame
+By name or ID:
+driver.switchTo().frame("frameNameOrId");
+By WebElement:
+WebElement frameElement = driver.findElement(By.id("frameId"));
+driver.switchTo().frame(frameElement);
+
+3. How do you switch out of a frame?
+You can switch back to the default content using:
+driver.switchTo().defaultContent();
+Or switch to a parent frame:
+driver.switchTo().parentFrame();
+
+4. How do you handle nested frames?
+When working with nested frames, you need to switch to each frame layer sequentially:
+driver.switchTo().frame("outerFrame"); // Switch to outer frame
+driver.switchTo().frame("innerFrame"); // Switch to inner frame
+After interacting with the inner frame, switch back to the outer frame or default content as needed.
+
+5. How can you identify a frame in a webpage?
+You can identify a frame by the iframe or frame tags in the HTML source code. Use the id, name, class, 
+or index attributes to locate the frame.
+
+6. How do you switch to a frame using WebDriver in Selenium?
+You can use the switchTo() method and pass the frame identifier (index, name, or WebElement) to switch:
+// Switching by index
+driver.switchTo().frame(0); 
+// Switching by name or ID
+driver.switchTo().frame("frameNameOrId");
+// Switching by WebElement
+WebElement frame = driver.findElement(By.tagName("iframe"));
+driver.switchTo().frame(frame);
+
+7. How do you switch back to the main document after interacting with a frame?
+To return to the main document (default content):
+driver.switchTo().defaultContent();
+
+8. How do you check if a frame is present before switching to it?
+You can check if a frame is available using try-catch and NoSuchFrameException:
+try {
+driver.switchTo().frame("frameName");
+} catch (NoSuchFrameException e) {
+System.out.println("Frame not found.");
+}
+
+9. How do you handle switching between multiple frames that have similar attributes (name or ID)?
+If multiple frames have the same attribute (name or ID), use the index to switch to a specific frame:
+driver.switchTo().frame(0); // First frame
+driver.switchTo().frame(1); // Second frame
+Or, use WebElement to interact with specific frames based on their position or content.
+
+10. What exception is thrown when Selenium cannot find the frame?
+If Selenium is unable to find the specified frame, it throws the NoSuchFrameException.
+
+11. How can you handle frames that are loaded dynamically?
+You can use WebDriverWait to wait until the frame is present and then switch to it:
+WebDriverWait wait = new WebDriverWait(driver, 10);
+WebElement frame = wait.until(ExpectedConditions.presenceOfElementLocated(By.id("dynamicFrame")));
+driver.switchTo().frame(frame);
+
+12. Can you perform actions on elements inside a frame without switching to it first?
+No, you must first switch to the frame to interact with elements inside it. Selenium cannot interact with 
+elements within a frame unless it is switched to that frame.
+
+13. How do you handle switching between frames and handling alerts inside frames?
+You need to switch to the appropriate frame and then handle the alert:
+driver.switchTo().frame("frameName");
+// Perform actions inside the frame
+driver.switchTo().alert().accept();  // Handling alert inside frame
+
+14. How do you switch to a frame when its content is not directly visible on the page?
+Even if the frame is not visible, you can still switch to it using the index, name, or WebElement, 
+provided the frame is loaded in the DOM.
+driver.switchTo().frame("frameName");
+
+15. Can you switch between iframes dynamically if they change during runtime?
+Yes, you can switch between dynamically changing iframes by locating the frame based on updated attributes 
+or indices:
+driver.switchTo().frame(driver.findElement(By.xpath("//iframe[@id='dynamicFrame']")));
+
+
+
+
+
+
+
+

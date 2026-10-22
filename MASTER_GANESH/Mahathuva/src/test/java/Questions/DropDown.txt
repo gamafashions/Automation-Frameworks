@@ -1,0 +1,206 @@
+Static Dropdowns (<select> tag using Select class):
+1. What is the Select class in Selenium and when do you use it?
+Main Tag name should be as select & Child Tag should be as option (<select <option <option)
+
+First we have to create an object for select class -> Select select = new Select(driver); //driver - WebEle
+and in the constructor we have to pass the webelement as an argument -- tag name should be select.
+
+Select Methods:
+selectByIndex			- to select the element by index (not preferred - if there is an change in the order
+of select dropdown, testcase will fail. to overcome we are using select by visible text)
+selectByVisibleText		- to select by dropdown text - * real time * 
+selectByValue			- to select the element by dom Value
+
+deSelectByIndex			- to un select the element by index 
+deSelectByVisibleText	- to un select by dropdown text 
+deSelectByValue			- to un select the element by dom Value
+
+deselectAll				- to unselect all the selected elements
+
+getoptions()			- to fetch all the dropdown options
+getFirstselectedOption()- to fetch first selected element
+getAllSelectedOptions()	- to fetch all selected elements
+
+isMultiple()			- to check multi-select option avail or not -- will return boolean
+
+2. How do you select a dropdown value by visible text, value, and index?
+select.selectByVisibleText("Option 1");
+select.selectByValue("option1");
+select.selectByIndex(0);  // Index starts from 0
+
+3. How do you check if a dropdown allows multiple selections?
+To check if a dropdown supports multiple selection, we can use  isMultiple() method from the Select class. 
+It returns true if the dropdown allows multiple selections, otherwise false.
+For example:
+Select select = new Select(element);
+boolean isMulti = select.isMultiple();
+
+4. How do you get all options from a static dropdown?
+To get all options from a static dropdown in Selenium, we can use  getOptions() method from the Select class. 
+It returns a list of all the <option> elements. I can then loop through the list to get the text of 
+each option.
+Select select = new Select(driver.findElement(By.id("dropdownId")));
+List<WebElement> allOptions = select.getOptions();
+for (WebElement option : allOptions) {
+System.out.println(option.getText());
+}
+
+5. How do you deselect values in a multi-select dropdown?
+To deselect values in a multi-select dropdown, we can use deselectByVisibleText(), deselectByValue(), or 
+deselectByIndex() methods. To clear all selections, I use deselectAll().
+Select select = new Select(driver.findElement(By.id("multiSelect")));
+select.deselectByVisibleText("Option 1");
+select.deselectByValue("value1");
+select.deselectByIndex(2);
+select.deselectAll(); // To remove all selected options
+
+6. What happens if you try to deselect an option in a single-select dropdown?
+If we try to deselect an option in a single-select dropdown, Selenium throws an UnsupportedOperationException, 
+because deselect methods work only with multi-select dropdowns.
+Select select = new Select(driver.findElement(By.id("singleSelect")));
+select.deselectByVisibleText("Option 1"); // This will throw an exception
+
+7. How do you validate the default selected option in a dropdown?
+We can use select.getFirstSelectedOption().getText() and compare it with the expected value using 
+an assertion to validate the default selected option.
+Select select = new Select(driver.findElement(By.id("dropdownId")));
+String defaultOption = select.getFirstSelectedOption().getText();
+Assert.assertEquals(defaultOption, "Expected Value");
+
+Bootstrap / Custom Dropdowns (non-<select> dropdowns):
+1. How do you handle dropdowns built with <div>, <ul>, and <li> instead of <select>?
+Bootstrap html structure will be div, ul, li tag. 
+For non-<select> dropdowns, we can use regular WebDriver methods. First, we need to click the dropdown 
+to expand it, then locate and click the desired option using XPath or CSS selectors.
+
+2. What challenges might you face with custom dropdowns in automation?
+
+3. How do you select a value from a Bootstrap dropdown using XPath?
+To select a value from a Bootstrap dropdown using XPath, click the dropdown button to open the list, 
+and then use XPath to find and click the desired option based on its text. 
+For example, driver.findElement(By.xpath("//a[text()='Option 2']")).click();
+
+4. How do you ensure all dropdown values are loaded before interacting?
+To ensure all dropdown values are loaded before interacting, we can use WebDriverWait to wait until 
+the dropdown options are visible or clickable.
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(By.xpath("//ul[@class='dropdown-menu']/li/a")));
+
+5. How do you handle a dropdown where options are loaded dynamically on scroll?
+To handle a dropdown where options are loaded dynamically on scroll, I would first ensure the dropdown 
+is visible and clicked. Then, I would use JavaScript or the Actions class to scroll through the options 
+until all are loaded. After that, I would use WebDriverWait to wait for the options to be visible before 
+interacting with them.
+For example, I can use JavaScript to scroll to the dropdown and wait for options to appear:
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].scrollIntoView(true);", dropdownElement);
+dropdownElement.click();
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(By.xpath("//ul[@class='dropdown-menu']/li/a")));
+
+6. How do you handle overlapping or hidden dropdowns in Selenium?
+Using JavaScript Executor: 
+If the dropdown is hidden behind another element, you can use JavaScript to make it visible and interactable.
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].click();", dropdownElement); // To click on the dropdown
+
+Using WebDriverWait: 
+Sometimes, the dropdown may be hidden or overlapped due to a delay in loading. 
+You can wait until the dropdown is visible or clickable using WebDriverWait.
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+WebElement dropdown = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("dropdownId")));
+dropdown.click();
+
+Move to Element: 
+If the dropdown is hidden beneath another element, you can use the Actions class to move to the element 
+and click.
+Actions actions = new Actions(driver);
+actions.moveToElement(dropdownElement).click().perform();
+
+Scroll into View: 
+If the dropdown is out of view, you can scroll it into the viewport using JavaScript.
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].scrollIntoView(true);", dropdownElement);
+
+Hidden Dropdowns / Searchable Dropdowns (e.g., Select2, typeahead):
+1. How do you interact with dropdowns that only appear when typing in an input field?
+A searchable or hidden dropdown is a custom UI element that displays dropdown options only when the user 
+starts typing into an input field. These dropdowns are not standard HTML <select> elements and are 
+commonly implemented using libraries like Select2, Typeahead, or React Select.
+
+Since these elements are not directly accessible using Selenium's Select class, they must be handled by:
+Typing text into the input field using sendKeys()
+Waiting for the auto-suggestions to appear
+Selecting the desired option by locating and clicking it manually.
+
+2. How do you verify that the correct option was selected in a hidden dropdown?
+In hidden or searchable dropdowns, the selected value is usually displayed in a custom input field or 
+span/div element after selection. Since these are not <select> elements, you cannot use 
+getFirstSelectedOption().
+
+To verify the selection:
+Locate the element where the selected value is rendered (e.g., input’s value attribute or a display 
+container).
+Retrieve the text or value from that element.
+Compare it with the expected value using assertions.
+
+3. How do you handle auto-suggestions that appear as you type in a dropdown?
+Auto-suggestions are dynamically generated dropdown options that appear based on the user's input. 
+These are typically implemented using JavaScript libraries and are not standard dropdowns.
+
+To handle them in automation:
+Type partial input into the suggestion box using sendKeys().
+Wait for the suggestion list to appear using explicit waits.
+Identify and select the correct suggestion based on visible text or index.
+
+4. How do you use JavaScriptExecutor to interact with hidden or unclickable dropdowns?
+JavaScriptExecutor is used in Selenium when traditional actions like .click() fail due to elements being 
+hidden, overlapped, or not yet in the viewport.
+
+In the case of hidden or unclickable dropdowns:
+JavaScriptExecutor can simulate a click or set a value directly.
+It bypasses DOM restrictions by executing JavaScript code in the browser context.
+
+5. How do you scroll to a hidden dropdown if it’s outside the viewport?
+If a dropdown is present in the DOM but not visible within the current viewport, Selenium actions like 
+click() may fail.
+
+To interact with it reliably:
+Use JavaScriptExecutor to scroll the element into view.
+This ensures the element is visible on the screen before any interaction.
+
+7. how did you trigger ci/cd
+CI/CD (Continuous Integration/Continuous Delivery) is the process of automatically building, testing, 
+and deploying applications using automation tools.
+
+In the context of Selenium automation:
+CI (Continuous Integration): Automated test suites are executed every time code is pushed to the repository.
+CD (Continuous Delivery): Tests run after code changes, ensuring that only validated code is deployed to 
+production.
+
+To trigger CI/CD:
+
+Set up a CI/CD tool (e.g., Jenkins, GitLab CI, GitHub Actions):
+Configure the tool to listen for changes in the source repository.
+Create pipelines that automatically execute tests on every commit.
+Use Webhooks to trigger builds on every push to the version control system.
+Automate test execution by linking the CI pipeline to your test scripts.
+
+
+what type of report you will get from jenkin:  allure 
+
+
+Tooltip:
+WebElement target = driver.findElement(By.id("infoIcon"));
+
+// Hover using Actions
+Actions actions = new Actions(driver);
+actions.moveToElement(target).perform();
+
+// Wait for tooltip to appear
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+WebElement tooltip = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".tooltip-text")));
+
+// Get tooltip text
+String tooltipText = tooltip.getText();
+System.out.println("Tooltip: " + tooltipText);

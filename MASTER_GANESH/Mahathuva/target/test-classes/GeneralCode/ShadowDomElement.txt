@@ -1,0 +1,19 @@
+public static void main(String[] args) {
+WebDriver driver = new ChromeDriver();
+driver.get("https://example.com");
+
+// Step 1: Locate the shadow host element
+WebElement shadowHost = driver.findElement(By.cssSelector("host-element"));
+
+// Step 2: Use JavaScriptExecutor to get shadow root
+JavascriptExecutor js = (JavascriptExecutor) driver;
+WebElement shadowRoot = (WebElement) js.executeScript("return arguments[0].shadowRoot", shadowHost);
+
+// Step 3: Find element inside shadow root
+WebElement insideShadow = shadowRoot.findElement(By.cssSelector(".inside-shadow"));
+
+// Step 4: Interact with the shadow DOM element
+insideShadow.click();
+
+driver.quit();
+}

@@ -1,0 +1,60 @@
+Hi, This is Mahathuvasri. I have 6.7 yrs of exp in testing. 1 yr completely I worked as a Manual tester,
+remaining 5.7 yrs worked in automation testing. In automation I have worked in API and UI Testing.
+For API automation I have 2 yrs of exp using RestAssured Java with Testng. 
+For UI automation I have 4 yrs of exp using Java Selenium with Cucumber& Testng hybrid framework.  
+Both RestAssured and Selenium I have used Java, so in Java I have 5.7 yrs exp. 
+In Testng I have 5.7 yrs of exp. 
+In Maven & GIT I have 5.7 yrs exp. 
+In Jira I have 6.7 yrs of exp. 
+In SQL I have 2 yrs exp. 
+In cucumber I have 4 yrs exp. 
+From the beginning itself i have worked in agile model, so in agile i have 6.7 yrs of exp. (scrum framework)
+BRD/FSD documents
+SDLC and testing
+
+I'm sorry, I didn't catch your name and the company you're calling from. Could you please repeat that?
+
+4 yrs exp in Jenkin, just for execution. No exp in Pipeline scripting.
+1 yr of exp in Regression testing. We are doing weekly regression. 
+
+Maven alternate Gradle.  
+
+ 
+harjai computers - remote - mumbai & bangalore - 12 LPA - Shanthi sharma - 3600PF- no other deductions/ 
+but they offered 15LPA (Naukri)
+Disha, joulestovault, societygeneral, banking - dlf - hybrid - 18-06-2025 - 11-4pm - no invite
+Wipro - Sunil - 17-06-2025 - 13.5LPA fixed - no invite  
+Pragya - Infosys - 13.5 -  
+Merlin - trustlogic - innova solutions - 
+Nimal - Publis sapient - asked linkedin - may be this reason she couldnt come again, bcz she didnt ask anything
+
+ 
+Pravin - infosys - 
+Kushboo - techmahindra - 
+Gokul - emphasis - 
+
+Aarin - infosys - 12-13 LPA - c2h - hirexit solutions - 
+Neha - capgemini - 18th - 
+
+capgemini - Jaffer - 
+Ashish - capgemini - Bangalore - 
+Shilpa - hcl tech - b'lore - 
+
+
+Completed Interviews:
+25-06-2025 - 3.30pm		-	Dechen Enterprises for Ford(L1) - rejected
+26-06-2025 - 11am		-	Pyramid IT for Accenture(L1) 	- rejected
+26-06-2025 - 6pm		-	Mphasis(L1) 					- selected
+27-06-2025 - 3pm		-	CapGemini(L1) 					- rejected
+28-06-2025 - 10am		-	CGI(L1)							- rejected
+28-06-2025 - 2pm		-	CTS(L1)							- rejected
+01-07-2025 - 6pm		-	LTIMindTree(L1)					- rejected
+01-07-2025 - 9pm		-	Mphasis (L2)					- rejected
+02-07-2025 - 10.30am	-	QualiTest(L1)					- rejected
+02-07-2025 - 12pm		-	CapGemini(L1)					- rejected
+02-07-2025 - 3pm		-	Persistent(L1)					- Selected
+03-07-2025 - 11am		-	Phillip Capital(L1)				- rejected
+03-07-2025 - 4.30pm		-	iFocus(Oracle)(L1)				- Selected
+04-07-2025 - 12.30pm	-	iFocus(Oracle)(L2)				- Selected
+07-07-2025 - 9am		-	TechMahindra(L1)				- 
+10-07-2025 - 3pm		-	Persistent(L2)					- Selected

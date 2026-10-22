@@ -1,0 +1,8 @@
+-------------------------------------------------------------------------------
+Test set: runner.Test2_Runner
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0 s <<< FAILURE! - in runner.Test2_Runner
+runner.Test2_Runner.initializationError  Time elapsed: 0 s  <<< ERROR!
+io.cucumber.core.exception.CucumberException: io.cucumber.core.exception.CucumberException: The io.cucumber.core.plugin.TimelineFormatter needs an existing directory. Not a directory: C:\Users\Lenovo\eclipse-workspace\Ganesh\Cucumber_Automation_Parallel__JUnit_Ganesh\<Thread_Report>
+Caused by: io.cucumber.core.exception.CucumberException: The io.cucumber.core.plugin.TimelineFormatter needs an existing directory. Not a directory: C:\Users\Lenovo\eclipse-workspace\Ganesh\Cucumber_Automation_Parallel__JUnit_Ganesh\<Thread_Report>
+

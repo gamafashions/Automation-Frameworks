@@ -1,0 +1,22 @@
+Once story assign to me, I will check prerequisite like whether I have test case, test data, evidence, and
+environment (Roles, Privilege). If I have any doubt I will check the relevant document in Confluence. 
+Once everything is ok, i will check the manual flow, then only i will start the automation. Before I start my 
+work, i will change the status from To-Do to In-Progress in Jira. 
+End of the day Whatever the code I have completed, i will push the code to my remote branch. When I start 
+work, i will pull the code from my master branch. Once I have completed the story,it is moved from In-Progress 
+to Completed. Then, I have to give the functional demo to PO, once its accepted, Then I raise the PR for code 
+merge to Master. then my Architect will review the code (method name should written properly, reusable methods, 
+variable) for technical review and once the code review done, then it will be merged to master then i will 
+execute the completed script from Jenkin(using tag name) and I will get the report to my email. I will 
+download the report and attach it with my testcase and inform to my Scrum Master. He will review everything 
+and moved to Done.  
+
+
+To - Do
+In - Progress
+Completed
+Functional demo to PO
+Raise the PR for code merge to master
+Architect will review and merge to master
+execute the script from jenkin and got the report to email
+download and attach the report with testcase and inform to scrum master and he moved to done.

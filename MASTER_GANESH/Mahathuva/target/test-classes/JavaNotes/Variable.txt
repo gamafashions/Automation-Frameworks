@@ -1,0 +1,53 @@
+Variables:
+It is used to store the value.
+
+3 types:
+1. Instance variable
+2. static variable
+3. local variable
+
+1. Instance Variable: If the value is changing, we can use Instance Variable. 
+Class level declaration.  
+No need to declare a value.
+Scope of the instance variable based on the object. Last updated value will be constant for the corresponding
+object. If we are creating a new object, the last updated value won't be reflect for the new object. Only 
+default value will be stored. 
+School ref = new School ( );          
+ref.a( ); 
+School ref1 = new School ( ); 
+ref.a ( ); 
+The value will be vary for both object, because it is based on Object. 
+
+It support all the specifiers (public, final, static)
+(Ex): 
+public class School {  
+int a; 			-	instance variable 
+static b;		-	static variable 
+final c;		-	final variable 
+public int x;	-	AM 
+
+2. Static Variable: If the value is constant, we can use Static Variable. 
+Class level declaration. 
+No need to declare a value.
+The scope of the static variable is based on the class.
+It support all AM & support only final specifier. 
+(Ex): 
+static a;         - no need to declare value 
+static b = 10;    - we can declare value 
+private static c; - we can declare AM 
+
+3. Local Variable:
+Method level declaration.
+The scope of the local variable is in method level. 
+we must declare a value. 
+It does not support any AM/AS. 
+===========================================================================================================
+Where to use Instance & Static Variable: 
+If the value is changing, we can use Instance Variable. 
+If the value is constant, we can use Static Variable. 
+(Ex): 
+School name never change, so we can use the school name as "Static Variable". Because Static Variable based 
+on the class level, so it won't change. 
+Student name will keep on changing, so we can use the student name as an Instance Variable. Because 
+Instance variable based on the object level, so it is keep on changing based on the object.  
+===========================================================================================================

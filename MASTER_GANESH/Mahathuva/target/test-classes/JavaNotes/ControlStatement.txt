@@ -1,0 +1,83 @@
+Control Statement:
+To iterate the collection of the object.
+
+1. for loop
+2. enhanced for loop
+3. while
+4. do while
+5. iterator
+6. list iterator
+7. break
+8. continue
+
+for loop:
+1. To iterate the collection of the object. 
+2. If we know the size of the list of object, we can go with for loop. 
+3. Index based (wherever index based concepts we are using, in that place we can use for loop). Ex: List 
+For (int i = 0; i < 5; i++) { }
+
+enhanced for loop:
+To iterate the collection of the object. 
+If we don’t know the size of the object, but just want to iterate the existing data, we can go with for each. 
+It is value based, not an index based.  
+Ex:
+List, set  
+
+while:
+If I don’t know the size of the existing resource, but I want to iterate, until the condition met. 
+Then we can go with while loop. It is condition based, not an index based. 
+Ex: 
+While (int count >=5) 
+System.out.println(count); 
+count++;  
+
+do While:
+It is used to iterate at least one time, whether the condition met or not. 
+Condition based. 
+Ex:
+do { 
+System.out.println( count ); 
+count++; 
+} 
+while (count > 1) 
+
+Iterator: 
+To iterate the existing data from the resource. 
+Value based.  
+Supports element removal during iteration.
+Iterator have some pre-defined methods, so we can manipulate the existing data inside the loop, using methods. 
+Example -> listIterator.add("java"); 
+We can use iterator in List & Set 
+
+Ex: 
+Iterator<Integer> iterator2 = s.iterator( ); 
+while(iterator2.hasNext( ) ) { 
+Integer i = iterator2.next( ); 
+System.out.println("Set iterator --> "+i ); 
+
+List iterator: 
+To iterate the existing data from the resource. It can be only for list.  
+Value based. 
+Can traverse both directions (next() & previous()).
+Allows adding, modifying, and removing elements while iterating.
+List Iterator have some pre-defined methods, so we can manipulate the existing data inside the loop, 
+using methods. 
+ListIterator<String> listIt = list.listIterator();
+while (listIt.hasNext()) {
+System.out.println(listIt.next());
+}
+ 
+Break: (Terminate) 
+Exits the loop immediately once the condition is met.
+Can be used in loops and switch-case. 
+Ex:
+for (int i = 0; i < 5; i++) {
+if (i == 3) break;
+System.out.println(i);
+}
+
+Continue: (Skip) 
+Continue is used to skip the specific value, while iterate the list of value. 
+continue is designed to work in loops (for, while, do-while) to skip the current iteration.
+(continue cannot be used in a switch statement because switch is not a loop.) 
+

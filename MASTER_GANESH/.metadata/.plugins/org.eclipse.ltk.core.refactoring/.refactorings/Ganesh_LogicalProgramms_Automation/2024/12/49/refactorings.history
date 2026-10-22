@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Copy element &apos;A.java&apos; to &apos;Ganesh_LogicalProgramms_Automation/src/test/java/Practice&apos;&#x0D;&#x0A;- Original project: &apos;Ganesh_LogicalProgramms_Automation&apos;&#x0D;&#x0A;- Destination element: &apos;Ganesh_LogicalProgramms_Automation/src/test/java/Practice&apos;&#x0D;&#x0A;- Original element: &apos;Practice.A.java&apos;" description="Copy compilation unit" destination="/src\/test\/java=/optional=/true=/=/maven.pomderived=/true=/=/test=/true=/&lt;Practice" element1="/src\/test\/java=/optional=/true=/=/maven.pomderived=/true=/=/test=/true=/&lt;Practice{A.java" files="0" flags="589830" folders="0" id="org.eclipse.jdt.ui.copy" policy="org.eclipse.jdt.ui.copyResources" stamp="1733211589686" units="1" version="1.0"/>
+</session>

@@ -1,0 +1,26 @@
+src/main/java
+	├── utilities          // Reusable utility classes (ConfigReader, Logger, APIUtils)
+	├── listeners          // TestNG Listeners, RetryAnalyzer
+	├── builders           // Request Payload builders and response payloads
+	├── managers           // APIManager, DriverManager
+	├── tests                 // Actual Test Classes organized by modules (e.g., UserTests, ProductTests)
+    ├── dataProviders         // DataProviders for parameterized testing
+    └── base                  // Base Test Class (for setting up and tearing down common configurations)
+	└── reports
+    	├── extent         // ExtentReport setup
+    	└── logs           // Log files
+
+src/main/resources
+    ├── properties            // Config files (e.g., application.properties: Base URL, API Keys, Timeout settings)
+    └── yaml                  // Test Data (Environments, User Roles, or other structured test data)
+
+src/test/java
+    ├── runners               // TestNG XML Runners (e.g., groups like smoke, regression)
+    
+
+src/test/resources
+    ├── schemas               // JSON Schema files for response validation
+    ├── payloads              // Sample Request Payloads (if you want to store external payloads)
+    └── testData              // External test data files (CSV, Excel, JSON)
+    
+    

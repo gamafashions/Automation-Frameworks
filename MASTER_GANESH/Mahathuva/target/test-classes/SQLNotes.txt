@@ -1,0 +1,239 @@
+SQL:
+Structured Query Language. It is used to handle RDBMS database.
+
+1. DDL	-	Data Definition Language
+2. DML	-	Data Manipulation Language
+3. DQL	-	Data Query Language
+4. DCL	-	Data COntrol Language
+5. TCL	-	Transaction Control Language
+
+DDL:
+DDL stands for Data Definition Language. In DDL we have 4 queries.
+Create 	-	using create query we can create the table
+syntax:
+create the table:
+create table table_name(column 1,2,3..)
+Then we have to add the constraints.
+
+Alter:
+1. rename the table name
+2. rename the column name
+3. create the column
+4. delete the column
+5. create the constraints
+6. delete the constraints
+7. resize the column size
+
+Truncate - to delete all the data from the table
+syntax:
+truncate table table_name;
+
+Drop - to delete the table from the specific database.
+syntax:
+drop table table_name;
+
+for DDL, Auto commit must, we cannot rollback.
+
+DML:
+DML stands for Data Manipulation Language. In DML we have 3 queries. 
+Insert - using insert query we can insert one or more rows
+syntax: 
+**for single row** 	
+Insert into table_name(column names) Values (val1, val2...);
+
+**for multiple rows**	
+Insert all
+into table_name(column names) Values (val1, val2...);
+into table_name(column names) Values (val1, val2...);
+into table_name(column names) Values (val1, val2...);
+
+Update - using update query we can update the specific value or entire column.
+syntax:
+**specific value**
+update table_name
+set column_name='value'
+where column_name='value';
+
+**entire column**
+update table_name
+set column_name = 'value';
+ 
+Delete - using delete query we can delete the single row or all rows.
+syntax:
+**single row**
+delete from table_name
+where column_name='value';
+
+**all rows**
+delete from table_name;
+
+DQL:
+DQL stands for Data Query Language. DQL have only one query.
+Select - using select query we can retrieve the data fro single row or multiple rows.
+syntax:
+select * from dual;
+
+DCL:
+DCL stands for Data Control Language. DCL have 2 queries.
+grant - to grant the access
+syntax:
+grant select, insert, delete, update to table_name;
+revoke - from revoke the access
+syntax:
+revoke select, insert, delete, update from table_mame;
+
+TCL:
+TCL stands for Transaction Control Language. There are 2 types we have:
+commit
+rollback
+//savepoint
+==============================================================================================================
+Data Types:
+1.	Numeric
+	a)	int/Integer
+	b)	Decimal/Numeric
+	c)	Float
+	d)	Double
+	e)	Number(size) - mean (p,s)
+2.	Character/String
+	a) 	char(n)
+	b)	varchar(n) or varchar2(n)
+3.	Date Format
+	a)	Date
+	b)	Time
+	c)	DateTime / Timestamp
+	d)	year
+4. Boolean
+==============================================================================================================
+Common SQL Clauses:
+It is used to specify some operations or conditions.
+1. select	-	to retrieve the data
+2. from		-	from which data is retrieved
+3. where	-	to filter the data
+4. group by	-	to group or categorize the data based on the column (wherever the condition should be 
+each/every, there we have to use group by)
+5. having	-	to filter the data (group by & having clause only be used for aggregate function)
+6. order by	-	to arrange the data (must be used asc/des order; default arrangement is asc order)  	
+==============================================================================================================
+Aggregate function:
+1. sum
+2. avg
+3. count
+4. max
+5. min
+==============================================================================================================
+Operations:
+1. Arithmetic		-	+,-,*,/,%
+2. Comparison		-	!,=,>,<,=,>=,<=,!= or <> (not equal != or <>)
+3. Logical operator	-	and, or, not
+4. Between			-	between
+5. In				-	in
+6. Like				-	%va(endswith), ma%(startswith), 'm-h-v'
+7. Is null			-	is null
+8. Is not null		-	is not null
+9. Exist			-	exist
+10. Not exist		-	not exist
+==============================================================================================================
+Schema:
+Collection of tables
+==============================================================================================================
+Constrains: Rules
+Constraints are rules enforced on column or tables to maintain data integrity, accuracy and consistency.
+Constraints will throw constraint violation exeception.
+1. not null		-	column/value must not be null
+2. unique		-	ensure all values in a column are unique means no duplicates are allowed
+3. primary key	-	combination of not null and unique. each table have only one primary key.
+4. foreign key	-	create a relationship between 2 tables by linking in one column in a child table to a 
+primary key in a parent table.
+5. check		-	to check the condition
+6. default		-	set a default value
+==============================================================================================================
+1. What is the difference between WHERE and HAVING?
+WHERE filters rows before grouping, HAVING filters groups after GROUP BY.
+-- Only sales > 100 will be counted
+SELECT product_id, COUNT(*) 
+FROM sales 
+WHERE price > 100 
+GROUP BY product_id 
+HAVING COUNT(*) > 5;
+
+
+2. How do you retrieve duplicate records from a table?
+SELECT column_name, COUNT(*)
+FROM table_name
+GROUP BY column_name
+HAVING COUNT(*) > 1;
+
+3. How do you find the second highest salary in a table?
+SELECT MAX(salary)
+FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+
+4. Difference between INNER JOIN, LEFT JOIN, and RIGHT JOIN?
+INNER JOIN: Returns matching rows from both tables.
+LEFT JOIN: All rows from left + matched from right.
+RIGHT JOIN: All rows from right + matched from left.
+
+5. What is a SELF JOIN?
+A SELF JOIN is a regular join where a table is joined with itself to compare rows within the same table.
+SELECT e1.employee_id, e1.name AS employee, e2.name AS manager
+FROM employees e1
+JOIN employees e2 ON e1.manager_id = e2.employee_id;
+
+6. How do you get the count of employees in each department?
+SELECT dept_id, COUNT(*) AS emp_count
+FROM employees
+GROUP BY dept_id;
+
+7. What does ROWNUM or LIMIT do?
+Limits the number of rows returned.
+In Oracle: ROWNUM
+SELECT * FROM employees WHERE ROWNUM <= 5;
+In MySQL/PostgreSQL: LIMIT
+
+8. Difference between DELETE, TRUNCATE, and DROP?
+DELETE: Removes specific rows (can use WHERE) — DML
+TRUNCATE: Removes all rows, can't be rolled back — DDL
+DROP: Deletes entire table — DDL
+
+9. How do you fetch the first 3 characters of a string column?
+SELECT SUBSTRING(column_name, 1, 3) FROM table_name;
+
+10. What is a correlated subquery?
+A subquery that uses data from the outer query and runs once for each row.
+SELECT e1.employee_id, e1.salary
+FROM employees e1
+WHERE e1.salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department_id = e1.department_id);
+
+11. How do you check for nulls in a table?
+SELECT * FROM table_name WHERE column_name IS NULL; (SELECT * FROM employees WHERE manager_id IS NULL;)
+
+12. How do you update data using a join?
+MERGE INTO employees e
+USING new_salaries ns
+ON (e.emp_id = ns.emp_id)
+WHEN MATCHED THEN
+UPDATE SET e.salary = ns.salary;
+
+13. How do you retrieve records that exist in one table but not in another?
+SELECT * FROM table1
+WHERE id NOT IN (SELECT id FROM table2 WHERE id IS NOT NULL);
+
+14. What is the difference between UNION and UNION ALL?
+UNION: Removes duplicates.
+UNION ALL: Includes duplicates.
+
+SELECT name FROM emp1
+UNION
+SELECT name FROM emp2;
+
+15. How do you find the number of rows in a table?
+SELECT COUNT(*) FROM table_name;
+
+
+
+
+
+
+
+

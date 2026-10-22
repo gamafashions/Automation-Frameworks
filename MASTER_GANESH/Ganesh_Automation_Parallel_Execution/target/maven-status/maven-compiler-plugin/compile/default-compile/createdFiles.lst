@@ -1,0 +1,7 @@
+Utilities\DriverManager.class
+StepDefinitions\LoginStepDefs.class
+PageObjects\LoginPage.class
+PageObjectManager\PageManager.class
+HooksManager\Hooks.class
+StepDefinitions\ParentStepDefs.class
+Utilities\TestUtilities.class

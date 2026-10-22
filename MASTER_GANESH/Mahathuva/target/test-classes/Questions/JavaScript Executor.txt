@@ -1,0 +1,180 @@
+JavaScriptExecutor:
+
+1. What is JavaScriptExecutor in Selenium and why is it used?
+JavaScriptExecutor is an interface in Selenium used to execute JavaScript code directly in the
+browser. It's helpful when standard Selenium methods fail to interact with elements.
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("alert('Hello');");
+
+==========================================================================================================
+2. How do you scroll to a specific element using JavaScriptExecutor?
+You can scroll the page until the target element is in view using scrollIntoView().
+WebElement element = driver.findElement(By.id("target"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].scrollIntoView(true);", element);
+
+==========================================================================================================
+3. How do you click an element using JavaScriptExecutor?
+Use JavaScript to click when click() fails.
+WebElement element = driver.findElement(By.id("submit"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].click();", element);
+
+==========================================================================================================
+4. When should you prefer JavaScriptExecutor over normal WebDriver actions?
+Use it when:
+- Element is hidden or overlapped.
+- Regular click/sendKeys doesn't work.
+- We need to manipulate the DOM directly.
+
+==========================================================================================================
+5. How do you set a value in an input field using JavaScriptExecutor?
+WebElement input = driver.findElement(By.id("name"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].value='Ganesh';", input);
+
+==========================================================================================================
+6. Can you retrieve an element's text using JavaScriptExecutor?
+WebElement element = driver.findElement(By.id("message"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+String text = js.executeScript("return arguments[0].textContent;",element);
+System.out.println(text);
+
+==========================================================================================================
+7. How do you highlight an element using JavaScriptExecutor?
+WebElement element = driver.findElement(By.id("highlight"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].style.border='3px solid red'", element);
+
+==========================================================================================================
+8. How do you handle situations where Selenium click() doesn't work but JavaScriptExecutor does?
+Switch to JavaScript click when:
+- Element is hidden.
+- Interception or overlay issue occurs.
+JavascriptExecutor js = (JavascriptExecutor) driver;
+ja.executeScript("arguments[0].click();", element);
+
+==========================================================================================================
+9. What is the syntax to execute custom JavaScript using JavaScriptExecutor?
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("console.log('Hello from JS');");
+
+==========================================================================================================
+10. Can you return a value from JavaScriptExecutor? How?
+JavascriptExecutor js = (JavascriptExecutor) driver;
+Long pageHeight = js.executeScript("return document.body.scrollHeight");
+System.out.println(pageHeight);
+
+==========================================================================================================
+11. How do you check if a page is fully loaded using JavaScriptExecutor?
+JavascriptExecutor js = (JavascriptExecutor) driver;
+String status = js.executeScript("return document.readyState");
+if (status.equals("complete")) {
+ System.out.println("Page is fully loaded");
+}
+
+==========================================================================================================
+12. How do you disable or enable a button using JavaScriptExecutor?
+WebElement button = driver.findElement(By.id("submit"));
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].disabled=true;", button);
+js.executeScript("arguments[0].disabled=false;", button);
+
+==========================================================================================================
+13 How do you scroll the page till the end using JavaScriptExecutor?
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("window.scrollTo(0, document.body.scrollHeight);");
+
+==========================================================================================================
+14. How do you handle stale element reference with JavaScriptExecutor?
+Re-locate the element before using it:
+try {
+ WebElement element = driver.findElement(By.id("dynamic"));
+ JavascriptExecutor js = (JavascriptExecutor) driver;
+ js.executeScript("arguments[0].click();", element);
+} catch (StaleElementReferenceException e) {
+ WebElement element = driver.findElement(By.id("dynamic"));
+ JavascriptExecutor js = (JavascriptExecutor) driver;
+ js.executeScript("arguments[0].click();", element);
+}
+
+==========================================================================================================
+15. Can JavaScriptExecutor be used to fetch browser console logs?
+No, JavaScriptExecutor alone cannot fetch console logs. Use Chrome DevTools Protocol (CDP)
+or LoggingPreferences in ChromeOptions.
+
+==========================================================================================================
+scrollingTypes:
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript("arguments[0].scrollIntoView();", bottom, top);
+/*
+* Type 2 a 
+* To find height of application 
+* return document.body.scrollHeight
+* return document.documentElement.scrollHeight
+*/
+
+long totalHeight = (long) js.executeScript("return document.body.scrollHeight");
+System.out.println("length " + totalHeight); // 2300
+js.executeScript("window.scrollBy(0,2000)");
+
+/*
+* Type 3 scrolling maximum height
+*/
+js.executeScript("window.scrollBy(0,document.body.scrollHeight)");
+Thread.sleep(10000);
+js.executeScript("window.scrollBy(0,-document.body.scrollHeight)");
+		
+		
+otherJavaScriptActions:
+* click
+JavascriptExecutor js = (JavascriptExecutor) driver;
+//js.executeScript("arguments[0].click();", check);
+WebElement news = driver.findElement(By.xpath("//input[contains(@id,'newsletter-email')]"));
+//news.sendKeys("hello");
+
+* sendKeys
+js.executeScript("arguments[0].setAttribute('value','hello');", news);
+String attribute = news.getAttribute("name");
+System.out.println("web element attribute " + attribute);
+String executeScript = js.executeScript("return arguments[0].getAttribute('name');", news).toString();
+System.out.println("executeScript attribute " + executeScript);
+		
+*highLightBorder:
+js.executeScript("arguments[0].setAttribute('style','border:5px solid red;background:green');", news);
+		
+*for finding hidden elements:
+WebElement element2 = driver.findElement(By.xpath("(//input[@name='keyword'])[1]"));
+js.executeScript("arguments[0].style.display='block'", element2);
+WebElement element = driver.findElement(By.cssSelector("Your CSS Selector"));
+
+// Get the background color using getCssValue() method
+String bgColor = element2.getCssValue("background-color");
+		
+findHiddenElement:
+js.executeScript("arguments[0].style.display='block'", helpcentre);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,100 @@
+Abstraction: (Reduces duplication methods across test classes., To enforce a standard structure (like a 
+template).)
+Hiding unnecessary details (implementation)  and showing only the essential features (method signature).
+
+In Java, abstraction is achieved in two ways:
+1. Using abstract classes
+2. Using interfaces
+
+Abstract Class: Partial Abstraction
+1. It may contain or may not contain abstract method or non-abstract methods. 
+
+Possibilities:  
+Can have fully defined method (non-abstract method) 
+Can have partially defined methods (mix of abstract & non-abstract methods) 
+Can have fully undefined methods (only abstract methods) 
+
+2. We cannot create an object for an abstract class,  but we can create a main method. 
+
+3. Abstract classes can have constructors, but they get called only when a subclass object is created. 
+
+4. If a class contains any one of abstract method, Java does not allow object creation 
+directly. To execute those methods, we have to inherit it with a normal class, create an object for the 
+subclass, and using that object, we can call both superclass and subclass methods. 
+
+5. A class contains any one of abstract method, that should be declare as an abstract class. 
+
+6. Abstract keyword applicable for class and method, but We can't declare a variable as abstract. 
+
+7. In abstract classes, method access modifiers can be public, protected, or even default (package-private).  
+But in interfaces, abstract methods are public by default. 
+
+8. All unimplemented methods must be declared as abstract. 
+
+9.  Both abstract class & interface can have main method, but we can't create an object directly.
+
+10. In abstract class supports all variables (static, instance & final), but in interface supports 
+all variable static & final. In interfaces, all variables are public static final by default, even if not 
+written. 
+
+11. In abstract class support static, final, normal & abstract method. But in interface supports 
+only abstract, static and normal methods.
+
+12. If a method having static & final in superclass, we can't create a same method in subclass. 
+But we can create a normal method in the same name in the subclass. 
+
+13. Abstract class (or any class) supports only static, non-static & final variable.  
+
+14. While we inherit the abstract class, the normal method can be overridden, unless they are declared 
+as static, private or final. 
+ 
+15. Final & Static method can't be override, but we can call inside the method bcz the scope of final method 
+& static method within the class.
+ 
+  
+
+Interface: Fully Abstraction
+All interface methods are public and abstract by default.
+Interface variables are public, static, and final.
+
+Abstraction vs Interface:
+Abstract Class								Interface
+Declared using the abstract keyword.		Declared using the interface keyword.
+
+Can have abstract, non-abstract (concrete), Before Java 8: Only abstract methods, Java 8+: Can have default 
+static, and final methods.					and static methods. Java 9+: Can also have private methods.
+
+Can have instance variables (with any 		All variables are public, static, and final (constants) by default.
+access modifier).
+
+Supports single inheritance only.			Supports multiple inheritance (a class can implement multiple 
+											interfaces).
+
+Can have constructors.						Cannot have constructors.
+
+Methods can have any access modifier 		All methods are public by default.
+(public, protected, private).
+
+A class can extend only one abstract class.	A class can implement multiple interfaces.
+
+Best for shared code and common 			Best for contract-based design and API abstraction.
+functionality.
+
+Java 8+ No major changes.					Can have default, static, and private methods from Java 8 onward.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

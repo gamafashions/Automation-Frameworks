@@ -1,0 +1,360 @@
+Regression test:
+Regression suite - regression tag test cases
+Weekly once regression running happen - friday evening 12am 
+650 test cases
+pipeline - cron expression
+pipeline script written by groovy 
+6 months i have worked in regression
+
+fix sync issue and xpath - fix test cases 30 per day
+
+script development tester - 8 nos
+regression - 2 nos
+
+sprint started on wednesday - ends with tuesday
+
+pipeline - on-demand & scheduled
+
+where are you keep pipeline script? git la additional ah file add pannuvanga. 
+
+
+smoke test:
+check only core functionality or basic test
+
+Unit test:
+
+test plan  - low level document, it is vary from project to project and strategies decided by lead. 
+test strategy - high level document for the organization level, all project have the same strategy.
+strategies decided by Project Manager.
+
+test techniques:
+decision table technique (valid and invalid)
+equalence partition ()
+boundary value analysis
+state transition technique
+adhoc technique 
+
+
+bug life cycle:
+New
+Assigned
+Open - Duplicate, rejected, defferred, not a bug
+Fixed
+Retest - reopen
+Verified
+Closed
+
+jira - new - choose bug - to raise the ticket 
+(new - assign - open - reject/declare as duplicate/not a bug / deferred/in progress - fix - then we need to 
+retest & if it works close / if its not fixed reassign to the dev)
+
+maven life cycle
+
+1. if you planning to release that time one bug found, and what will you?
+2. priority - severity - who will decide? you or manager?
+3. after production release one bug happened? what will you do?   
+4. what is bug life cycle? what is phases and assign?
+5. test plan ?
+6. test strategy?
+7. black box ?
+8. STLC phases ?
+
+what are the challenges you have been faced?
+how many browsers you used for automation?
+Google Chrome – for most of my test execution using ChromeDriver
+edge & firefox.
+
+how do you automate broken link?
+
+why do we use POM?
+We use POM (Page Object Model) in test automation to make the code more organized, maintainable, 
+and scalable.
+POM is a design pattern where each web page (or a part of it) is represented by a separate class in your 
+automation framework.
+Each class:
+Contains locators (like @FindBy)
+Contains methods (actions like clickLogin(), enterUsername())
+| Benefit                  	| Explanation                                                                  |
+| ------------------------ 	| ---------------------------------------------------------------------------- |
+| ✅ Better maintainability | If the UI changes, update only in one place — the page class.                |
+| ✅ Code reusability       | Methods like `login()` or `search()` can be reused across test cases.        |
+| ✅ Clean separation       | Keeps test logic separate from UI element definitions.                       |
+| ✅ Easier readability     | Test scripts become readable like plain English: `loginPage.enterUsername()` |
+| ✅ Reduces duplication    | Element locators and common actions are not repeated in every test.          |
+
+POM makes test automation more structured, readable, and easier to maintain, especially for large-scale 
+projects.
+============================================================================================================
+what you did in api automation?
+In API automation, I worked primarily with Postman for manual API testing and Rest Assured for automation 
+using Java.
+
+✅ I verified HTTP methods like GET, POST, PUT, DELETE
+✅ Validated status codes, response bodies, headers, and JSON schemas
+✅ Handled path params, query params, and request bodies using external JSON files
+✅ Automated auth flows like Bearer token and basic authentication
+✅ Wrote reusable utility methods for sending requests and parsing responses
+✅ Integrated API tests into the CI pipeline using Jenkins
+✅ Used TestNG for test management and assertions
+✅ Also validated edge cases, error responses, and performance basics like response time
+
+This helped ensure our backend APIs were stable, fast, and aligned with the expected business logic.
+============================================================================================================
+why do we need api testing when we already doing the ui testing?
+✅ 1. UI testing only checks the surface
+UI tests validate how the application looks and behaves visually.
+But the core logic, data flow, and processing happen in APIs, which UI tests might not fully cover.
+
+✅ 2. Faster and more reliable
+API tests are much faster than UI tests — no browser needed.
+They are less flaky (no dependency on element loading, UI rendering, etc.)
+
+✅ 3. Catch backend bugs early
+You can test business logic, data validation, error handling directly at the API layer.
+If APIs fail, the UI will too — better to catch issues at the root.
+
+✅ 4. Useful for shift-left testing
+API tests can be written and run before the UI is fully developed.
+Helps find bugs early in the development cycle.
+
+✅ 5. Better coverage for edge cases
+You can send invalid requests, skip optional parameters, or test large payloads — things harder to simulate 
+through UI.
+
+✅ 6. Validates integration between systems
+If your app connects to external services (like payment gateways, CRMs, etc.), API testing ensures they’re 
+working correctly.
+
+UI testing answers: "Can the user do this?"
+API testing answers: "Does the system do this correctly?"
+--------------------
+so whatever the responses you are getting in api, you can get it the same in UI as well. Then why do we 
+need api?
+1. UI tests check the result, API tests check the source
+The UI shows only the final output.
+But API tests validate the actual data, logic, and backend processing before it reaches the UI.
+
+2. UI tests are slower and more fragile
+Running validations through UI is slow (browser loading, rendering).
+APIs give faster feedback, and are more reliable — perfect for early-stage testing in CI.
+
+3. UI might mask backend issues
+UI may show a fallback/default message even if the API fails.
+Only an API test will catch that 500/404 or incorrect payload.
+
+4. UI tests can’t easily simulate edge cases
+In UI, you’re limited to what the browser lets you click or enter.
+
+In API tests, you can:
+Send invalid headers
+Omit required fields
+Simulate expired tokens
+Send huge payloads
+These help uncover deeper bugs.
+
+5. API testing enables early validation (shift-left)
+API is often ready before the UI.
+You can start testing the backend without waiting for UI screens.
+
+In short:
+UI tests show you that "the data appears".
+API tests prove that "the data is correct, secure, and delivered properly."
+
+Both are essential — UI for the user experience, API for the system’s logic and reliability.
+--------------------
+then if it fast and better than ui, then why do we need ui?
+✅ 1. API tests validate logic — UI tests validate user experience
+API testing ensures that business logic and data flow are correct.
+But UI testing checks how the user interacts with the system — buttons, forms, pop-ups, layout, etc.
+For example: API might return a successful login, but the login button on the UI might be broken or hidden.
+
+✅ 2. UI is what the user sees and uses
+You must test from the end user’s perspective — layout issues, broken elements, incorrect messages, etc.
+UI bugs hurt usability, even if APIs work fine underneath.
+
+✅ 3. Integration testing
+UI tests help verify that all components (frontend + backend + third-party tools) work together correctly.
+It’s the final layer of testing before release.
+
+✅ 4. Accessibility and visual testing
+API tests cannot verify font size, color contrast, tab order, or screen reader behavior.
+UI tests (manual or automated with tools like Selenium + visual tools) are needed for that.
+
+✅ 5. Workflow validation
+UI tests validate entire user journeys like:
+Logging in → Navigating → Performing actions → Logging out
+
+Even if all APIs work, the flow can still break due to UI bugs.
+
+API testing = logic correctness
+UI testing = real user experience + interface correctness
+------------------------
+what are the advantages and disadvantages in UI automation testing?
+| Advantage                            | Description                                                                                                  |
+| -------------------------------------| ------------------------------------------------------------------------------------------------------------ |
+| Faster execution than manual testing | Once automated, test cases can run quickly and repeatedly without human effort.                              |
+| Regression testing becomes easy      | Automated UI tests help quickly validate that new code hasn’t broken existing features.                      |
+| Tests real user workflows            | Simulates how a user interacts with the system (e.g., clicks, form inputs, navigation).                      |
+| Reduces human error                  | Automation removes the inconsistencies that may happen in manual tests.                                      |
+| Better reporting                     | Integrated with tools like Extent Reports or Allure, you get detailed logs, screenshots, and status reports. |
+| Catch UI bugs                        | Detects layout, visibility, and client-side issues that API tests can’t.                                     |
+| Supports CI/CD                       | Can be plugged into Jenkins/GitLab pipelines for automatic test runs on each build.                          |
+
+| Disadvantage            | Description                                                                                                                   |
+| ------------------------| ----------------------------------------------------------------------------------------------------------------------------- |
+| Fragile scripts         | UI changes (like element IDs or layout) often break scripts, requiring frequent maintenance.                                  |
+| Slower than API testing | UI automation involves opening browsers, loading pages, waiting for elements — takes more time.                               |
+| High resource usage     | Running tests across browsers or headlessly still consumes more memory and CPU.                                               |
+| Harder debugging        | Failures due to timing or rendering can be harder to trace than API or unit test failures.                                    |
+| Not ideal for all tests | UI automation is **not efficient for data-heavy testing** like validating 1000 inputs — better suited for APIs or unit tests. |
+| Setup complexity        | Requires proper framework setup, locator strategy, test data management, reporting, etc.                                      |
+
+UI automation is essential for validating user interactions, but it should be used alongside API and unit 
+tests — not in isolation. Think of it as the top layer of the test pyramid.
+============================================================================================================
+What is the difference btw regression testing and retesting?
+
+If you're doing manual testing and a text box has a default value assigned but it's not visible on the UI, 
+here's how to debug it?
+
+what are the different types of testing you performed?
+
+Types of testing?
+1. Functional Testing
+Verified that application features work as expected by validating inputs, outputs, and behavior against 
+requirements.
+
+2. Regression Testing
+Ensured that new code changes didn’t break existing features — done manually and through automation.
+
+3. Retesting
+Re-tested specific bug fixes to confirm they were resolved.
+
+4. UI Testing
+Checked layout, alignment, element visibility, and usability on web pages.
+
+5. Cross-browser Testing
+Verified application behavior on Chrome, Firefox, Edge, and sometimes Safari.
+
+6. API Testing
+Used Postman and Rest Assured to validate response codes, payloads, headers, and backend logic.
+
+7. Smoke Testing
+Performed quick checks after deployment to verify critical paths before deeper testing.
+
+8. Sanity Testing
+Focused testing to validate new functionalities or fixes before full regression.
+
+9. Integration Testing
+Ensured that modules, APIs, and services work together properly.
+
+10. End-to-End Testing
+Validated complete user workflows — from login to logout or from product search to payment.
+
+✅ Other Types (if applicable to your role):
+Database Testing – Verified data consistency and correctness using SQL queries
+Mobile Web Testing – Tested responsiveness and UI on mobile viewports
+Localization Testing – Checked content display in South Indian languages (if applicable)
+Performance Basics – Verified API response time (basic level)
+============================================================================================================
+in-sprint
+n-1
+backlog
+regression
+
+
+
+pi- project increment
+
+planning meeting: 3 day
+1st day - already complete pannina pi retro meeting - what went good, what went wrong, what need to be develope
+2nd day - upcoming pi overall planning - yedha mudika mudiyala, spill over/roll over pannalama / dev preference
+3rd - testing planning 
+
+what is RTM?
+
+Important components of test case?
+in our project we are maintaining, components of test case:
+Test Step, Test Data, Expected Result & Attachment
+But, generally, others maintaining below:
+Test Case ID
+Test Scenario
+Test Description
+Precondition
+Test Steps
+Test Data 
+Expected Result
+Actual Result
+Status
+Remarks
+Requirement ID
+Priority / severity 
+Test type
+Author / Owner
+automation Status
+
+
+How will you ensure correct or perfect test cases?
+we have to follow some criteria to ensure the right test case.
+1.Review Requirements Carefully
+2.Map each requirement to at least one test case based on RTM
+3.Design the Test Cases Based on SRS/FRS
+4.Review test cases with lead to ensure  accuracy.
+5.Link each defect to the related test case and requirement.
+ 
+ 
+ 
+How will you ensure correct or perfect test cases?
+To ensure that your test cases are accurate and effective, follow these steps:
+1. Use the RTM
+Map each requirement to at least one test case.
+Ensure bidirectional traceability:
+Requirement → Test Case
+Test Case → Requirement
+2. Review Requirements Carefully
+Understand functional and non-functional requirements.
+Clarify ambiguous or incomplete requirements with BA or dev team.
+3. Design Test Cases Based on SRS/FRS
+Derive test scenarios directly from the requirement documents.
+Cover positive, negative, boundary, and edge cases.
+4. Peer Review
+Review test cases with peers or senior testers to ensure completeness and accuracy.
+5. Follow Standards
+Use a standard format/template.
+Include clear steps, expected results, and preconditions.
+6. Trace Defects to Test Cases
+Link each defect back to the related test case and requirement.
+Helps identify gaps in testing or unclear requirements.
+ 
+ 
+ 
+What is RTM:
+RTM is a document that maps requirements to test cases.
+Map each requirement to at least one test case.
+Purpose RTM:
+To ensure that All requirements are covered by test cases.
+ 
+Important Components of a Test Case
+Component			Description
+Test Case ID		Unique identifier for the test case
+Test Scenario		High-level description of what you are testing
+Test Description	Detailed explanation of the objective
+Preconditions		Setup or steps that must be completed before execution
+Test Steps			Step-by-step instructions to execute the test
+Test Data			Data required for execution (input values)
+Expected Result		The expected outcome based on requirements
+Actual Result		The actual result during execution (filled during test run)
+Status				Pass/Fail/Blocked
+Remarks				Additional comments or observations
+Requirement ID		Mapped requirement from RTM
+Priority/Severity	Helps with test planning and defect triage
+Test Type			Functional, Integration, Regression, UI, etc.
+Author/Owner		Name of the person who created the test case
+Automation Status	Manual/Automated
+
+ 
+  
+  
+
+
+

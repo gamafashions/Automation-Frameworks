@@ -1,0 +1,21 @@
+package LogicalPrograms;
+
+
+public class ArrayPrograms {
+	public void m1() {
+		String [] marks = {"12","56","55","89"};
+		for(int i=0; i<marks.length; i++) { // 0 to 3 ; 12,56,55,89
+			System.out.println(marks[i]);
+		}
+		
+		for(int i=0; i<=marks.length-1; i++) { // 0,1,2,3; 12,56,55,89
+			System.out.println(marks[i]);
+		}
+		
+		for(int i=1; i<=marks.length; i++) { // 1,2,3,4; 12,56,55,89
+			System.out.println(marks[i-1]);
+		}
+	}
+		
+
+}

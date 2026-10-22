@@ -1,0 +1,15 @@
+1. Alert?
+1. Alert is a javascript popup.
+2. It restrict the user interactions on the webpage.
+3. without handling the alert we can not perform any actions on the webpage.
+4. We can not inspect alert.
+
+to handle the alert, first we have to switch to alert using, driver.switchTo.alert() method.
+It will return the data type of Alert.
+Then using that reference, we can perform the actions like, 
+if its the simple alert, we can use accept().
+if its confirm alert, we can use accept or dismiss.
+if its prompt alert, using getText() method, we have to fetch the text and passing the value thru
+sendKeys() method.
+
+============================================================================================================= 

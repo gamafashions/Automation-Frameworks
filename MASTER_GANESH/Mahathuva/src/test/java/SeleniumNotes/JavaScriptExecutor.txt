@@ -1,0 +1,40 @@
+1. What is JavascriptExecutor?
+JavascriptExecutor is an interface. When standard selenium method will not behave as expected, we can use
+JavascriptExecutor.
+Syntax is:
+JavascriptExecutor js = (JavascriptExecutor)driver;
+
+Mainly we are using JavascriptExecutor for scrollup/scrolldown function.
+Scroll to the specific element we can write, 
+WebElement element = driver.findElement(By.xpath(""));
+js.executeScript("arguments[0].scrollInToView",element);
+
+Scroll to bottom(downward), we can write like,
+js.executeScript(window.scrollBy("0, document.body.scrollHeight);"); 
+js.executeScript(window.scrollTo("0, document.body.scrollHeight);"); 
+
+Scroll to top(upward), we can write like,
+js.executeScript(window.scrollBy("0, -document.body.scrollHeight");");
+js.executeScript(window.scrollTo("0, -document.body.scrollHeight);");
+
+Click:
+WebElement element = driver.findElement(By.xpath(""));
+js.executeScript("arguments[0].click();",element);
+
+Sendkeys:
+WebElement username = driver.findElement(By.xpath(""));
+js.executeScript("arguments[0].setAttribute('value','java');",username);
+
+Background: 
+js.executeScript("arguments[0].style.background='green';", element);
+
+Border:
+js.executeScript("arguments[0].style.border='3px solid yellow';", element);
+
+Background & Border:
+js.executeScript("arguments[0].setAttribute('style','background:green; border:3px solid yellow;')", element);
+
+
+Find out hidden element:
+js.executeScript("arguments[0].style.display='block'",element);
+

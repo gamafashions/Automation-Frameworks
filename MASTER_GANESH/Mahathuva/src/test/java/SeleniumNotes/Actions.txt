@@ -1,0 +1,64 @@
+1. What is Actions?
+Actions is a class which is used to handle the complex mouse and keyboard actions.
+To handle those functions first we have to create an object for actions class, after that using that 
+reference, we can use the methods to achieve the functions whatever we want. The methods are:
+1. click
+2. Context Click
+3. double click
+4. click and hold
+5. drag and drop
+6. move to element
+
+1. keyUp
+2. keyDown
+3. sendKeys
+
+Especially in Actions class, after the function, we must use perform keyword for the single action and use
+build().perform() for the multiple actions at a time.
+For example, when a button needs to hover before clicking it. So we can use,
+act.moveToElement(element).click().build().perform();
+ 
+=============================================================================================================
+2. Perform() vs build()?
+For a single action we can use perform.
+If we want to do multiple actions at a time, we can use build().perform().
+For example, when a button needs to be hovered before clicking, we can use the Actions class to perform 
+those steps properly.
+Actions act = new Actions(driver);
+act.moveToElement(element).click().build().perform();
+
+=============================================================================================================
+3. Can we chain multiple actions using the Actions class?
+Yes, we can chain multiple actions using the Actions class in Selenium.
+It allows us to perform a sequence like move to element → click → double-click → send keys, all in a 
+single flow.
+Actions actions = new Actions(driver);
+actions.moveToElement(element).click().sendKeys("Test").build().perform();
+
+=============================================================================================================
+4. Actions act = new Actions (driver) - why we need pass driver?
+In Selenium, the Actions class cannot directly touch the browser. 
+It needs the driver to know which browser to act on — because driver is the one that opened and 
+owns the browser session.
+(new Actions(driver): You pass the WebDriver instance (driver) to the constructor so that the actions are 
+performed in the context of the current browser session.)
+=============================================================================================================
+5. Method overload examples?
+SendKeys & frames.
+Method overload is having multiple methods in the same name, but different parameters. 
+Like, passing the arguments, changing the data type order and modify the data type count. 
+
+In SenKeys- the method name sendKeys is same, but inside the parameter we can pass, String or 
+WebElement and String.
+1. WebElement input = driver.findElement(By.id("username"));
+   input.sendKeys("java");
+
+2. Actions action = new Actions(driver);
+   action.sendKeys(input, "java").perform(); 
+   
+In frames - the method name frame is same, but inside the parameter we can pass, WebElement, String or index.
+driver.switchTo.frame(element);
+driver.switchTo.frame("");
+driver.switchTo.frame(1);
+
+=============================================================================================================

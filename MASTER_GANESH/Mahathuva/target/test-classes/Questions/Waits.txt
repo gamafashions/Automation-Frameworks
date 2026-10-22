@@ -1,0 +1,174 @@
+1. what is WebDriver driver = new ChromeDriver();
+we creating an object for the ChromeDriver and assigning it to WebDriver reference. 
+This is called upcast, also it is a run time polymorphism. a kind of method overriding. 
+============================================================================================================
+2. What is Wait in Selenium?
+Waits are used to pause the execution of scripts until a certain condition is met or a time duration passes.
+It helps avoid NoSuchElementException caused due to synchronization issues between script and 
+web page loading.
+Waits are classified into two main types:
+1. Static Wait (Hard Wait)
+Uses: Thread.sleep(milliseconds)
+From: java.lang.Thread
+Behavior: Unconditionally pauses the script for the specified duration.
+Disadvantage: Not recommended in real-time scenarios as it causes unnecessary delays.
+Example:
+Thread.sleep(5000); // Pauses for 5 seconds
+2. Dynamic Wait
+Automatically waits for a condition to be true before proceeding. More efficient than static waits.
+Dynamic Wait includes:
+1. Implicit Wait
+2. Explicit Wait
+	1. WebDriverWait
+	2. FluentWait
+	
+Implicit Wait:
+Applied globally to the WebDriver instance.
+implicit wait instruct the webdriver that not to throw NoSuchElementException, for the given time 
+while searching the web element.
+Default polling frequency: 500 milliseconds
+Example:
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+
+Explicit Wait:
+Waits for specific conditions (e.g., element is visible, clickable).
+Works with WebDriverWait and FluentWait.
+Not applied globally — used only for targeted elements.
+More flexible and recommended than implicit wait.
+Default polling frequency: 500 milliseconds.
+
+WebDriverWait:
+It waits not only to locate the element but also to ensure the specified condition is met within 
+the given time period. Default polling period is 500 milliseconds. it is not applicable for all the element,
+it is applicable only for the specific element.
+Example:
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("example")));
+
+Handles exceptions like:
+NoSuchElementException
+ElementNotInteractableException
+ElementClickInterceptedException
+StaleElementReferenceException
+
+FluentWait:
+Advanced version of WebDriverWait.
+Allows:
+ Custom polling intervals
+ Ignoring specific exceptions
+Useful when waiting for unpredictable conditions.
+Example:
+WebElement element = driver.findElement(By.xpath(""));
+Wait<WebDriver> wait = new FluentWait<>(driver)
+	.withTimeout(Duration.ofSeconds(20))
+    .pollingEvery(Duration.ofSeconds(2))
+    .ignoring(Exception.class);
+WebElement until = wait.until(new Function<WebDriver, WebElement>() {
+public WebElement apply(WebDriver driver) {
+return driver.findElement(By.xpath(""));
+}
+});
+until.click();
+}
+
+	
+Other Wait Settings:
+pageLoadTimeout:
+Waits for the page to fully load.
+Default: 300 seconds
+Example:
+driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));
+
+scriptTimeout:
+Waits for asynchronous scripts (like JavaScript execution) to finish.
+Default: 30 seconds
+
+Common Exception Causes and Wait Relevance:
+NoSuchElementException: Can be caused by:
+Incorrect locator
+Sync issues → Use Waits
+Element in different window/frame
+Element not yet rendered
+
+Recommendations:
+Prefer Explicit Waits over Implicit as they are more controlled and targeted.
+Avoid Thread.sleep() unless absolutely necessary.
+Avoid mixing Implicit and Explicit waits in the same test — it can lead to unpredictable behavior.
+===========================================================================================================
+Why prefer Explicit Wait over Implicit Wait?
+Explicit Wait provides better control by waiting only for specific elements or conditions, 
+reducing unnecessary delays and improving test reliability. Implicit Wait applies globally and 
+can lead to unintentional delays or conflicts when used with Explicit Wait.
+===========================================================================================================
+WebDriverWait methods:
+WebDriver driver = new ChromeDriver();
+driver.get("https://www.facebook.com/");
+WebElement element = driver.findElement(By.id("email"));
+List<WebElement> elements = driver.findElements(By.id("email"));
+By user = By.id("email");
+
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(2));
+wait.until(ExpectedConditions.elementToBeClickable(element));
+
+ExpectedConditions.elementToBeClickable(user);
+
+ExpectedConditions.elementToBeSelected(element);
+ExpectedConditions.elementToBeSelected(user);
+
+* checks if the element is present and visible.
+ExpectedConditions.visibilityOf(element);
+ExpectedConditions.visibilityOfAllElements(elements);
+ExpectedConditions.visibilityOfAllElementsLocatedBy(user);
+
+* when you need to confirm that an element is no longer present or visible
+* (e.g., after submitting a form and waiting for a loading spinner to disappear).
+ExpectedConditions.invisibilityOf(element);
+ExpectedConditions.invisibilityOfAllElements(elements);
+ExpectedConditions.invisibilityOfElementLocated(user);
+
+* Purpose: To wait until the specified element is present in the DOM. 
+* Usage: This condition is particularly useful when you need to ensure that an element is present in the 
+DOM before performing actions like interacting with it. It helps to avoid NoSuchElementException that can
+occur if you try to interact with an element before it is added to the page.
+
+ExpectedConditions.presenceOfElementLocated(user);
+ExpectedConditions.presenceOfAllElementsLocatedBy(user);
+		
+* stale element reference exception means locator no longer attach with DOM while using same locator 
+repeatedly
+* To handle stale element reference exception 
+* 1.refresh the DOM using driver.navigate().refresh();
+* 2.catch block -- then driver.findelement -- To find the element
+* 3.using web driver wait -- pre-defined method -- ExpectedConditions.presenceOfElementLocated(user) or
+* ExpectedConditions.visibilityOfElementLocated(name) 
+* 4.using web driver wait  - use predefined method as - ExpectedConditions.refreshed(ExpectedConditions.stalenessOf(element))
+* 5.page object model(POM)
+
+ExpectedConditions.refreshed(ExpectedConditions.stalenessOf(element));
+		
+* Purpose: To wait for an alert to appear before proceeding with further actions in your test.
+* Alerts are modal dialogs that can interrupt the user's interaction with the page 
+* and require interaction (e.g., accepting or dismissing) before the test can continue.
+
+ExpectedConditions.alertIsPresent();
+		
+* Purpose: To wait until a specific frame is present in the DOM and then automatically switch the 
+WebDriver's context to that frame.
+* This is crucial because Selenium needs to switch to the frame before interacting with elements inside it. 
+* If you don’t switch to the frame first, Selenium won’t be able to interact with elements inside it.
+
+ExpectedConditions.frameToBeAvailableAndSwitchToIt("");
+ExpectedConditions.frameToBeAvailableAndSwitchToIt(element);
+ExpectedConditions.frameToBeAvailableAndSwitchToIt(1);
+
+
+
+
+
+
+
+
+
+
+
+

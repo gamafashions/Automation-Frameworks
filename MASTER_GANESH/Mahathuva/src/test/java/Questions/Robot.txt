@@ -1,0 +1,121 @@
+1. What is Robot class in Selenium Java?
+Robot class is used to handle OS-level popups like file upload or print popups.
+It simulates keyboard and mouse actions that Selenium alone can't do.
+To implement the Robot class, we require a few methods 
+1.KeyPress()
+2.KeyRelease()
+3.MouseMove()
+4.MousePress()
+5.MouseRelease()
+
+Ex:
+Robot robot = new Robot();
+robot.keyPress(KeyEvent.VK_TAB);
+robot.keyRelease(KeyEvent.VK_TAB);
+driver.findElement(By.name("login")).click();
+robot.keyPress(KeyEvent.VK_ENTER);
+robot.keyRelease(KeyEvent.VK_ENTER);
+============================================================================================================
+2. What is the use of the Robot class in Selenium?
+The Robot class in Selenium (Java) is used to simulate keyboard and mouse actions at the OS level, 
+which helps automate interactions that Selenium WebDriver can't handle directly—like file upload/download 
+dialogs, print popups, or native system alerts.
+
+Key Uses:
+Handling file upload/download popups
+Simulating keyboard keys (like Enter, Tab, Ctrl+S)
+Performing mouse movements and clicks
+Handling print dialogs or OS-based popup windows
+============================================================================================================
+3. When would you prefer Robot class over JavaScriptExecutor or Actions class?
+when we need to handle OS-level popups or dialogs that Selenium cannot interact with directly—like:
+File upload/download windows
+Print dialogs
+Authentication popups
+Any non-HTML UI elements
+
+Use Robot when:
+WebDriver or JavaScript can't locate the element
+You need to simulate real keyboard or mouse input at the system level
+
+On the other hand:
+Use Actions for advanced user interactions within the browser (drag, hover, right-click)
+Use JavaScriptExecutor to execute JavaScript in the browser DOM
+============================================================================================================
+4. How do you handle file upload popups using Robot class?
+To handle file upload popups using the Robot class, you simulate keyboard actions to interact with the 
+native file upload dialog that Selenium can't control.
+
+Steps:
+1. Click the "Choose File" button using Selenium.
+2. Use Robot to:
+Copy the file path to the clipboard.
+Press Ctrl + V to paste the file path.
+Press Enter to confirm the upload.
+Ex:
+// Click on the file upload button (opens OS file dialog)
+driver.findElement(By.id("uploadBtn")).click();
+Robot robot = new Robot();
+// Copy the file path to clipboard
+StringSelection filePath = new StringSelection("C:\\path\\to\\your\\file.txt");
+Toolkit.getDefaultToolkit().getSystemClipboard().setContents(filePath, null);
+// Paste the path and press Enter
+robot.keyPress(KeyEvent.VK_CONTROL);
+robot.keyPress(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_CONTROL);
+
+robot.keyPress(KeyEvent.VK_ENTER);
+robot.keyRelease(KeyEvent.VK_ENTER);
+This approach is useful for desktop-level dialogs where standard Selenium methods don't work.
+============================================================================================================
+5. How can Robot class be used to simulate keyboard events like Enter or Tab?
+By using key press and key release methods.
+Robot robot = new Robot();
+robot.keyPress(KeyEvent.VK_ENTER);  // Press Enter key
+robot.keyRelease(KeyEvent.VK_ENTER); // Release Enter key
+
+robot.keyPress(KeyEvent.VK_TAB);
+robot.keyRelease(KeyEvent.VK_TAB);
+============================================================================================================
+6. Can Robot class handle browser alerts or JavaScript popups?
+No, Robot class cannot directly handle browser alerts or JavaScript popups because those are handled by the 
+browser itself, not the OS.
+Instead, Selenium’s Alert interface should be used:
+Alert alert = driver.switchTo().alert();
+alert.accept(); // or alert.dismiss();
+
+Robot class is useful for handling native OS-level popups (like file upload dialogs), not browser-generated 
+alerts.
+============================================================================================================
+7. How do you simulate mouse movement or click using Robot class?
+Robot robot = new Robot();
+// Move mouse to (x, y) coordinates on the screen
+robot.mouseMove(500, 300);
+// Simulate left mouse click
+robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+
+mouseMove(x, y): Moves the mouse to the screen coordinates.
+mousePress() and mouseRelease(): Simulate mouse click.
+============================================================================================================
+8. What are the limitations of using Robot class in test automation?
+1. OS-dependent: Robot interacts at the OS level, so scripts may behave differently on Windows, Mac, or 
+Linux.
+2. Not browser-aware: It doesn't know about web elements; it works only on screen coordinates, 
+which may vary by resolution or layout.
+3. No DOM interaction: Unlike Selenium, it can't interact with HTML elements directly.
+4. Sensitive to screen focus: If the screen changes or another window takes focus, Robot actions might fail.
+5. Hard to maintain: Changes in screen layout, resolution, or popup positions can break the test.
+============================================================================================================
+9. Explain a scenario where Robot class failed, and how you worked around it.
+In one test, I used the Robot class to upload a file by simulating keyboard input for the file path and 
+pressing Enter. It worked fine locally, but failed in the CI/CD environment because the screen resolution 
+was different, and the upload dialog didn’t come to the front.
+To fix it, I switched to using sendKeys() on the <input type="file"> element in Selenium, which is more 
+reliable and doesn't depend on the system UI. That way, the script worked across environments.
+============================================================================================================
+10. How do you use Robot class to handle print popups or OS-native windows?
+============================================================================================================
+11. Can Robot class interact with elements inside the browser DOM? Why or why not?
+============================================================================================================
