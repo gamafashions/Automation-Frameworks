@@ -1,0 +1,102 @@
+1. What is wait?
+It will pass the execution for the given period.
+There are 2 types of wait.
+1. Static wait
+2. Dynamic wait
+
+1. Static wait:
+Thread.sleep(); It is in java class. 
+Unconditionally it will wait for the given period. Whether the element is find or not it never bother, it will
+wait unconditionally for the given period.
+
+2. Dynamic wait:
+1. Implicitly wait
+2. Explicitly wait
+
+1. Implicitly wait:
+Implicitly wait instruct to the webdriver that do not throw exception until find the element for the given 
+period.
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+
+2. Explicitly wait:
+1. WebDriverWait
+2. FluentWait
+
+1. WebDriver Wait:
+WebDriver Wait instruct the driver that do not throw exception for the given period, until find the element 
+and met the condition as well.
+
+WebDriverWait wait = new WebDriver(driver, 10);
+
+wait.until(ExpectedConditions.elementToBeClicakble(element));
+wait.until(ExpectedConditions.elementToBeSelected(element));
+
+check if the element is present and visible:
+wait.until(ExpectedConditions.visibilityOf(element));
+wait.until(ExpectedConditions.visibilityOfElements(elements));
+wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+
+to wait until the specified element to be disappear ot not in the dom
+Ex: If we want to wait until a loading spinner disappears or a modal closes before proceeding.
+wait.until(ExpectedConditions.inVisibilityOf(element));
+wait.until(ExpectedConditions.inVisibilityOfElements(elements));
+wait.until(ExpectedConditions.inVisibilityOfElementLocated(locator));
+
+to wait until the specified element to be present in the DOM:
+wait.until(ExpectedConditions.presenceOfElementLocated());
+
+staleElementRefernce:
+ we can handle this in 3 ways.
+ 1. using try catch block
+ 2. In Page Object Model, using PageFactory.init(driver, this); it will reinitialize the element.
+ 3. using webdriver wait.
+ First create an object for webdriver wait.
+ Then make the element visible and refreshed then using stale element method. After that we can perform
+ whatever the actions we want.
+ WebElement pres = wait.until(ExpectedCondition.visibilityOf(element));
+ wait.until(ExpectedConditions.refreshed(ExpectedConditions.stalenessOf(element)));
+ pres.click();
+ 
+To wait for an alert to appear before proceeding with further actions in your test.
+wait.until(ExpectedConditions.alertIsPresent());
+
+To wait until a specific frame is present in the DOM and then automatically switch to the WebDriver's 
+context to that frame.
+wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(element));
+wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(""));
+wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(5));
+
+Fluent Wait:
+Fluent wait instruct to the driver that do not throw exception for the given period, until find element and 
+met the condition as well. we can declare polling period and specific exceptions as well.
+
+wait<WebDriver> wait = new FluentWait<>(driver)
+.withTimeout(Duration.ofSeconds(10))
+.pollingEvery(Duration.ofSeconds(10))
+.ignoring(Exceptions.class);
+
+WebElement until = wait.until(new Function<WebDriver, WebElement>(){
+public WebElement apply(WebDriver driver){
+return driver.findElement(By.xpath(""));
+}
+}
+);
+until.click();
+
+==========================================================================================================
+Function is an interface — so how can we use new Function<>() { ... }?
+This syntax is called creating an anonymous inner class.
+
+What is an anonymous inner class?
+It’s a way to create an object of an interface (or abstract class) on the spot, by immediately providing 
+the method implementation.
+WebElement until = wait.until(new Function<WebDriver, WebElement>() -> This function takes a WebDriver as 
+input, and returns a WebElement.
+Input type: WebDriver (what the function receives)
+Return type: WebElement (what the function returns)
+
+
+
+
+
+ 

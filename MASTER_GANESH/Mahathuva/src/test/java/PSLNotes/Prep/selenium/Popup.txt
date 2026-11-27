@@ -1,0 +1,54 @@
+What is Popup and how to handle it?
+Popup is a window or small box that appear on the web page.
+There are different types of popups.
+1. Javascript popup
+2. Modal Popup
+3. Window based Popup
+4. Browser notification popup
+5. Authentication Popup
+6. File Upload Popup
+7. Browser Window Popup
+
+1. Javascript Popup:
+Alert is an javascript popup.
+2. It restrict the user interactions on the webpage.
+3. without handling the alert we can perform any actions on the webpage.
+4. We can not inspect alert.
+
+to handle the alert, first we have to switch to alert using, driver.switchTo.alert() method.
+It will return the data type of Alert.
+Then using that reference, we can perform the actions like, 
+if its the simple alert, we can use accept().
+if its confirm alert, we can use accept or dismiss.
+if its prompt alert, using getText() method, we have to fetch the text and passing the value thru
+sendKeys() method.
+
+2. Modal Popup:
+We can handle Modal Popup using findElement method. 
+Scenario: A modal popup appears with a close or cancel button.
+   Steps to handle: Find the close button or interact with elements inside the modal.
+// Switch to modal by finding the popup element
+   WebElement closeModal = driver.findElement(By.id("closeButton"));
+// Click the close button to dismiss the modal
+   closeModal.click();
+   
+3. Window Based Popup:
+It triggered by os, not the browser, so using robot class we can handle this popup. 
+For example, file upload, print popup.
+Robot robot = new Robot();
+robot.keyPress(KeyEvent.VK_CONTROL);
+robot.keyPress(KeyEvent.VK_V); // paste file path
+robot.keyRelease(KeyEvent.VK_V);
+robot.keyRelease(KeyEvent.VK_CONTROL);
+robot.keyPress(KeyEvent.VK_ENTER);
+robot.keyRelease(KeyEvent.VK_ENTER);
+
+
+4. Browser Notification:
+Using Chrome Options we can handle browser notifications.
+ChromeOptions options = new ChromeOptions();
+options.addArguments("--disable-notifications");
+
+5. Browser Window Popup:
+A popup opens in a new browser window or tab. 
+Use getWindowHandles() and switchTo().window(). 

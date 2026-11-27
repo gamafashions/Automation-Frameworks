@@ -1,0 +1,14 @@
+why typescript? from js to ts
+
+what are the type? such as primitive, reference type, etc..
+
+how to use those types?
+
+how to use those types mix and match - complex usage
+
+union type
+
+type aliases
+
+type assertions
+

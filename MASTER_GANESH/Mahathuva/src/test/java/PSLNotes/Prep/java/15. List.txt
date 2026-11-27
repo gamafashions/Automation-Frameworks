@@ -1,0 +1,111 @@
+Collection:
+Collection is an interface. We can store multiple dissimilar data type in a single variable.
+Collection is the super interface for  List and Set. 
+ 
+List: Insertion Order
+//List is an child interface of the collection. 
+1. Index based.
+2. It allows duplicates.
+3. No fixed size.
+4. Runtime memory allocation.
+5. It support for loop and enhanced for loop, iterator, list iterator. so we can traverse both forward and backward.
+6. We can store both similar and dissimilar data type.
+7. It has pre-defined methods.
+8. It only supports non-primitive data type.
+9. Value stored in a insertion order.
+
+Implementing classes:
+1. Array List
+2. LinkedList
+3. Vector
+
+1. Array List:
+Easy to retrieve because it's index based.
+It supports parallel execution, is non-synchronized, and not thread-safe.
+It maintains Insertion order.
+Its default capacity (size) is 10. growable limit 50%.
+
+2. Linked List:
+It is efficient for Insertion and Deletion.
+It maintains Insertion order.
+It supports parallel execution, is non-synchronized and not thread-safe.
+
+3. Vector:
+Vector is a legacy class.
+It maintains insertion order.
+It supports sequential execution and is synchronized, and thread-safe.
+Its default capacity (size) is 10. growable limit 100%
+
+Declaration:
+List list = new ArrayList();
+List<String> list = new ArrayList<>(); //not preferable
+
+List list = new LinkedList();
+List<String> list = new LinkedList<>(); //not preferable
+
+List list = new Vector();
+List list = new Vector<>();
+
+Methods:
+1. 	add 		- 	to add the value
+2. 	add 		- 	to insert the value btw the particular index
+3. 	addAll 		- 	add all elements from one collection (like another list or set) into the current list.
+4. 	get 		- 	to retrieve the value from the list using index
+5. 	set 		- 	replace(index based) 
+6. 	remove		- 	remove the value in the specific index
+7. 	removeAll	- 	compare the 2 list and remove the common values in 1st list and keep the remaining values 
+					in the 1st list
+8.	retainAll	-	compare the 2 list and keep the common values in the 1st list and remove the uncommon 
+					values from the 1st list
+9. 	contains	-	to check whether the values have or not
+10. size 		-	to know the count or length in the list
+11. isEmpty		-	to check whether the list is empty or not
+12. clear		-	delete all the value from the list
+13. indexOf		-	to know the value's index from the given list
+14. lastIndexOf	-	to find the last occurrence of the specific value's index
+==============================================================================================================
+List in our project, while storing multiple elements in the list. Return type will be List<WebElement>.
+While handling multiple windows, will be store in set or  i am using set. It will return Set<String>. 
+If i want to store the unique value, i can use set.
+In API, adding multiple headers i can use Map.
+
+In API, for request body we are using pojo class. 
+
+In cucumber, scenario context to storing the value we can using Map.
+
+Inheritance - we have utility class for reusable methods  
+polymorphism - MO - in selenium we have frames and sendKeys. we can pass, string, webelement with string, 
+index.
+MOV - they created method for implicitly wait, inside the method we are passing the duration from outside.
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(long));//we are passing from outside 
+
+Abstraction: 
+Interface: in API storing the endpoint in interfaces.
+Abstract class:
+
+Encapsulation: in page object model, using at findby we are declaring class private variable and provide 
+getters and setters method. 
+In API to get and store the value in request body and response body using pojo class. 
+
+===========================================================================
+where did you use method overloading in your project?
+where did you use method overriding in your project?
+where did you use opps in your project?
+where did you use inheritance in your project?
+where did you use polymorphism in your project?
+where did you use encapsulation in your project?
+where did you use abstraction in your project?
+where did you use abstract class in your project?
+where did you use interface in your project?
+where did you use constructor in your project?
+where did you use singleton in your project?
+where did you use enum in your project?
+ThreadLocal?
+what about video - regular expression
+how to use relative locators?
+how to use last keyword at the end of the xpath?
+
+
+
+
+

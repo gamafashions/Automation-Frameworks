@@ -1,0 +1,26 @@
+how to declare a function?
+
+how to give a parameter to the function?
+
+how to pass the arguments?
+
+what is optional parameters?
+
+how to give a default parameter to a parameter?
+
+how to specify the data type for the parameter?
+
+how to return the value from the function? - returning value
+
+how to give the return type to the value?
+
+
+Function in Typescript
+Parameters & Arguments
+Default Values
+Optional Parameter
+Returning a Value
+Rest Parameters
+Anonymous Function
+Arrow Function
+Returning Array and Object

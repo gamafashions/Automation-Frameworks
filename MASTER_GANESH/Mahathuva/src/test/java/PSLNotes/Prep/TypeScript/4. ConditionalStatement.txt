@@ -1,0 +1,22 @@
+If Statement
+
+Variable inside 'if'
+
+Applying Conditions in 'if'
+
+Multiple Conditions
+
+Else Statement
+
+if else if Statement
+
+Nested if
+
+Switch
+
+Default Case
+
+Switch with String
+
+Ternary Operator
+

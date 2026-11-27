@@ -1,0 +1,43 @@
+what is variable: it is used to store the value
+
+how to declare a variable - Declaration
+we can declare with value/without a value and a default value is "undefined"
+let age=10
+in same block we cannot create the same variable(like in same block we cant create let age. instead you can create in class level, and method level)
+After declare how to initialise a value - Initialisation
+
+let - we can modify; 
+const - we cant modify the value; we have to declare the value when we create a variable
+
+Then how to update the value - updating
+let age = 10;
+if(true){
+age=20;
+console.log(age);
+}
+console.log(age);
+
+ouput: age:20;
+
+
+scope of the variable
+
+Redeclaration
+
+what are the Keywords we can use in typescript?
+
+Differences of those keywords
+
+Naming Rules
+class - pascalcase
+variable, methods - camelcase
+variable name can be alphanumerical, but beginning of the letter cant be numberic, we can put it mid, last, anywhere except beginning.
+we cant create variable of reserved keywords such as const, let, if, switch, function, etc..
+
+what are the values can we stored - Values
+
+Dynamic Typing
+let age:number=20;
+age="one";
+we can modify the data type. - javacript
+we can't modify the data type - typescript

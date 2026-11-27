@@ -1,0 +1,399 @@
+What is Xray?
+Xray is the test-management tool integrated with Jira. It provides a central place to manage:
+- Test cases
+- Test Plans
+- Test Executions
+- Individual Test Runs
+- Execution status such as PASSED, FAILED, EXECUTING, or TO DO
+- Test evidence and execution reports
+- Traceability between requirements, defects, tests, and releases
+Xray does not execute our Selenium or API tests.
+The actual tests are executed by:
+- Cucumber
+- TestNG
+- Selenium WebDriver for UI testing
+- REST Assured for API testing
+- Maven and Jenkins for build execution
+After execution, our automation framework sends the result to Xray.
+Important Xray terms
+Xray item	Purpose
+Test	Represents one test case or Cucumber scenario
+Test Plan	Groups the tests planned for a release, regression cycle, or upgrade
+Test Execution	Represents a particular execution cycle or Jenkins run
+Test Run	Execution result of one Test inside one Test Execution
+Evidence	HTML report, screenshots, logs, or other proof attached to a Test Run
+
+
+For example:
+@TEST_CPC-1544 @Audit_Config @RegressionTests
+Scenario: Verify audit configuration permissions
+This can be seen in [AuditConfigPermissions.feature (line 10)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/resources/features/AuditConfigPermissions.feature:10).
+Here:
+- CPC-1544 is the Xray Test issue key.
+- @Audit_Config identifies the application or test group.
+- @RegressionTests identifies the test suite.
+The UI repository follows the same approach:
+@TEST_CE-40279 @Regression @Smoke
+See [file_versions.feature (line 9)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/test/resources/features/file_versions.feature:9).
+Therefore, in the repositories I checked, Cucumber feature files are stored in the automation repository and connected to Xray through tags. The framework is not downloading the feature file from Xray during normal execution.
+How Xray works in our automation framework
+Complete flow
+Xray Test
+   ↓ linked using @TEST_<Jira key>
+Cucumber feature scenario
+   ↓
+Jenkins/Maven starts execution
+   ↓
+@Before hook reads the Xray Test key
+   ↓
+Selenium or REST Assured executes the test
+   ↓
+Cucumber determines Passed/Failed/Skipped status
+   ↓
+@After hook creates the HTML evidence
+   ↓
+Framework authenticates with Xray
+   ↓
+Framework finds the correct Xray Test Run
+   ↓
+Status and evidence are uploaded
+   ↓
+Result appears in Jira/Xray
+1. The Cucumber scenario is linked to an Xray Test
+Every automated scenario contains a tag such as:
+@TEST_CPC-1544
+The framework reads all the scenario tags and extracts the value after TEST_.
+scenarioTags.forEach(tag -> {
+    if (tag.contains("TEST_")) {
+        testIssueKey[0] = tag.split("_")[1].trim();
+    }
+});
+scenarioTestId.set(testIssueKey[0]);
+This is implemented in:
+- API repository: [AutomationHelperClass.java (line 89)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:89)
+- UI repository: [SharedClass.java (line 299)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/main/java/com/thermofisher/common/SharedClass.java:299)
+For @TEST_CPC-1544, the framework stores:
+CPC-1544
+That value is later used to find the corresponding Test and Test Run in Xray.
+The framework also supports the DE Jira structure, where DHPB- tags are selected differently depending on whether the execution type is Test or Subtest.
+2. The @Before hook prepares the scenario
+In the API framework:
+@Before
+public void initializeAPI(Scenario scenario) throws MalformedURLException {
+    setCurrentScenarioName(scenario);
+    setScenarioTestId(scenario);
+    objUtils.loadDataFromPropertyFile(...);
+    initializeFrameworkSuite();
+    initializeFrameworkObjectsApi(...);
+}
+See [AutomationHelperClass.java (line 112)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:112).
+It performs the following:
+1. Identifies the current scenario.
+2. Extracts the Xray Test key.
+3. Loads the environment properties.
+4. Initializes the automation framework.
+5. Prepares the API testing objects.
+The Search UI framework performs similar preparation in its ordered hook:
+@Before(order = 1)
+public void initialize(Scenario scenario) throws Exception {
+    checkTestStatus(scenario);
+    setCurrentScenarioName(scenario);
+    setScenarioTestId(scenario);
+    initializeFrameworkSuite();
+}
+See [SharedClass.java (line 86)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/main/java/com/thermofisher/common/SharedClass.java:86).
+3. Xray integration is controlled through runtime parameters
+The following runtime parameters control Xray integration:
+JiraType
+XrayUpdate
+XrayUpdateEvidence
+ExecutionType
+XrayTestPlanIssueKey
+XrayClientId
+XrayClientSecret
+XrayUrl
+XrayPath
+graphqlUrl
+For example:
+private static final String isUpdateXray =
+    System.getenv("XrayUpdate") == null
+        ? System.getProperty("XrayUpdate")
+        : System.getenv("XrayUpdate");
+See [AutomationHelperClass.java (line 42)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:42).
+The important switches are:
+- XrayUpdate=true: update the test status in Xray.
+- XrayUpdateEvidence=true: upload the HTML evidence.
+- JiraType=DSS or DE: select the relevant Jira/Xray integration implementation.
+- ExecutionType=Test or Subtest: select the appropriate Xray key from the scenario tags.
+This means Xray updates can be disabled for local debugging and enabled for official Jenkins execution.
+4. Authentication with Xray Cloud
+The XRayIntegration constructor configures the Xray URL and authenticates:
+public XRayIntegration() {
+    RestAssured.baseURI = System.getProperty("XrayUrl");
+    RestAssured.basePath = System.getProperty("XrayPath");
+    authenticateXray();
+}
+See [XRayIntegration.java (line 50)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:50).
+Authentication uses the Xray client ID and client secret:
+Map<String, String> body = new HashMap<>();
+body.put("client_id", clientId);
+body.put("client_secret", clientSecret);
+
+Response response = given()
+    .contentType(ContentType.JSON)
+    .body(body)
+    .post("/authenticate");
+See [XRayIntegration.java (line 59)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:59).
+When authentication succeeds, Xray returns a token. The token is stored and used as a bearer token for subsequent GraphQL requests:
+.header(
+    "Authorization",
+    "Bearer " + customAttributes.get("xrayToken").toString()
+)
+The credentials must be supplied securely through Jenkins or runtime configuration. They should not be hardcoded in the feature files or Java classes.
+5. Find the Xray Test
+The framework uses the Test key extracted from the Cucumber tag:
+String testId = getTestId(testIssueKey);
+The getTestId() method executes an Xray GraphQL query:
+public String getTestId(String testKey)
+        throws IOException, InterruptedException {
+
+    String bodyTemplate =
+        readTextFile(xrayFolder + "GetTestIssueId.txt");
+
+    String body = String.format(bodyTemplate, testKey);
+
+    Response response = given()
+        .header("Authorization", "Bearer " + token)
+        .contentType(ContentType.JSON)
+        .body(jsonBody)
+        .post(graphqlUrl);
+}
+See [XRayIntegration.java (line 90)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:90).
+The GraphQL template searches by the Jira/Xray Test key:
+getTests(jql: "key='%s'", limit: 1)
+See [GetTestIssueId.txt (line 2)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/resources/data/xray/GetTestIssueId.txt:2).
+6. Find the Test Execution
+The execution key is obtained from the runtime parameter named XrayTestPlanIssueKey:
+String testExecutionId = getTestExecutionId(
+    System.getenv("XrayTestPlanIssueKey") == null
+        ? System.getProperty("XrayTestPlanIssueKey")
+        : System.getenv("XrayTestPlanIssueKey")
+);
+See [XRayIntegration.java (line 148)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:148).
+The name XrayTestPlanIssueKey is slightly confusing because this particular method uses the supplied key to search for a Test Execution.
+The query template is:
+getTestExecutions(jql: "key='%s'", limit: 1)
+See [GetTestExecutionIssueId.txt (line 2)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/resources/data/xray/GetTestExecutionIssueId.txt:2).
+7. Find the individual Test Run
+The framework searches for a Test Run using two IDs:
+- Test ID
+- Test Execution ID
+String body = String.format(
+    bodyTemplate,
+    testId,
+    testExecutionId
+);
+The query is:
+getTestRuns(
+    testIssueIds: ["%s"],
+    testExecIssueIds: ["%s"],
+    limit: 100
+)
+See:
+- [XRayIntegration.java (line 148)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:148)
+- [GetTestRunIdByTestIdAndTestExecutionId.txt (line 2)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/resources/data/xray/GetTestRunIdByTestIdAndTestExecutionId.txt:2)
+If the Test is not already included in the Test Execution, the framework adds it:
+if (total == 1) {
+    return testRunId;
+} else {
+    addTestToTestExecution(testId, testExecutionId);
+    return getTestRunIdFromTestExecutionId(testId);
+}
+See [XRayIntegration.java (line 166)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:166).
+The addTestToTestExecution() mutation is implemented at [XRayIntegration.java (line 228)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:228).
+8. Execute the actual test
+After initialization:
+- API repositories call the service endpoints using REST Assured.
+- UI repositories interact with the application using Selenium WebDriver.
+- Assertions validate the response, database, or UI.
+- Cucumber determines the final scenario status.
+Xray is not involved in these application interactions. It only receives and records the result.
+9. Map the Cucumber status to an Xray status
+The @After hook obtains the final scenario status:
+Status result = scenario.getStatus();
+The DSS Xray status mapping is:
+if (status == Status.FAILED) {
+    xrayStatus = "FAILED";
+} else if (status == Status.PASSED) {
+    xrayStatus = "PASSED";
+} else if (status == Status.PENDING) {
+    xrayStatus = "EXECUTING";
+} else if (status == Status.SKIPPED) {
+    xrayStatus = "TO DO";
+}
+See [AutomationHelperClass.java (line 206)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:206).
+This converts the Cucumber result into the status terminology expected by Xray.
+10. Update the Xray Test Run
+After locating the Test Run, the framework updates it:
+XRayIntegration.getInstance()
+    .updateTestRunStatus(testRunId, xrayStatus.get());
+The update method builds and sends an Xray GraphQL mutation:
+public void updateTestRunStatus(
+        String testRunId,
+        String xrayStatus) throws IOException, InterruptedException {
+
+    String bodyTemplate =
+        readTextFile(xrayFolder + "UpdateTestRunStatus.txt");
+
+    String body = String.format(
+        bodyTemplate,
+        testRunId,
+        xrayStatus
+    );
+
+    given()
+        .header("Authorization", "Bearer " + token)
+        .contentType(ContentType.JSON)
+        .body(jsonBody)
+        .post(graphqlUrl);
+}
+See [XRayIntegration.java (line 183)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:183).
+11. Generate and upload evidence
+The API framework constructs the report path:
+reportFilePath.set(
+    Constants.projectPath + File.separator + "Results"
+        + File.separator + BaseTest.runtimeFolderInsideResult
+        + File.separator + currentScenarioName.get() + ".html"
+);
+See [AutomationHelperClass.java (line 156)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:156).
+When XrayUpdateEvidence=true, it uploads that HTML file:
+if (isUpdateEvidence.equalsIgnoreCase("True")) {
+    XRayIntegration.getInstance()
+        .uploadEvidence(testRunId, reportFilePath.get());
+}
+See [AutomationHelperClass.java (line 195)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:195).
+The report is converted into Base64 before being sent:
+byte[] fileContent = Files.readAllBytes(reportPath);
+String encodedFileContent =
+    Base64.getEncoder().encodeToString(fileContent);
+See [XRayIntegration.java (line 204)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/XRayIntegration.java:204).
+The Xray GraphQL operation used is:
+addEvidenceToTestRun
+Therefore, anyone opening the Test Run in Xray can see the execution result and its supporting report.
+12. The @After hook controls the final publishing
+The API repository has:
+@After
+public void tearDown(Scenario scenario) throws Exception {
+    ...
+    setReportFilePath();
+    setStatus(scenario);
+    releaseFrameworkObjectsApi("tearDownApi");
+
+    if ("true".equalsIgnoreCase(isUpdateXray)) {
+        uploadStatusToXRay();
+    }
+}
+See [AutomationHelperClass.java (line 129)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/AutomationHelperClass.java:129).
+The UI repository follows the same design:
+@After
+public void tearDown(Scenario scenario) throws Exception {
+    ...
+    releaseFrameworkObjects("tearDownUI");
+    this.getWebDriver().quit();
+    setReportFilePath();
+    setStatus(scenario);
+
+    if (isUpdateXray.equalsIgnoreCase("True")) {
+        uploadStatusToXRay();
+    }
+}
+See [SharedClass.java (line 144)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/main/java/com/thermofisher/common/SharedClass.java:144).
+So the same Xray design is used for both API and UI automation. Only the actual application interaction is different.
+Xray and Jenkins integration
+There are two integration patterns in our repositories.
+Pattern 1: Framework directly updates Xray
+This is the primary pattern shown above.
+Jenkins or Maven provides runtime values such as:
+XrayUpdate
+XrayUpdateEvidence
+XrayTestPlanIssueKey
+XrayClientId
+XrayClientSecret
+JiraType
+ExecutionType
+The tests execute, and the Cucumber @After hook directly calls the Xray API.
+Jenkins
+   → Maven/TestNG/Cucumber
+   → Selenium or REST Assured test
+   → Cucumber @After hook
+   → Xray GraphQL API
+   → status and evidence updated
+Pattern 2: Jenkins imports JUnit results into Xray
+Notification Manager also contains a Jenkins-level integration.
+Its Jenkinsfile accepts:
+string(name: 'xrayTestPlan', ...)
+string(name: 'xrayTestExec', ...)
+See [Jenkinsfile (line 17)](C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/Jenkinsfile:17).
+Maven produces JUnit XML files:
+junit testResults: "target/failsafe-reports/TEST-*-nmit.xml"
+Then Jenkins uses the Xray plugin:
+stage('Import results to Xray') {
+    steps {
+        step([
+            $class: 'XrayImportBuilder',
+            endpointName: '/junit',
+            importFilePath:
+                '**/target/failsafe-reports/TEST-*-nmit.xml',
+            importToSameExecution: 'true',
+            testPlanKey: "${xray_testplan}",
+            testExecKey: "${xray_testexec}",
+            projectKey: 'DHPB'
+        ])
+    }
+}
+See [Jenkinsfile (line 53)](C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/Jenkinsfile:53).
+In this flow:
+Notification Manager tests
+   → Maven generates JUnit XML
+   → Jenkins reads the XML
+   → Xray Jenkins plugin imports it
+   → Results are added to the selected Test Plan/Test Execution
+Additional behaviour in the UI repository
+The Search UI framework supports avoiding unnecessary reruns of already passed tests.
+XRayIntegration.getInstance()
+    .getTestRunIdFromTestExecutionId(scenarioTestId.get());
+
+if (Boolean.parseBoolean(
+        System.getProperty("XRayNotPassedExecution"))
+        && XRayIntegration
+            .getTest_execution_status()
+            .equals("PASSED")) {
+
+    isExecutionSkipped.set(true);
+    Assume.assumeTrue("", false);
+}
+See [SharedClass.java (line 98)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/main/java/com/thermofisher/common/SharedClass.java:98).
+When XRayNotPassedExecution=true:
+- The framework checks the current Xray Test Run status.
+- Tests already marked PASSED can be skipped.
+- Only tests that are not passed need to execute again.
+This is useful for rerunning failed or incomplete tests without rerunning the entire suite.
+Why Xray is useful in our project
+Without Xray integration:
+- Test results would exist only in Jenkins or local HTML reports.
+- QA members would have to update Jira test cases manually.
+- It would be difficult to know which tests belong to a release.
+- Traceability between requirements, tests, results, and defects would be limited.
+- Evidence would be distributed across machines and Jenkins builds.
+- Release stakeholders would not have a single execution dashboard.
+With Xray integration:
+- Every automated scenario is connected to a Jira/Xray Test.
+- Results are updated automatically.
+- Test evidence is stored against the correct Test Run.
+- Regression, RC, upgrade, and failure-scenario execution can be tracked.
+- Test Plans show the overall testing progress.
+- Failed and incomplete tests can be identified easily.
+- Jenkins execution and Jira reporting remain synchronized.
+- QA, development, DevOps, and management can review the same result.
+Interview-ready explanation
+We use Xray as our test-management and traceability tool inside Jira. Our API and UI automation tests are executed by Cucumber, TestNG, REST Assured, and Selenium; Xray itself does not execute the tests. Each Cucumber scenario is linked to an Xray Test through a tag such as @TEST_CPC-1544. During initialization, the framework extracts that test key. After execution, the Cucumber @After hook converts the scenario result into an Xray status, authenticates with Xray Cloud, locates the corresponding Test and Test Run through GraphQL, and updates the result. It can also upload the generated HTML report as execution evidence. Jenkins supplies the required execution key, credentials, and update switches. In Notification Manager, Jenkins also imports the generated JUnit XML directly through the Xray Jenkins plugin. This gives us automated result publishing, release-level traceability, centralized evidence, and clear regression status without manual Jira updates.

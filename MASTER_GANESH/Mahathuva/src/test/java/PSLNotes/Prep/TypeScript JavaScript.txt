@@ -1,0 +1,10 @@
+TypeScript basics
+→ variables
+→ functions
+→ arrays/objects
+→ classes
+→ interfaces/types
+→ async/await
+→ promises
+→ modules/import/export
+→ error handling

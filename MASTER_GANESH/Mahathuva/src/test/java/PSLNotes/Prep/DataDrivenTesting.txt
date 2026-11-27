@@ -1,0 +1,501 @@
+Data-driven testing means:
+We write the test logic once and execute the same logic using different input and expected-result combinations.
+
+In our projects, it works mainly through:
+1. Cucumber Scenario Outline and Examples
+2. Parameterized Cucumber step definitions
+3. External JSON test-data files
+4. TestNG DataProvider for supplying Cucumber scenarios
+5. Runtime property files for environment-specific configuration
+1. Cucumber Scenario Outline and Examples
+This is the most commonly used data-driven approach in our API and UI repositories.
+How it works
+Examples table
+     ↓
+Cucumber replaces <placeholders>
+     ↓
+Parameterized step-definition method
+     ↓
+Service/page method executes
+     ↓
+Actual result is compared with expected data
+Each row in the Examples table becomes a separate scenario execution.
+API example: Audit Config Service
+Service:
+dsbu-audit-config-service-automation
+Feature:
+[SaveOrUpdateConfigurationSystemApi.feature (line 12)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/resources/features/SaveOrUpdateConfigurationSystemApi.feature:12)
+Scenario Outline: TC001 Validate SaveOrUpdateConfigSystem API
+                  with null or empty tenant returns 400
+
+  When SaveOrUpdateConfigSystem API is called with tenant as null
+  Then SaveOrUpdateConfigSystem API should return a "<statusCode>" status code
+  And response should contain error code "<errorCode>"
+      and error message "<errorMessage>"
+
+Examples:
+  | statusCode | errorCode | errorMessage                         |
+  | 400        | AC-000002 | Tenant Value cannot be null or empty |
+Important lines:
+- Scenario Outline: line 12
+- Parameters: lines 14-18
+- Examples: lines 19-21
+Cucumber replaces:
+<statusCode>  → 400
+<errorCode>   → AC-000002
+<errorMessage>→ Tenant Value cannot be null or empty
+Step-definition implementation
+Class:
+SaveOrUpdateConfigurationSystemApiTest
+Location:
+[SaveOrUpdateConfigurationSystemApiTest.java (line 299)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/test/java/com/thermofisher/cloud/automation/audit/config/service/auditconfigtestsuite/SaveOrUpdateConfigurationSystemApiTest.java:299)
+@Then("SaveOrUpdateConfigSystem API should return a {string} status code")
+public void validateTheSaveOrUpdateApplicationConfigurationAPIReturnsStatusCode(
+        String statusCode) {
+
+    assertEquals(
+        Integer.parseInt(statusCode),
+        applicationConfigurationResponse.getStatusCode()
+    );
+}
+The value 400 from the Examples table is received through the statusCode method parameter.
+The error data is handled at lines 304-307:
+@And("response should contain error code {string} and error message {string}")
+public void responseShouldContainErrorCodeAndErrorMessage(
+        String errorCode,
+        String errorMessage) {
+
+    assertEquals(
+        errorCode,
+        applicationConfigurationResponse.getError().getCode()
+    );
+
+    assertEquals(
+        errorMessage,
+        applicationConfigurationResponse.getError().getMessage()
+    );
+}
+Purpose
+The same validation code can test:
+- Null tenant
+- Empty tenant
+- Invalid tenant
+- Tenant exceeding the allowed length
+- Different status codes
+- Different error codes and messages
+We only need to add another row to the Examples table instead of creating another step-definition method.
+2. UI data-driven testing
+The UI repositories also use Scenario Outline and Examples.
+Search Service UI example
+Repository:
+dsbu-search-service-UI-automation
+Feature:
+[searchUI_Set2.feature (line 20)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/test/resources/features/searchUI_Set2.feature:20)
+Scenario Outline: Verify the error message when search term
+                  was less than 3 characters
+
+  Given authorised user is logged into the application
+        and navigates to structured data page
+  When user search "<filter>" on metadata Search page on first level
+  Then verify if error message is displayed
+       for less than three character
+
+Examples:
+  | filter |
+  | e      |
+  | ab     |
+Important lines:
+- Scenario Outline: line 20
+- Parameterized step: line 22
+- Examples: lines 24-27
+Cucumber creates two executions:
+Execution 1: filter = "e"
+Execution 2: filter = "ab"
+Step-definition implementation
+Class:
+DataSearchStepDef
+Location:
+[DataSearchStepDef.java (line 525)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/test/java/stepDefinitions/DataSearchStepDef.java:525)
+@When("user search {string} on metadata Search page on first level")
+public void userSearchOnMetadataSearchPageOnFirstLevel(String data) {
+    dsp.selectFirstLevelwithTwoChar(data);
+}
+How it works:
+Examples value
+     ↓
+String data
+     ↓
+DataSearchPage.selectFirstLevelwithTwoChar(data)
+     ↓
+Selenium enters the value
+     ↓
+UI error message is validated
+Purpose
+This lets one UI workflow validate multiple inputs such as:
+- One-character search
+- Two-character search
+- Valid search text
+- Special characters
+- Empty values
+- Boundary-length values
+Audit Configuration Tool UI example
+Repository:
+dsbu-audit-configuration-tool-ui-automation
+Feature:
+[notification_audit_configution_ui.feature (line 4)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-configuration-tool-ui-automation/src/test/resources/features/notification_audit_configution_ui.feature:4)
+Scenario Outline: Verify the notification bell icon is present
+
+  When the user clicks on the "<appName>" application card
+  Then the user should be navigated to the Audit Configuration
+       screen for the selected application for "View"
+
+Examples:
+  | appName                   |
+  | sl_automation_Application |
+Important lines:
+- Scenario Outline: line 4
+- Parameter usage: line 12
+- Examples: lines 22-24
+The application name is maintained as test data instead of being fixed inside the Java method.
+This scenario currently has one row. It is parameterized, but its full data-driven advantage becomes clearer when additional application rows are added.
+3. External JSON-driven API testing
+Some service tests maintain inputs and expected results in JSON files.
+The strongest direct implementation is in the Asset Service readiness testing.
+Asset Service example
+Repository:
+dsbu-data-module-asset-automation
+Class:
+BDD_ReadinessCheck_DD
+Location:
+[BDD_ReadinessCheck_DD.java (line 35)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/java/com/thermofisher/cloud/automation/asset/service/assetTestSuite/BDD_ReadinessCheck_DD.java:35)
+Step 1: Load the JSON test data
+@Given("User verifies readiness of asset service")
+public void aUserVerifiesReadinessOfAssetService() {
+    try {
+        JsonObject testData = readDataFile();
+        scenarios = testData.getAsJsonArray("requests");
+
+        assertNotNull("Readiness test data cannot be null", scenarios);
+    } catch (Exception e) {
+        throw new RuntimeException(
+            "Failed to load ReadinessCheck scenarios", e
+        );
+    }
+}
+Important lines:
+- Read JSON data: line 38
+- Extract the requests array: line 39
+- Validate that test data exists: line 40
+JSON data file
+[readinesscheck.json (line 1)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/resources/data/dd_asset_service/readinesscheck.json:1)
+{
+  "requests": [
+    {
+      "scenario": "readinessCheck API with valid request",
+      "statusCode": 200,
+      "validateCoreServices": true,
+      "validateScanningServicesWhenEnabled": true
+    }
+  ]
+}
+The JSON contains:
+- Scenario name
+- Expected status code
+- Which service validations must be performed
+- Conditional validation flags
+Step 2: Read the file
+Method:
+readDataFile()
+Location:
+[BDD_ReadinessCheck_DD.java (line 131)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/java/com/thermofisher/cloud/automation/asset/service/assetTestSuite/BDD_ReadinessCheck_DD.java:131)
+private JsonObject readDataFile() throws IOException {
+    InputStream inputStream =
+        Thread.currentThread()
+              .getContextClassLoader()
+              .getResourceAsStream(DATA_FILE_PATH);
+
+    if (inputStream == null) {
+        throw new IOException(
+            "Readiness data file not found on classpath: " + DATA_FILE_PATH
+        );
+    }
+
+    try (Reader reader =
+             new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
+
+        return new JsonParser()
+            .parse(reader)
+            .getAsJsonObject();
+    }
+}
+Step 3: Execute once for every JSON object
+Location:
+[BDD_ReadinessCheck_DD.java (line 49)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/java/com/thermofisher/cloud/automation/asset/service/assetTestSuite/BDD_ReadinessCheck_DD.java:49)
+@When("readinessCheck API is initiated for configured test scenarios")
+public void readinesscheckAPIIsInitiatedForConfiguredTestScenarios() {
+    for (JsonElement element : scenarios) {
+        JsonObject scenario = element.getAsJsonObject();
+
+        if (scenario.has("skip")
+                && scenario.get("skip").getAsBoolean()) {
+            continue;
+        }
+
+        String scenarioName =
+            scenario.get("scenario").getAsString();
+
+        String requestPayload =
+            formatReadinessRequest(scenarioName);
+
+        ReadinessResponse response =
+            assetSvc.readinessCheck();
+
+        requestByScenario.put(scenarioName, requestPayload);
+        responseByScenario.put(scenarioName, response);
+    }
+}
+Here, the loop at line 52 executes the same API flow for every object under the JSON requests array.
+The "skip" value can disable a particular data row without removing it.
+Step 4: Validate expected data
+Location:
+[BDD_ReadinessCheck_DD.java (line 81)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/java/com/thermofisher/cloud/automation/asset/service/assetTestSuite/BDD_ReadinessCheck_DD.java:81)
+for (JsonElement element : scenarios) {
+    JsonObject scenario = element.getAsJsonObject();
+
+    String scenarioName =
+        scenario.get("scenario").getAsString();
+
+    ReadinessResponse readinessResponse =
+        responseByScenario.get(scenarioName);
+
+    int expectedStatusCode =
+        scenario.get("statusCode").getAsInt();
+
+    assertEquals(
+        "Status code comparison failed for scenario: " + scenarioName,
+        expectedStatusCode,
+        readinessResponse.getStatusCode()
+    );
+}
+Conditional data controls additional validations:
+if (scenario.has("validateCoreServices")
+        && scenario.get("validateCoreServices").getAsBoolean()) {
+
+    assertEquals(
+        Constants.READINESS_MSG,
+        readinessResponse.getVaultService().getStatus()
+    );
+
+    assertEquals(
+        Constants.READINESS_MSG,
+        readinessResponse.getDatabases().getStatus()
+    );
+}
+This is a complete external data-driven implementation:
+JSON dataset
+   ↓
+Read JSON array
+   ↓
+Loop through each object
+   ↓
+Execute Asset Service API
+   ↓
+Store the response by scenario name
+   ↓
+Read expected status and validation flags
+   ↓
+Perform assertions
+4. JSON-driven data setup in a UI repository
+The Audit Configuration Tool UI repository uses JSON files to create backend test data before UI validation.
+Repository:
+dsbu-audit-configuration-tool-ui-automation
+Class:
+AuditConfigurationDataCreation
+Location:
+[AuditConfigurationDataCreation.java (line 71)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-configuration-tool-ui-automation/src/main/java/com/thermofisher/common/AuditConfigurationDataCreation.java:71)
+private static void createSchemaForRegisteredAppication() {
+    HttpResponse response =
+        auditConfigurationToolService.registerSchema(
+            createSchemaRequestFromJson(
+                "src/main/java/com/thermofisher/common/mockdata/schema.json"
+            ),
+            APPLICATION_NAME,
+            TENANT
+        );
+
+    response =
+        auditConfigurationToolService.registerSchema(
+            createSchemaRequestFromJson(
+                "src/main/java/com/thermofisher/common/mockdata/schema mock.json"
+            ),
+            APPLICATION_NAME_PAGINATION,
+            TENANT
+        );
+}
+Important lines:
+- First JSON dataset: line 73
+- Pagination JSON dataset: line 79
+JSON-to-Java conversion
+Location:
+[AuditConfigurationDataCreation.java (line 97)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-configuration-tool-ui-automation/src/main/java/com/thermofisher/common/AuditConfigurationDataCreation.java:97)
+public static SchemaRequest createSchemaRequestFromJson(String filePath) {
+    try {
+        return objectMapper.readValue(
+            new File(filePath),
+            SchemaRequest.class
+        );
+    } catch (IOException e) {
+        throw new RuntimeException(e);
+    }
+}
+This is used to:
+1. Read different schema JSON files.
+2. Convert them into SchemaRequest Java objects.
+3. Register the schemas through the API.
+4. Open the UI.
+5. Validate that the prepared schema appears correctly.
+This is an important mixed API/UI data-driven workflow: API data preparation followed by UI validation.
+5. TestNG DataProvider
+The repositories use TestNG’s DataProvider through the Cucumber-TestNG integration.
+This must not be confused with the business data in the Examples table.
+- Cucumber Examples contains the actual test values.
+- super.scenarios() converts Cucumber scenarios/example rows into Object[][].
+- TestNG DataProvider supplies those scenario objects to TestNG for execution.
+Asset Service
+Class:
+runner.TestRunner
+Location:
+[TestRunner.java (line 23)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service-bdd/src/test/java/runner/TestRunner.java:23)
+@Override
+@DataProvider(parallel = false)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+Here the main Asset runner processes the scenario rows sequentially because:
+parallel = false
+Notification Manager
+Class:
+runner.TestRunner
+Location:
+[TestRunner.java (line 25)](C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/runner/TestRunner.java:25)
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+Here different Cucumber scenario objects can execute concurrently.
+Search Service UI
+Class:
+runner.TestRunner
+Location:
+[TestRunner.java (line 27)](C:/Users/mahathuvasri/IdeaProjects/dsbu-search-service-UI-automation/src/test/java/runner/TestRunner.java:27)
+@Override
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+Audit Configuration Tool UI
+Class:
+runner.TestRunner
+Location:
+[TestRunner.java (line 26)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-configuration-tool-ui-automation/src/test/java/runner/TestRunner.java:26)
+@Override
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+Purpose of this DataProvider
+It allows TestNG to receive and schedule:
+- Normal Cucumber scenarios
+- Each row of a Scenario Outline
+- Failed scenarios handled by rerun runners
+- Parallel scenario execution where enabled
+The repositories do not mainly use custom TestNG methods such as:
+@DataProvider
+public Object[][] apiTestData() {
+    return new Object[][] {
+        {"tenant1", 200},
+        {"", 400}
+    };
+}
+Instead, the actual business data is generally stored in Cucumber Examples or JSON files, while TestNG’s DataProvider acts as the execution bridge.
+6. CSV usage in Audit Trail UI
+Audit Trail UI reads CSV content:
+Repository:
+dsbu-audit-trail-automation
+Class:
+AuditTrailLibrary
+Method:
+readDownloadedCSV()
+Location:
+[AuditTrailLibrary.java (line 327)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/AuditTrailLibrary.java:327)
+public boolean readDownloadedCSV(String filepath) throws Exception {
+    BufferedReader br =
+        new BufferedReader(new FileReader(filepath));
+
+    CSVParser csvParser =
+        new CSVParser(
+            br,
+            CSVFormat.DEFAULT
+                .withHeader(
+                    "Username",
+                    "User",
+                    "Timestamp",
+                    "Action",
+                    "Product or Application",
+                    "Context",
+                    "Entity",
+                    "Entity ID",
+                    "Field",
+                    "Old Value",
+                    "New Value",
+                    "Reason For Change"
+                )
+                .withIgnoreHeaderCase()
+                .withTrim()
+        );
+
+    for (CSVRecord csvRecord : csvParser) {
+        String user = csvRecord.get("Username");
+        String context = csvRecord.get("Context");
+
+        String expectedUserName =
+            auditTrailPage.uiHelper.getDataFromEachRow(i, "1");
+
+        String expectedContext =
+            auditTrailPage.uiHelper.getDataFromEachRow(i, "6");
+    }
+}
+This should be described correctly:
+CSV is being read row by row, but here it is primarily used to validate downloaded Audit Trail output against UI data. It is not the main input source driving the test execution.
+
+Therefore, this is data-based file validation, not a traditional CSV-driven test framework.
+Repository-level implementation summary
+Repository	Main data-driven implementation
+Audit Config Service	Scenario Outline/Examples, parameterized steps, JSON/payload data, TestNG scenario provider
+Audit Parser Service	TestNG Cucumber scenario provider; no source Scenario Outline found
+Asset Service	Scenario Outline/Examples, external JSON arrays, iteration and conditional validation, TestNG provider
+Metadata Service	Scenario Outline/Examples, JSON request data, TestNG provider
+Search Service	Scenario Outline/Examples, JSON request data, TestNG provider
+Audit Asset Service	Scenario Outline/Examples, JSON request data, TestNG provider
+Notification Manager	Scenario Outline/Examples and parallel TestNG scenario provider
+Enterprise Audit Service	Scenario Outline/Examples, extensive JSON request/expected data, TestNG provider
+User Preference Service	Scenario Outline/Examples, JSON data and TestNG provider
+Orchestration Service	Scenario Outline/Examples, external JSON data and TestNG provider
+File Management Service	Scenario Outline/Examples, JSON/payload files and TestNG provider
+Search Service UI	Scenario Outline/Examples, parameterized Selenium steps and parallel TestNG provider
+Audit Trail UI	Scenario Outline/Examples, parameterized Selenium steps, TestNG provider and downloaded CSV validation
+Audit Configuration Tool UI	Scenario Outline/Examples, JSON-based API data preparation and parallel TestNG provider
+
+The accurate explanation is:
+We primarily implement data-driven testing using Cucumber Scenario Outlines and Examples. Cucumber substitutes each Examples row into parameterized Java step definitions, and the Cucumber-TestNG DataProvider supplies those scenario instances to TestNG for execution. For larger API datasets, some services keep requests and expected results in external JSON files, deserialize them using Gson or Jackson, iterate through the configured cases, execute reusable service methods, and validate each response. In UI repositories, the same approach is used with Selenium page methods, and the Audit Configuration UI also uses JSON-based API setup data before UI validation.
+
+Main purpose
+The purpose is to:
+- Reuse one test flow with several datasets.
+- Increase positive, negative and boundary-condition coverage.
+- Separate test logic from test data.
+- Add new cases by changing an Examples row or JSON object.
+- Reduce duplicate feature steps and Java methods.
+- Keep expected status codes, messages and validation flags visible.
+- Support parallel execution through TestNG where it is safe.
+- Make maintenance easier when input data changes.

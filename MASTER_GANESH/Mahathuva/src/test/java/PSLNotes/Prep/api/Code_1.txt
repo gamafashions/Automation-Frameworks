@@ -1,0 +1,30 @@
+Post Request:
+
+RestAssured.baseURI="url";
+RequestSpecification rs=RestAssured.given();
+Map<String, Object> map = new LinkedHashMap<>();
+map.put("content-Type","application/json");
+map.put("Accept","application/json");
+map.put("Authorization","bearer ghghhfjdhhuy8898chhhjkh");	// we can pass like this
+rs.auth().preemptive().basic("username", "password");		// we can pass like this
+rs.auth().preemptive().oauth2("String Token");				// we can pass like this
+rs.headers(map);
+rs.body("{ }");
+Response res=rs.post();
+System.out.println(res.getStatusCode());
+System.out.println(res.getStatusLine());
+System.out.println(res.getTime());
+System.out.println(res.getHeaders());
+System.out.println(res.getBody().asPrettyString());
+System.out.println(res.getSessionId());
+System.out.println(res.getCookies());
+=============================================================================================
+Schema Validation:
+response.then().assertThat().body(JsonSchemaValidator.matchesJsonSchema(schemaFile));
+=============================================================================================
+public boolean validateJsonSchema(String schemaPath) {
+File file = new File(schemaPath);
+response.then().assertThat().body(JsonSchemaValidator.matchesJsonSchema(file));
+return true;
+}
+=============================================================================================

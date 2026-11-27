@@ -1,0 +1,529 @@
+1. Self Intro:
+Hi, I’m Mahathuvasri. I’ve been working in software testing for around eight years. I started my career as a manual tester, and later I moved into automation testing.
+
+Over the years, I’ve worked in different domains, like e-commerce, retail, and healthcare, which has given me experience across different types of applications.
+
+I have experience in UI and API automation using Java, Selenium, Cucumber, TestNG, and REST Assured. I’ve also worked with tools like Postman, Git, Jira, Xray, and Jenkins.
+
+I’m good at Core Java and SQL, and I’ve worked with Oracle databases as well. I’ve also worked in Agile Scrum methodologies.
+
+That’s a brief introduction about me.
+
+
+==========================================================================================================================================================
+2. Current Project – Thermo Fisher Scientific
+Currently, I’m working for ThermoFisher Scientific through Persistent Systems. The project I’m working on is called Connect Enterprise.
+
+I worked for ThermoFisher Scientific on the Connect Enterprise project.
+
+Connect Enterprise is a multi-tenant scientific data management platform. It is mainly used to upload and manage files as assets, associate metadata with those assets, search and download the data, maintain different versions, and track user activities.
+
+The platform consists of multiple microservices, such as Data Orchestration, File Management, Asset, Metadata, Search, User Preference, Audit, and Notification Manager. Each service handles a specific functionality.
+
+For example, when a user wants to upload a file, the process starts with the Data Orchestration service. An initialize request is sent with details such as the asset name, tenant, owner, checksum, and metadata. The system then returns an asset ID and a secured upload URL.
+
+The actual file is uploaded using that URL. Once the upload is completed, another API is called to complete the asset. After that, the asset can be retrieved using its ID or filename, searched using metadata, downloaded, or updated to create a new version.
+
+In this flow, the File Management Service handles the physical file transfer, the Asset Service handles the asset and its versions, the Metadata Service manages the information associated with the asset, and the Search Service helps users search and discover the assets. Data Orchestration provides combined workflows across these services.
+
+From the automation side, we have separate repositories for different services. We mainly use Java, Cucumber, TestNG, and API automation for service-level testing, and Selenium WebDriver for UI automation. Jenkins is used for test execution, and Jira and Xray are used for test-case and execution management.
+
+That’s the overall overview of my current project.
+
+==========================================================================================================================================================
+3. Roles and Responsibilities
+In my current project, my main responsibility is to enhance and maintain the existing Java-based automation test suites for different Connect Enterprise microservices.
+
+Whenever a testing story is assigned to me, I first understand the requirements and complete the testing assessment in Jira. I identify whether we need new test cases, updates to existing tests, or whether the functionality is already covered by existing tests.
+
+Once the automation is completed, the test cases are executed through Jenkins, and I attach the execution evidence for verification. Then, I raise a pull request and send it for independent code review. After the review is approved, I merge the code into the master branch. The Test Lead then moves the test case to Done. After that, the Product Owner moves the test case to Resolved, and once the release is completed, it is moved to Closed.
+
+Apart from automation development, I work on different types of testing, including functional, smoke, regression, exploratory, Release Candidate, upgrade, rollback, and failure-scenario testing. I also participate in disaster-recovery validation, depending on the release scope.
+
+During upgrade testing, I validate the application before and after the upgrade. This includes comparing pre-upgrade and post-upgrade data counts, checking data integrity, and validating critical end-to-end workflows.
+
+During rollback testing, I verify that the application returns to the expected previous working state and that critical data and functionality remain available.
+
+For failure-scenario testing, I work with DevOps and other teams to validate how the application behaves when selected services or dependencies become unavailable. Once the services are restored, I rerun the affected workflows and verify that the application recovers correctly.
+
+I also use Jenkins to execute automation across different environments, monitor test runs, and investigate failures. I identify whether a failure is caused by the application, automation code, test data, environment, or configuration. If I identify an application defect, I report it with the required evidence, update the results in Jira/Xray, and retest after the fix.
+
+Finally, I collaborate with developers, DevOps engineers, business analysts, Test Leads, reviewers, and other testing teams during requirement clarification, code reviews, defect investigation, release validation, upgrades, and recovery activities.
+----------------------
+Upgrade: 
+create environment 2. deploy services of previous release(4.1) 3. Test Data Creation 4. Data Administrator take the Pre-Count 5. Deploy services of upgrade release (5.0) 6. Post count taken 7. Other steps by devops 8. Data Integrity test - 5244 9. E2E test from Audit UI
+ 
+RC Testing 
+Upgrade Testing 
+Rollback Testing 
+Failure Scenario Testing
+
+==========================================================================================================================================================
+
+Project - FMS
+  Dependencies
+  Results
+  Src
+     main
+       java
+          helper
+          reports
+          request
+       resources
+	  framework.properties
+      test
+        java
+	  cucumber classes
+	  utils
+	  runner
+        resources
+	  json
+	  properties
+	  features
+	  testdata
+  Target
+  Tools
+  Pom.xml
+  testNG.xml
+==========================================================================================================================================================
+
+Explain your automation framework.
+
+Our automation framework is Java-based and uses Cucumber BDD with TestNG. We maintain the test scenarios in feature files, and the Gherkin steps are mapped to Java step-definition methods.
+
+The step definitions prepare the required test data and call reusable service classes. These service classes create and execute the API requests. (Most of our service APIs use Apache HttpClient through reusable custom clients.)
+
+The response is then validated using assertions, and the framework generates reports and supporting evidence. Jenkins is used for execution, and the hooks update the corresponding Xray test results.
+
+For UI automation, we use Selenium WebDriver with Page Object Model.
+
+The actual framework flow is confirmed as Feature → Step Definition → Service/Client → HTTP request → Response → Assertion → Reporting/Xray.
+
+If they ask: “Explain the flow with an example.”
+
+A feature file contains the scenario. The Given/When/Then steps are mapped to Java methods. Those methods call a service class, which prepares the HTTP request and sends it through the reusable HTTP client. The response is stored and validated, and after execution the framework generates the report and updates Xray.
+==========================================================================================================================================================
+
+4. Important Contributions and Achievements
+I optimized the Notification Manager regression execution by improving Selenium Grid usage, reusing authenticated browser sessions, and removing repeated test setup. This reduced the execution time from approximately eight hours to fifteen minutes.
+
+I introduced runtime-property and Jenkins-parameter-based configuration, reducing dependency on separate environment-specific property files.
+
+I removed hardcoded URLs, users, tenants, credentials, and environment values and replaced them with configurable runtime values.
+
+I replaced the browser-extension-based ModHeader implementation with Selenium proxy-based dss-testers header injection for applicable UI and REST API test flows.
+
+I enhanced login automation and Selenium Grid execution across multiple automation repositories.
+
+I automated previously manual API regression scenarios, including Audit Configuration workflows, Search Indexing operations, document-count validation, wildcard-search version validation, and User Preference entity-colour validation.
+
+I also introduced tenant-selection support across applicable Audit Configuration, Notification Manager, Enterprise Audit, and Data Orchestration automation suites.
+==========================================================================================================================================================
+
+Jira workflow:
+Our Jira workflow starts when an issue is created in the Open status. Once analysis or implementation begins, it is moved to In Progress. After completing the development or testing work, it is moved to Done. The completed work then moves through Issued, Closed, and finally Resolved. The workflow also supports backward transitions when additional work or correction is required: an issue can move back to Done, In Progress, or Open. Issues can be cancelled from Open or In Progress, and a cancelled issue can later be reopened.
+
+OPEN → IN PROGRESS → DONE → RESOLVED → CLOSED  
+
+
+Done: Implementation or testing work is completed.
+Issued: The completed work/test is formally issued in the workflow.
+Closed: Verification is complete, and the issue is closed.
+Resolved: The final resolution is recorded; no further action remains.
+==========================================================================================================================================================
+1. What is Connect Enterprise?
+
+Connect Enterprise is a multi-tenant scientific data management platform. It allows users and applications to upload and manage files as assets, associate metadata with those assets, search and download the data, maintain different versions, and track activities through audit records.
+
+The platform consists of multiple microservices, where each service handles a specific functionality.
+
+2. What do you mean by multi-tenant? org - env - tenant
+
+Multi-tenant means the same platform is used by multiple tenants or organizations, while keeping their data and configuration separate.
+
+For example, assets, metadata, search results, preferences, audit information, and other tenant-specific data are associated with a particular tenant. The tenant information is passed through the application so that the system knows which tenant the request belongs to.
+
+The repositories confirm tenant information through request bodies, query parameters and headers, as well as tenant-specific configuration and validation.
+
+If they ask: “How is tenant identified?”
+
+Depending on the service, tenant information can be passed through request data, query parameters, or headers such as the tenant-alias header.
+
+Don't go deeper unless asked.
+
+3. What is an asset? Is an asset the same as a file?
+
+No, they are not exactly the same. The file is the actual binary content, whereas the asset is the managed record around that file.
+
+The asset contains information such as asset ID, name, version, metadata, owner, creator, and tenant information. So the file is the actual content, while the asset is used to manage and identify that content.
+
+This distinction is directly supported by the asset response model and file-management flow.
+
+4. What is metadata? Can you give an example?
+
+Metadata is information that describes an asset. It helps the application manage, categorize, validate and search the asset.
+
+For example, metadata can contain information such as the instrument, experiment, owner, source system, upload date, or security group. Users can then use this information when searching for an asset.
+
+The repositories confirm metadata types, metadata sets, allowed values, security groups and asset association.
+
+5. Explain the file-upload flow.
+
+This is one of the most important answers to prepare.
+
+First, an initialize request is sent with details such as the asset name, tenant, owner, checksum and metadata.
+
+The system returns an asset ID and a secured upload URL. The actual file is then uploaded using that URL.
+
+Once the file upload is completed, the complete API is called to confirm that the upload has finished. After that, the asset can be retrieved, searched, downloaded or updated to create another version.
+
+This is the confirmed file-to-asset workflow from the repositories.
+
+If they ask: “Why do you need the upload URL?”
+
+The upload URL is used to upload the actual file content. The initialization API handles the asset information, while the file itself is uploaded separately using the secured URL.
+
+6. What does Data Orchestration do?
+
+Data Orchestration provides combined business workflows across different services. Instead of the client having to handle every individual service separately, it provides workflows for operations such as asset creation, asset updates, metadata operations, search and other related functions.
+
+For example, the asset-upload flow can be initiated through Data Orchestration, which provides the information needed for the subsequent file-upload and completion steps.
+
+The repository confirms orchestration APIs across asset, metadata, search, tenant, audit and user-preference functionality.
+
+7. What is the difference between File Management and Asset Service?
+
+This is another very likely cross-question.
+
+File Management mainly deals with the actual file transfer. It handles things like generating upload URLs, uploading files, downloading files, deleting files and multipart uploads.
+
+Asset Service manages the asset itself — its details, lifecycle, metadata-related information and versions.
+
+So, in simple terms, File Management deals with the physical file, while Asset Service manages the business record representing that file.
+
+The repository analysis explicitly distinguishes the two responsibilities.
+
+8. What does the Complete API do?
+
+The complete API is called after the actual file upload is finished. It confirms that the upload process has been completed and allows the asset to move forward in its lifecycle.
+
+For example, if the complete API is called without uploading the file, the application can return a 412 response. If the same upload is completed again, it can return a 409 response.
+
+Those negative scenarios are confirmed in the automation.
+
+9. How does asset versioning work?
+
+When an existing asset needs to be updated, the update flow is initiated, the updated content is uploaded and the update is completed. The system then maintains a new version of that asset.
+
+The application supports retrieving different versions, and the UI also provides functionality to select and view different versions.
+
+The repositories confirm asset-version identifiers, parent asset relationships and version retrieval APIs.
+
+10. What can users search for?
+
+The Search Service supports metadata-based search, field search, wildcard search, suggestions, metadata-value lookup and version-related search.
+
+The search results can contain information such as asset ID, asset name, metadata, tenant, owner or creator information, dates and version information.
+
+11. How do these microservices communicate?
+
+This is one answer where you should be careful not to overclaim.
+
+From the automation side, we interact with the services through (HTTP-based) APIs, and Data Orchestration exposes combined workflows across services such as Asset, Metadata and Search.
+
+The repositories also show RabbitMQ as a monitored dependency for the Audit Processor. However, I haven't worked on the complete internal communication architecture.
+
+
+13. Which API automation tool do you use?
+
+This needs a careful answer because your old answer would be misleading.
+
+Don't simply say:
+
+❌ “We use REST Assured.”
+
+Instead:
+
+“We use Java-based API automation with reusable service clients. Most of our service APIs are executed using Apache HttpClient through our CustomRestClient wrapper. Notification Manager uses Apache CXF JAX-RS clients, and some newer File Management data-driven flows use Unirest.”
+
+If they ask:
+
+“Do you use REST Assured?”
+
+Say:
+
+“Yes, REST Assured is used in the framework, but mainly for our Xray integration layer. The main application APIs are predominantly executed through Apache HttpClient-based service clients.”
+
+This is important because Codex specifically confirmed that REST Assured is not the primary application API execution library.
+
+14. How does Cucumber work with TestNG?
+
+Cucumber is used for writing the business-readable scenarios in feature files, while TestNG acts as the execution framework.
+
+Our runner extends AbstractTestNGCucumberTests. The runner specifies the feature path, glue packages and reporting plugins. Cucumber scenarios are exposed through a TestNG DataProvider, and TestNG controls the execution and parallelism.
+
+If they ask: “What is DataProvider doing here?”
+
+The DataProvider supplies the Cucumber scenarios to TestNG for execution. In repositories where parallel execution is enabled, it allows the scenarios to be executed in parallel.
+
+One important detail: not every repository currently has parallel execution enabled, so don't say “all our tests run in parallel.”
+
+15. How do you implement Page Object Model?
+
+In our UI framework, locators and reusable UI operations are maintained in separate page classes. The step-definition classes call business-library methods and page-object methods instead of putting the complete Selenium flow directly inside the step definitions.
+
+We mainly use Selenium By locators and reusable page methods.
+
+The repositories use POM-style page classes such as AuditTrailPage, AuditConfigPage and DataSearchPage.
+
+If asked “Do you use PageFactory?”
+
+Our current UI repositories mainly use explicit By locators rather than @FindBy and PageFactory.
+
+
+16. What UI scenarios do you automate?
+
+I work with UI automation for areas such as Search, Audit Trail and Audit Configuration. The scenarios include searching and filtering assets, pagination, sorting, file-version selection and download, permissions, viewing and exporting audit records, and creating or modifying audit configurations.
+
+
+17. How do you execute automation through Jenkins?
+
+From Jenkins, we select the required environment, test tags, Xray execution key and reporting options. Jenkins securely provides the required credentials and runtime parameters.
+
+For API repositories, the tests are normally executed through Maven, while the UI repositories use Gradle. The selected Cucumber tags are passed as runtime properties, TestNG executes the scenarios, and the generated reports are collected and archived. The framework then updates the corresponding Xray execution with the test status and, when enabled, supporting evidence.
+
+This matches the actual Jenkins pipelines.
+
+If they ask:
+
+“What parameters do you pass?”
+
+You can say:
+
+“It depends on the repository, but commonly we pass environment, Cucumber tags, Xray execution key, Xray update options, execution type, tenant or service configuration, and required credentials.”
+
+18. How do you use Jira and Xray?
+
+Jira is used for tracking requirements, tickets and defects, while Xray is used for managing test cases and test execution.
+
+Our feature scenarios contain the Xray test key. During execution, the framework identifies the corresponding test run and updates the status as Passed, Failed or Skipped. When enabled, it also uploads the execution evidence to Xray.
+
+For defects, we investigate the failure and raise or link the appropriate Jira defect through the Jira/Xray workflow.
+
+The automation itself updates test status and evidence, but automatic defect creation/linking is not confirmed.
+
+19. What is data-driven testing in your project?
+
+This is particularly relevant to your current work.
+
+Data-driven testing means keeping the test data separate from the test logic and using the same test flow to execute multiple sets of data.
+
+In our project, we use both Cucumber Scenario Outlines and JSON-based data-driven testing. In the JSON approach, the Java code reads the JSON data, processes each scenario, prepares the required data, calls the API and validates the expected response.
+
+This helps avoid duplicating the same feature steps when many scenarios have the same execution flow but different input and expected results.
+
+If they ask: “Why JSON instead of Scenario Outline?”
+
+Scenario Outline works well when the data is simple and fits into an Examples table. In our newer data-driven implementation, the test data contains more structured information such as setup details, input types, expected status, error codes, error messages and smoke or regression classification. JSON makes it easier to maintain that kind of structured data and reuse the same Java workflow.
+
+Important: don't say JSON has completely replaced Scenario Outline. Both are currently used.
+
+20. How do you handle automation failures?
+
+When a test fails, I first check the test report, stack trace, request and response details, and screenshots for UI failures. I then check whether the issue is related to the application, test data, environment, timing, or automation code.
+
+If the request and test data are valid and the application consistently returns an incorrect result, I treat it as a product defect. If the problem is with the locator, test data, configuration, timing or automation code, I treat it as an automation or environment issue.
+
+I also reproduce the issue when required and then raise or update the appropriate defect.
+
+This matches the actual failure-analysis process identified by Codex.
+
+21. What is the difference between an automation failure and an application defect?
+
+This is a very common follow-up to the previous question.
+
+For example, if the API returns an incorrect business response for a valid request, that could be an application defect. But if the request itself is incorrect because of test data, configuration, or automation code, then it is an automation issue.
+
+For UI, an outdated locator or synchronization issue would normally be an automation issue, whereas if the correct element is present and the application behaves incorrectly, that could be a product defect.
+
+22. What happens when a test fails in Jenkins?
+
+The failed scenario is captured in the test report, and the framework can generate logs, request-response information and screenshots where applicable. Failed scenarios can also be written to a rerun file. Jenkins collects the reports, and the corresponding Xray test run is updated with the failure status and evidence when enabled.
+==========================================================================================================================================================
+
+
+During integration testing, you have components or services A, B, and C. If C is not working, how would you proceed?
+
+During integration testing, if components A, B, and C are connected and component C is not working, I would first reproduce the issue and check whether components A and B are working as expected.
+
+I would then verify whether A and B are passing the correct data to C, check the API request and response, status codes, logs, configurations, and dependencies to identify where the failure occurs.
+
+If the issue is caused by component C, I would document the defect with the steps to reproduce, expected and actual results, logs, and relevant evidence, and report it in Jira to the development team.
+
+Once the issue is fixed, I would retest component C, verify the integration between A, B, and C, and perform regression testing to ensure the fix has not affected existing functionality.
+
+Example:
+
+A — File Management Service
+Uploads a file
+->
+B — Asset Service
+Creates an asset using the file information
+->
+C — Metadata Service
+Stores metadata for the asset
+Failure
+
+
+If C fails, you would check:
+1. Did A upload the file successfully?
+2. Did B create the asset successfully and pass the correct asset ID to C?
+3. Did C receive the request?
+4. Did C return an error, such as HTTP 400, 401, 500, or a timeout?
+5. Is the failure due to C itself, invalid input from B, authentication, configuration, or an environment/dependency issue?
+You should identify the root cause before concluding that C is defective.
+==========================================================================================================================================================
+The API returns HTTP 200 OK, but the database is not updated. What would you verify?
+If the API returns 200 OK but the database is not updated, I would not immediately assume the operation was successful. I would verify the complete data flow from the API to the database.
+
+First, I would check the API response body to confirm whether the business operation was actually successful, because HTTP 200 alone does not guarantee that the data was persisted.
+
+Next, I would verify the request payload, including the required fields and correct IDs, and execute a SQL query against the relevant database table to check whether the record was inserted or updated.
+
+If the database is still not updated, I would check whether the API is connected to the correct database and environment, whether the transaction was committed or rolled back, and whether any validation errors, application exceptions, or asynchronous processing delays occurred.
+
+I would also check application logs and database logs, if available, to identify the root cause. Once I identify the issue, I would report it to the development team with the API request, response, SQL query results, and relevant logs. After the fix, I would retest the API and verify the database update.
+What exactly should you verify?
+Step	What to verify	Why?
+1	API response body		HTTP 200 may not mean the business operation completed.
+2	Request payload			Required fields, IDs, and values may be incorrect.
+3	SQL query			Confirm whether the record exists or the expected columns changed.
+4	Database and environment	The API and your SQL query might be using different databases.
+5	Transaction			The transaction may have rolled back or not committed.
+6	Application logs		Check for exceptions or failed database operations.
+7	Asynchronous processing		The database update may happen later through a queue or background job.
+8	Database constraints		Check constraints, triggers, permissions, and other database-side issues.
+
+Example using SQL
+Suppose you send a PUT request to update a user's email address.
+
+Request:
+PUT /users/101
+
+
+{
+  "email": "newuser@example.com"
+}
+
+
+The API returns 200 OK, but the database still contains the old email.
+
+You would query the database:
+SELECT user_id, email
+FROM users
+WHERE user_id = 101;
+
+
+If the result still shows the old email, investigate why the update was not persisted.
+
+Important: First verify that you're querying the correct database, schema, and record. Then investigate the application and transaction flow.
+
+A follow-up the interviewer might ask
+“If the API returns 200 and the response body also shows the updated value, but the database still has the old value, what would you check next?”
+
+Your answer should focus on:
+- Whether the API response reflects actual persisted data or merely echoes the request.
+- Whether the update transaction committed successfully.
+- Whether the API and SQL query access the same database and environment.
+- Whether the update is asynchronous or the read is returning stale data.
+The key interview point is: Verify the actual database state, trace the request through the application, and identify the root cause rather than relying only on the HTTP status code.
+==========================================================================================================================================================
+Achievements:
+NM Regression time reduce:
+The NM regression originally ran sequentially and repeatedly spent time on browser creation, CIP login, tenant selection and authenticated API setup. To improve this, I enabled scenario-level parallel execution using Cucumber and TestNG. I also configured the WebDriver, API clients, and other mutable test objects with scenario scope so that each scenario had its own browser session and API clients. This prevented conflicts between parallel scenarios.
+
+I also optimized the authentication process. Instead of repeating the login steps throughout the feature files, I centralized the login in the Cucumber @Before hook. After login and tenant selection, the framework captured the browser cookies and User-Agent and reused them for the Notification API V4, V5, and OData clients within the same scenario.
+==========================================================================================================================================================
+where we keep automation and manual testcases?
+Automation scenarios and their implementation code are maintained in GitHub. Both manual and automated tests are represented in Jira/Xray for test management, but manual test steps are maintained directly in Xray.
+(Manual test cases are maintained in the Xray Test Repository inside Jira.)
+-------
+A GitHub repository, commonly called a repo, is a centralized location used to store and manage a project’s source code and its change history.
+A GitHub repository is a version-controlled storage location for a project’s source code and related files. In our project, each Connect Enterprise service has a separate automation repository containing Cucumber feature files, Java step definitions, API or Selenium automation code, test data, Maven configuration and Jenkins scripts. We use Git branches, commits and pull requests to manage and review automation changes.
+-------
+Jira is a work-management and defect-tracking tool. 
+We use Jira to manage:
+- Stories
+- Tasks
+- Automation tasks
+- Defects
+- Release activities
+- Sprint work
+- Assignees
+- Priorities
+- Workflow statuses
+- Comments and evidence
+
+Example:
+CPC-10819
+Optimize Notification Manager regression execution
+
+A Jira issue normally moves through a workflow:
+Open → In Progress → Done → Resolved → Closed
+
+Jira answers questions such as:
+- What work needs to be completed?
+- Who is working on it?
+- What is its current status?
+- Which sprint or release contains it?
+- Which defects were identified?
+- Has the work been reviewed and completed?
+-------
+Xray is a test-management application integrated with Jira.
+Jira itself manages work items. Xray adds testing-specific functionality to Jira.
+Xray is used to manage:
+- Manual tests
+- Cucumber automated tests
+- Preconditions
+- Test Sets
+- Test Plans
+- Test Executions
+- Test Runs
+- Execution results
+- Screenshots and evidence
+- Requirement and defect traceability
+
+Jira and Xray relationship:
+Jira
+│
+├── Story
+├── Task
+├── Bug
+└── Xray test-management issue types
+    ├── Test
+    ├── Precondition
+    ├── Test Set
+    ├── Test Plan
+    └── Test Execution
+
+Xray does not replace Jira. It works inside Jira and provides test-management capabilities.
+
+Jira is the tool we use to manage stories, tasks, defects, sprints and release activities. Xray is a test-management application integrated with Jira. We use Xray to maintain manual and automated test records, organize tests, prepare Test Plans, execute tests, update results, attach evidence and maintain traceability between requirements, tests and defects.
+==========================================================================================================================================================
+Microservices (or microservice architecture) is a software design style where a large application is built as a collection of small, independent services. Each service handles a specific business function, runs in its own process, and communicates with others using lightweight APIs.
+
+Core Characteristics:
+• Independent Deployment: You can update, build, and deploy individual services without redeploying the entire application.
+• Loose Coupling: Each service is self-contained and shares little to no code or database with others, minimizing ripple effects when changes happen.
+• Polyglot Architecture: Different services can be built using different programming languages, frameworks, or databases best suited for that specific task.
+• Fault Isolation: If one microservice fails (such as a recommendation engine), the rest of the application (like login or checkout) can keep working.
+
+Microservices vs. Monolithic Architecture:
+• Monolithic: The entire application is built as a single, tightly-coupled unit. Scaling one feature means scaling the whole app, and a bug in one module can crash everything.
+• Microservices: The application is split into specialized modules. You scale only the busy services and isolate bugs to specific components.
+
+
+Common Components:
+• API Gateway: A single entry point that routes client requests to the right microservice and handles security or authentication.
+• Service Discovery: A mechanism that lets services find and talk to each other dynamically over a network.
+• Message Broker: A tool (like RabbitMQ or Kafka) that allows asynchronous, event-driven communication between services.

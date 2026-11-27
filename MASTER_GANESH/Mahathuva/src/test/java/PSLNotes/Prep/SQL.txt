@@ -1,0 +1,661 @@
+SQL concepts used in our projects
+Direct SQL is mainly used in:
+1. Metadata Service automation
+2. User Preference Service automation
+3. Enterprise Audit migration utility
+4. Audit Trail UI repository — contains a database comparison helper
+The actively configured database is primarily PostgreSQL. PostgreSQL and Microsoft SQL Server JDBC dependencies are declared in Metadata and User Preference, but the current connection URL and PostgreSQL-specific SQL show that PostgreSQL is the database actively used by these tests.
+1. JDBC database connectivity
+Purpose
+JDBC allows Java automation code to connect directly to the database.
+Code
+public Connection createConnection(
+        String dburl,
+        String dbUser,
+        String dbPassword) throws SQLException {
+
+    con = DriverManager.getConnection(
+        dburl,
+        dbUser,
+        dbPassword
+    );
+
+    return con;
+}
+Used in
+Service	Class	Lines
+Metadata Service	DatabaseConnection	29–37
+User Preference Service	DatabaseConnection	29–37
+Audit Trail UI	DatabaseConnection	27–35
+
+
+References:
+- [Metadata DatabaseConnection.java (line 29)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:29)
+- [User Preference DatabaseConnection.java (line 29)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:29)
+- [Audit Trail DatabaseConnection.java (line 27)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:27)
+The Enterprise Audit migration utility builds a PostgreSQL JDBC URL:
+connectionUrl = new StringBuilder("jdbc:postgresql://");
+connectionUrl.append(host.trim())
+             .append(":")
+             .append(port)
+             .append("/")
+             .append(dataBase);
+
+Connection connection = DriverManager.getConnection(
+    connectionUrl.toString(),
+    userName,
+    password
+);
+See [ApplicationIdMigration.java (line 36)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:36).
+2. PostgreSQL JDBC driver dependency
+Purpose
+The JDBC driver translates Java JDBC operations into PostgreSQL database communication.
+Code
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <version>42.2.6</version>
+</dependency>
+Used in
+- [Metadata pom.xml (line 61)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/pom.xml:61)
+- [User Preference pom.xml (line 159)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/pom.xml:159)
+- [Enterprise Audit migration pom.xml (line 9)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/pom.xml:9)
+Metadata and User Preference also declare a Microsoft SQL Server JDBC dependency:
+<dependency>
+    <groupId>com.microsoft.sqlserver</groupId>
+    <artifactId>mssql-jdbc</artifactId>
+    <version>12.8.0.jre11</version>
+</dependency>
+However, I did not find active SQL Server connection code in the checked automation flow.
+3. Externalized database configuration
+Purpose
+Database URL, username, and password are obtained from configuration instead of being directly written inside the connection method.
+Code
+public static String getDBURL() {
+    return Utils.getInstance()
+        .getGlobalTestData("DB_URL");
+}
+
+public static String getDBUser() {
+    return Utils.getInstance()
+        .getGlobalTestData("DB_User");
+}
+
+public static String getDBPassword() {
+    return Utils.getInstance()
+        .getGlobalTestData("DB_Password");
+}
+Used in
+- [Metadata AppSettings.java (line 235)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/AppSettings.java:235)
+- [User Preference AppSettings.java (line 243)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/AppSettings.java:243)
+The Cucumber step passes the configured values into the connection method:
+connection = createConnection(
+    AppSettings.getDBURL(),
+    AppSettings.getDBUser(),
+    AppSettings.getDBPassword()
+);
+Used in:
+- [Metadata DbStepDef.java (line 35)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/test/java/com/thermofisher/cpe/automation/metadata/service/metadataServiceTestSuite/DbStepDef.java:35)
+- [User Preference DbStepDef.java (line 29)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/test/java/com/thermofisher/enterprise/data/user/preference/service/utils/DbStepDef.java:29)
+4. Database connection validation
+Purpose
+After creating the connection, the test checks whether the database connection is valid and reachable.
+Code
+boolean isValid = connection.isValid(20);
+
+Assertions.assertTrue(
+    isValid,
+    "The database connection should be valid.",
+    AutomationHelperClass.getReportInstance()
+);
+The 20 represents a 20-second validation timeout.
+Used in
+- [Metadata DbStepDef.java (line 35)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/test/java/com/thermofisher/cpe/automation/metadata/service/metadataServiceTestSuite/DbStepDef.java:35)
+- [User Preference DbStepDef.java (line 31)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/test/java/com/thermofisher/enterprise/data/user/preference/service/utils/DbStepDef.java:31)
+5. Statement
+Purpose
+A JDBC Statement is used to execute SQL strings that do not contain bound input parameters.
+Code
+Statement stmt = conn.createStatement();
+ResultSet rs1 = stmt.executeQuery(query1);
+Used in
+- Metadata database comparisons: [DatabaseConnection.java (line 51)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:51)
+- User Preference database comparisons: [DatabaseConnection.java (line 51)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:51)
+- Audit Trail database comparisons: [DatabaseConnection.java (line 49)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:49)
+- Enterprise Audit migration: [ApplicationIdMigration.java (line 42)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:42)
+6. PreparedStatement
+Purpose
+PreparedStatement is used when SQL contains runtime values. It keeps data values separate from the SQL structure and provides safer parameter handling.
+Code
+PreparedStatement stmt = con.prepareStatement(
+    "SELECT table_name " +
+    "FROM information_schema.tables " +
+    "WHERE table_schema=? AND table_name=?"
+);
+
+stmt.setString(1, tableSchema);
+stmt.setString(2, tablePrefix + tenantId);
+
+ResultSet rst = stmt.executeQuery();
+Used in
+- Service: Enterprise Audit
+- Class: ApplicationIdMigration
+- Lines: 89–96
+See [ApplicationIdMigration.java (line 89)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:89).
+7. Parameter binding
+Purpose
+The ? placeholders are assigned at runtime using setString().
+WHERE table_schema=? AND table_name=?
+stmt.setString(1, tableSchema);
+stmt.setString(2, tablePrefix + tenantId);
+A parameterized update is also used:
+sqlUpdate.append(
+    " set application_id=? where application_id=?"
+);
+
+stmt = con.prepareStatement(sqlUpdate.toString());
+stmt.setString(1, newApplicationId);
+stmt.setString(2, currentApplicationId);
+Used in
+- Service: Enterprise Audit
+- Class: ApplicationIdMigration
+- Lines: 92–105
+See [ApplicationIdMigration.java (line 92)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:92).
+8. SELECT query
+Purpose
+SELECT retrieves records from a database table.
+Code
+String query1 = "SELECT * FROM " + table1;
+ResultSet rs1 = stmt.executeQuery(query1);
+Used in
+- [Metadata DatabaseConnection.java (line 109)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:109)
+- [User Preference DatabaseConnection.java (line 109)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:109)
+- [Audit Trail DatabaseConnection.java (line 107)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:107)
+9. Selecting specific columns
+Purpose
+Instead of retrieving all columns, the framework retrieves only the values needed for upgrade comparison.
+Code
+SELECT
+    database_name,
+    schema_name,
+    table_name,
+    row_count
+FROM sd_private.table_counts
+Used in
+- Metadata comparison: [DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:226)
+- User Preference/Asset comparison helper: [DatabaseConnection.java (line 225)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:225)
+- Audit Trail comparison: [DatabaseConnection.java (line 225)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:225)
+10. WHERE filtering
+Purpose
+The WHERE clause limits the query to the required schema, database, execution stage, or table.
+Code
+WHERE schema_name LIKE '%dm_metadata%'
+  AND pre_vs_post LIKE 'pre'
+  AND table_name NOT IN ('audit_record')
+Used in
+- Service: Metadata
+- Class: DatabaseConnection
+- Line: 226
+See [Metadata DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:226).
+The code uses the following filtering concepts:
+- WHERE
+- LIKE
+- IN
+- NOT IN
+- AND
+- Equality conditions
+11. Subqueries
+Purpose
+A subquery retrieves a set of database names, and the outer query uses that result for filtering.
+Code
+database_name IN (
+    SELECT DISTINCT database_name
+    FROM sd_private.table_counts
+    WHERE schema_name = 'dm_metadata'
+)
+Used in
+- Metadata: [DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:226)
+- User Preference/Asset: [DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:226)
+- Audit Trail: [DatabaseConnection.java (line 225)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:225)
+12. DISTINCT
+Purpose
+DISTINCT removes duplicate values from the result.
+Code
+String selectQuery =
+    "SELECT DISTINCT tenant_alias FROM "
+    + tableSchema
+    + ".tenant_info_table";
+Used in
+- Service: Enterprise Audit
+- Class: ApplicationIdMigration
+- Lines: 46–51
+See [ApplicationIdMigration.java (line 46)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:46).
+It retrieves each tenant alias once before updating the tenant-specific tables.
+13. ORDER BY
+Purpose
+ORDER BY returns the database comparison records in a predictable order.
+Code
+ORDER BY database_name, table_name
+Used in
+- Metadata: [DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:226)
+- User Preference/Asset: [DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:226)
+- Audit Trail: [DatabaseConnection.java (line 225)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:225)
+The helper also contains:
+ORDER BY created_on DESC
+LIMIT 1
+See [User Preference DatabaseConnection.java (line 23)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:23).
+This retrieves the most recently created matching row.
+14. Aggregate function: COUNT(*)
+Purpose
+COUNT(*) returns the total number of rows in a table.
+Code
+String countQuery1 =
+    "SELECT COUNT(*) FROM " + table1;
+
+ResultSet rs1 = stmt.executeQuery(countQuery1);
+
+if (rs1.next()) {
+    int count1 = rs1.getInt(1);
+}
+Used in
+- Metadata: [DatabaseConnection.java (line 69)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:69)
+- User Preference: [DatabaseConnection.java (line 69)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:69)
+- Audit Trail: [DatabaseConnection.java (line 67)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:67)
+The framework also compares both table counts:
+if (count1 != count2) {
+    differences.add(
+        "Row count mismatch: "
+        + table1 + " has " + count1
+        + " rows, "
+        + table2 + " has " + count2
+        + " rows."
+    );
+}
+See [User Preference DatabaseConnection.java (line 160)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:160).
+15. EXCEPT set operation
+Purpose
+EXCEPT returns rows present in the first query but missing from the second query.
+Code
+String query1 =
+    "SELECT * FROM " + table1
+    + " EXCEPT SELECT * FROM " + table2;
+The comparison is performed in both directions:
+String query2 =
+    "SELECT * FROM " + table2
+    + " EXCEPT SELECT * FROM " + table1;
+Why both directions?
+The first query detects:
+Rows present in table1 but missing from table2
+The second query detects:
+Rows present in table2 but missing from table1
+Together, they perform a bidirectional table comparison.
+Used in
+- Metadata: [DatabaseConnection.java (line 47)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:47)
+- User Preference: [DatabaseConnection.java (line 47)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:47)
+- Audit Trail: [DatabaseConnection.java (line 45)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:45)
+This is used to validate pre-upgrade and post-upgrade data.
+16. ResultSet
+Purpose
+ResultSet holds the rows returned by executeQuery().
+Code
+ResultSet rs1 = stmt.executeQuery(query1);
+
+while (rs1.next()) {
+    differences.add(
+        "In " + table1
+        + " but not in " + table2
+        + ": " + rs1.getString(1)
+    );
+}
+Concepts used
+- next() moves to the next row.
+- getString(1) reads a column by position.
+- getInt(1) reads an integer by position.
+- getString("tenant_alias") reads by column name.
+Examples:
+tenantAliasList.add(
+    resultSet.getString("tenant_alias")
+);
+See [ApplicationIdMigration.java (line 47)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:47).
+17. ResultSetMetaData
+Purpose
+ResultSetMetaData identifies the number of columns in a result dynamically.
+Code
+while (rs1.next()) {
+    StringBuilder row = new StringBuilder();
+
+    for (int i = 1;
+         i <= rs1.getMetaData().getColumnCount();
+         i++) {
+
+        row.append(rs1.getString(i))
+           .append(" ");
+    }
+}
+This allows the utility to read every returned column without hardcoding the number of columns.
+Used in
+- Metadata: [DatabaseConnection.java (line 113)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:113)
+- User Preference: [DatabaseConnection.java (line 112)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:112)
+- Audit Trail: [DatabaseConnection.java (line 111)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:111)
+18. Schema-qualified table names
+Purpose
+The queries identify both the database schema and table:
+sd_private.table_counts
+and:
+tableSchema + ".tenant_info_table"
+This prevents ambiguity when the database contains multiple schemas.
+Used in
+- Metadata and User Preference database comparison
+- Audit Trail comparison
+- Enterprise Audit migration
+Examples:
+- [Metadata DatabaseConnection.java (line 226)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:226)
+- [ApplicationIdMigration.java (line 46)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:46)
+19. Querying information_schema
+Purpose
+information_schema.tables is database metadata. It is used to check whether a tenant-specific table exists.
+Code
+PreparedStatement stmt = con.prepareStatement(
+    "SELECT table_name " +
+    "FROM information_schema.tables " +
+    "WHERE table_schema=? AND table_name=?"
+);
+Used in
+- Service: Enterprise Audit
+- Class: ApplicationIdMigration
+- Lines: 92–99
+See [ApplicationIdMigration.java (line 92)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:92).
+20. UPDATE statement
+Purpose
+The migration utility updates the application ID in tenant-specific audit tables.
+Code
+StringBuilder sqlUpdate =
+    new StringBuilder("update ");
+
+sqlUpdate.append(
+    tableSchema + "." + tableName
+);
+
+sqlUpdate.append(
+    " set application_id=? where application_id=?"
+);
+
+stmt = con.prepareStatement(sqlUpdate.toString());
+stmt.setString(1, newApplicationId);
+stmt.setString(2, currentApplicationId);
+
+int row = stmt.executeUpdate();
+Used in
+- Service: Enterprise Audit
+- Class: ApplicationIdMigration
+- Lines: 100–107
+See [ApplicationIdMigration.java (line 100)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:100).
+executeUpdate() returns the number of affected rows.
+21. Dynamic SQL
+Purpose
+Tenant table names are not fixed. They are created dynamically from the tenant alias.
+Java example
+String tableName = rst.getString(1);
+
+StringBuilder sqlUpdate =
+    new StringBuilder("update ");
+
+sqlUpdate.append(
+    tableSchema + "." + tableName
+);
+See [ApplicationIdMigration.java (line 97)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:97).
+PL/pgSQL example
+v_table_prefix := 'tenant_';
+v_tableName := CONCAT(
+    v_table_prefix,
+    v_tenant_alias
+);
+
+EXECUTE FORMAT(
+    'Update %s set new_value = null where new_value='''' ',
+    v_tableName
+);
+See [audit_parameters_migration.sql (line 18)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:18).
+Values are parameterized with PreparedStatement, but schema and table identifiers are constructed dynamically because JDBC placeholders cannot directly represent table names.
+22. Stored procedure using PL/pgSQL
+Purpose
+Enterprise Audit contains a PostgreSQL stored procedure that migrates audit parameter values across tenant tables.
+Code
+CREATE OR REPLACE PROCEDURE
+    sda_audit_service_data
+        .migrate_audit_parameters_map()
+
+LANGUAGE 'plpgsql'
+AS $BODY$
+...
+$BODY$;
+Used in
+- Service: Enterprise Audit migration
+- File: audit_parameters_migration.sql
+- Lines: 5–30
+See [audit_parameters_migration.sql (line 5)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:5).
+23. PL/pgSQL variables
+Purpose
+Variables temporarily hold the tenant alias and dynamically generated table name.
+Code
+DECLARE
+    v_tenant_alias VARCHAR;
+    v_table_prefix VARCHAR;
+    v_tableName VARCHAR;
+See [audit_parameters_migration.sql (line 8)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:8).
+24. Database cursor
+Purpose
+A cursor processes tenant aliases one at a time.
+Code
+current_tenantdetails CURSOR FOR
+    SELECT DISTINCT tenant_alias
+    FROM sda_audit_service_data.tenant_info_table;
+The cursor is opened, read, and closed:
+OPEN current_tenantdetails;
+
+FETCH current_tenantdetails
+INTO v_tenant_alias;
+
+CLOSE current_tenantdetails;
+See [audit_parameters_migration.sql (line 12)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:12).
+25. Looping through database records
+Purpose
+The stored procedure processes every tenant returned by the cursor.
+Code
+LOOP
+    FETCH current_tenantdetails
+    INTO v_tenant_alias;
+
+    EXIT WHEN NOT FOUND;
+
+    ...
+
+END LOOP;
+See [audit_parameters_migration.sql (line 15)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:15).
+26. EXISTS and conditional processing
+Purpose
+The stored procedure checks whether the tenant table exists before executing the update.
+Code
+IF (
+    SELECT EXISTS (
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema =
+              'sda_audit_service_data'
+          AND table_name = v_tableName
+    )
+)
+THEN
+    ...
+END IF;
+See [audit_parameters_migration.sql (line 20)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/resources/audit_parameters_migration.sql:20).
+This prevents the procedure from updating a nonexistent table.
+27. Executing a complete SQL script from Java
+Purpose
+Java loads a .sql file from resources and executes the entire script.
+Code
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(
+        ClassLoader.getSystemClassLoader()
+            .getResourceAsStream(
+                "audit_parameters_migration.sql"
+            )
+    )
+);
+
+String str;
+
+while ((str = in.readLine()) != null) {
+    sb.append(str + "\n ");
+}
+
+statement.execute(sb.toString());
+Used in
+- Service: Enterprise Audit
+- Class: DataMigration
+- Lines: 40–49
+See [DataMigration.java (line 40)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/DataMigration.java:40).
+28. Try-with-resources
+Purpose
+Try-with-resources automatically closes JDBC resources such as Statement and ResultSet.
+Code
+try (
+    Statement stmt = conn.createStatement();
+    ResultSet rs1 = stmt.executeQuery(query1)
+) {
+    while (rs1.next()) {
+        ...
+    }
+}
+Used in
+- Metadata: [DatabaseConnection.java (line 51)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/main/java/com/thermofisher/cpe/automation/metadata/helper/DatabaseConnection.java:51)
+- User Preference: [DatabaseConnection.java (line 51)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/main/java/com/thermofisher/enterprise/data/user/preference/service/helper/DatabaseConnection.java:51)
+- Audit Trail: [DatabaseConnection.java (line 49)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/main/java/com/thermofisher/businessLibrary/DatabaseConnection.java:49)
+- Enterprise Audit migration: [ApplicationIdMigration.java (line 42)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/migration/src/main/java/com/thermofisher/cpe/migration/ApplicationIdMigration.java:42)
+29. Explicit connection closing
+Purpose
+After the database comparison is completed, the connection is closed.
+Code
+public Connection closeConnection()
+        throws SQLException {
+
+    con.close();
+    return con;
+}
+The Cucumber step verifies that it is no longer valid:
+connection = closeConnection();
+
+boolean isValid = connection.isValid(20);
+
+Assertions.assertTrue(
+    !isValid,
+    "The database connection closed.",
+    AutomationHelperClass.getReportInstance()
+);
+Used in
+- Metadata: [DbStepDef.java (line 53)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/test/java/com/thermofisher/cpe/automation/metadata/service/metadataServiceTestSuite/DbStepDef.java:53)
+- User Preference: [DbStepDef.java (line 49)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/test/java/com/thermofisher/enterprise/data/user/preference/service/utils/DbStepDef.java:49)
+30. Database validation through Cucumber BDD
+Purpose
+SQL validation is integrated with Cucumber upgrade-testing scenarios.
+Feature
+Feature: Compare data between pre and post upgrade database
+
+Scenario: Compare data between pre and post upgrade database
+  Given the backup database is restored
+  When I compare the data between backup and current database
+  Then the data should match
+Used in
+- [Metadata Database Compare System Upgrade.feature (line 2)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/test/resources/features/Database Compare System Upgrade.feature:2)
+- [User Preference Database Compare System Upgrade.feature (line 2)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/test/resources/features/Database Compare System Upgrade.feature:2)
+The step definition calls the SQL comparison:
+List<String> differences = compareTables5(
+    connection,
+    "sd_private.table_counts",
+    "sd_private.table_counts"
+);
+
+Assertions.assertTrue(
+    differences.isEmpty(),
+    "Table values are matching.",
+    AutomationHelperClass.getReportInstance()
+);
+See:
+- [Metadata DbStepDef.java (line 41)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/services-automation/metadata_service_BDD/src/test/java/com/thermofisher/cpe/automation/metadata/service/metadataServiceTestSuite/DbStepDef.java:41)
+- [User Preference DbStepDef.java (line 37)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-module-user-preference-automation/user-preference_service-bdd/src/test/java/com/thermofisher/enterprise/data/user/preference/service/utils/DbStepDef.java:37)
+Audit Trail UI SQL status
+The Audit Trail UI repository contains:
+- DatabaseConnection
+- DbStepDef
+- Table-count comparison queries
+- EXCEPT comparison
+- Connection-closing validation
+However, the current DbStepDef does not create the connection before calling compareTables5():
+public Connection connection;
+
+List<String> differences = compareTables5(
+    connection,
+    "sd_private.table_counts",
+    "sd_private.table_counts"
+);
+See [Audit Trail DbStepDef.java (line 17)](C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-trail-automation/src/test/java/stepDefinitions/DbStepDef.java:17).
+The active upgrade scenarios in that repository are implemented through SdrCompareTablesWithAPI, not through the SQL DbStepDef.
+Therefore, the honest explanation is:
+Audit Trail contains reusable SQL comparison code, but the currently wired upgrade scenario uses API-based SDR comparison. I would not claim that the Audit Trail SQL helper is actively executed without first correcting or confirming its connection initialization.
+
+Metadata Neo4j spike
+The Metadata repository also contains SpikeOnNeo4jRDBMS.
+It uses JPA Criteria API:
+CriteriaBuilder cb =
+    getEntityManager().getCriteriaBuilder();
+
+CriteriaQuery<Person> cq =
+    cb.createQuery(Person.class);
+
+Root<Person> person =
+    cq.from(Person.class);
+
+Predicate cond1 =
+    cb.equal(person.get("name"), name);
+
+cq.where(cond1);
+See [PersonDao.java (line 17)](C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-metadata-automation/SpikeOnNeo4jRDBMS/src/main/java/neo4j/dao/PersonDao.java:17).
+This is an ORM/JPA query concept, not direct SQL. It should not be presented as JDBC SQL automation.
+Repositories without direct SQL execution
+I did not find direct JDBC SQL execution in these repositories:
+- Audit Config Service
+- Audit Parser Service
+- Asset Service
+- Search Service
+- Audit Asset Service
+- Notification Manager
+- Orchestration Service
+- File Management Service
+- Search UI
+- Audit Configuration Tool UI
+Some of these repositories mention “database” in:
+- API health-check responses
+- Readiness responses
+- Error messages
+- Response models
+- Feature descriptions
+That does not mean they execute SQL directly.
+The Asset response class imports java.sql.Timestamp, but using the Timestamp data type alone is not an SQL query concept.
+SQL concepts not found in the current repositories
+I did not find confirmed automation usage of:
+- INSERT
+- DELETE
+- JOIN
+- GROUP BY
+- HAVING
+- Explicit COMMIT
+- Explicit ROLLBACK
+- JDBC batch execution
+- CallableStatement
+- Database triggers
+- Views being created
+- Index creation
+- Direct Oracle SQL execution
+Do not claim these as project SQL concepts during an interview unless you used them outside the repositories reviewed here.
+Interview-ready explanation
+We primarily use PostgreSQL database validation in the Metadata and User Preference automation repositories and PostgreSQL migration logic in Enterprise Audit. The Java code connects through JDBC using DriverManager, creates Statement or PreparedStatement objects, executes SELECT and UPDATE operations, processes results using ResultSet, and closes resources through try-with-resources. For upgrade validation, we compare pre-upgrade and post-upgrade table-count records using COUNT(*) and bidirectional EXCEPT queries. The SQL also uses filtering, subqueries, DISTINCT, ORDER BY, LIKE, IN, and NOT IN. Enterprise Audit additionally contains PL/pgSQL stored procedures that use variables, cursors, loops, EXISTS, conditional processing, and dynamic SQL to update tenant-specific tables. These database validations are connected to Cucumber scenarios so that data persistence can be verified before and after an upgrade.

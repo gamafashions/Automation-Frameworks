@@ -1,0 +1,54 @@
+Map:
+Map is an interface. 
+1. It stores a data in a key, value pairs. 
+2. We cannot iterate map directly. Using entrySet method we can iterate.
+3. Each key is unique, so Key never allows duplicates, but value allows duplicates and null.
+4. no fixed size
+5. value based
+6. It allows only Objects
+7. It has pre-defined methods
+8. Runtime memory allocation  
+
+Implementing classes:
+1. HashMap
+2. LinkedHashMap
+3. Hashtable
+4. TreeMap
+
+HashMap:
+Fast and efficient to retrieve the data.
+Key allows one null, value allows n number of null.
+Output Order will be in random order.
+It supports parallel execution and non-synchronized, and no thread safe.
+
+LinkedHashMap:
+Easy for insertion and deletion.
+Key allows one null, value allows n number of null.
+Output order will be insertion order.
+It supports parallel execution and non-synchronized, and no thread safe.
+
+Hashtable:
+It's a Legacy class.
+It maintains random order.
+It never allow null for both key and value.
+It supports Sequential execution and synchronized, and thread safe.
+
+TreeMap:
+Output order will be ascending order of ascii value or natural sorted order.
+Key never allow null, but value allow n number of null. 
+It supports parallel execution and non-synchronized, and no thread safe.
+
+
+Methods:
+1. put(K,V)			-	to add the value.
+2. putAll			-	Copies all key–value pairs from another map.
+3. get(Object Key)	-	to get the respective value thru passing the key.
+4. values			-	to get all the value.
+5. keySet			-	to fetch all the keys from the map.	
+6. containsKey		-	check whether the key is there or not
+7. containsValue	-	check whether the value is there or not
+8. size				-	to check the size of the map
+9. isEmpty			-	to check whether the map is empty or not.
+10. remove			-	to remove the respective key & value thru passing the key
+11. clear			-	remove all entries from the map.
+12. EntrySet		-	return a set of Key, value pair from the map.

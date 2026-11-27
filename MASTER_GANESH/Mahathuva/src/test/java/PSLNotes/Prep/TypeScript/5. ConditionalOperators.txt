@@ -1,0 +1,4 @@
+>, >=, <, <=, ==, !=,!==, ===, ==, ? 
+
+== - compare 2 variable only, not consider their data types
+=== - compare 2 variable and their data types

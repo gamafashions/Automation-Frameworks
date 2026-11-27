@@ -1,0 +1,507 @@
+The overall execution flow is:
+Feature file
+    ↓
+Scenario / Scenario Outline
+    ↓
+Given, When, Then and And steps
+    ↓
+Matching Java step-definition methods
+    ↓
+Service/helper/API/Selenium execution
+    ↓
+Hooks, assertions and reporting
+    ↓
+Jenkins execution and Xray update
+==========================================================================================================================================================
+Core BDD and Gherkin concepts:
+1. Feature
+A Feature describes the business capability or API functionality being tested.
+
+Service: File Management Service; File: getFileUploadUrlV2.feature; Line: 1
+
+Feature: Get File Upload URL V2 API
+
+@TEST_CPC-9073 @RegressionTests @FMS @SmokeTests
+Scenario: Test FMS getFileUploadUrl V2 API for positive scenarios
+Given FMS service is available
+When GetFileUploadUrl V2 positive scenarios are executed
+Then GetFileUploadUrl V2 response status codes are verified
+And GetFileUploadUrl V2 file upload is verified
+
+In our repositories, one feature file normally represents one API, workflow, or functional area.
+==========================================================================================================================================================
+2. Scenario
+A Scenario represents one executable business or testing flow.
+
+Service: File Management Service; File: getFileUploadUrlV2.feature; Line: 4
+
+Scenario: Test FMS getFileUploadUrl V2 API for positive scenarios
+Given FMS service is available
+When GetFileUploadUrl V2 positive scenarios are executed
+Then GetFileUploadUrl V2 response status codes are verified
+And GetFileUploadUrl V2 file upload is verified
+
+A scenario is converted by Cucumber into an executable test case.
+==========================================================================================================================================================
+3. Given, When, Then and And
+These keywords describe the behaviour in a readable format:
+- Given establishes the prerequisite.
+- When performs the action.
+- Then validates the expected result.
+- And adds another action or validation.
+
+Service: File Management Service; File: getFileUploadUrlV2.feature; Lines: 5–8
+
+Given FMS service is available
+When GetFileUploadUrl V2 positive scenarios are executed
+Then GetFileUploadUrl V2 response status codes are verified
+And GetFileUploadUrl V2 file upload is verified
+==========================================================================================================================================================
+4. Java step definitions
+Each Gherkin step is connected to a Java method using Cucumber annotations.
+
+Service: File Management Service; Class: FileUploadUrlStepDefs; Lines: 68, 186 and 197
+
+@Given("FMS service is available")
+public void fms_service_is_available() {
+    logger.info("Service is available to take calls");
+}
+
+@When("GetFileUploadUrl V2 positive scenarios are executed")
+public void get_file_upload_url_v2_positive_scenarios_are_executed()
+        throws IOException {
+    executeScenarios(true);
+}
+
+@Then("GetFileUploadUrl V2 response status codes are verified")
+public void get_file_upload_url_v2_response_status_codes_are_verified() {
+    // Validation
+}
+
+Cucumber matches the text in the feature file with the corresponding annotation and executes that Java method.
+==========================================================================================================================================================
+5. Scenario Outline
+A Scenario Outline is a reusable scenario template. It is executed once for every row in the Examples table.
+
+Service: Data Module Search Service; File: WildCardSearchMetdataApi.feature; Line: 10
+
+@Regression
+Scenario Outline:TC01 Test WildCardSearch API when SearchRequestObject is null then API should return 400
+Given user sets the request body for WildCardSearch API
+When WildCardSearch API receives a request with SearchRequestObject is null
+Then validate the WildCardSearch API returns "<statusCode>" status code
+And validate the WildCardSearch API returns error code "<errorCode>" and error message "<errorMessage>"
+==========================================================================================================================================================
+6. Examples table
+The Examples table supplies test data to a Scenario Outline.
+
+Service: Data Module Search Service; File: WildCardSearchMetdataApi.feature; Lines: 15–17
+
+Examples:
+  | statusCode | errorCode     | errorMessage                 |
+  | 400        | DMS-SS-000004 | SearchRequest cannot be null |
+
+Each data row results in a separate scenario execution.
+==========================================================================================================================================================
+7. Scenario Outline placeholders
+Values enclosed in angle brackets are placeholders. Cucumber replaces them with values from the Examples table.
+
+Service: Audit Asset Service; File: TenantAwareAPI.feature; Lines: 13–17
+
+Then validate that the TenantAware API returns "<statusCode>" status code
+And validate the TenantAware API returns error code "<errorCode>" and error message "<errorMessage>"
+
+Examples:
+  | statusCode | errorCode      | errorMessage                           |
+  | 400        | DMS-AAS-000002 | TenantAlias can not be null or empty   |
+==========================================================================================================================================================
+8. Parameterized step definitions
+The values substituted into the scenario are passed to the Java method as arguments.
+
+Service: Audit Asset Service; Class: TenantAwareAPITest; Lines: 65–74;
+
+@Then("validate that the TenantAware API returns {string} status code")
+public void validateThatTenantCreationApiReturnsStatusCodeWithDMSOSErrorConstant(String statusCode) {
+    assertEquals(statusCode, Integer.toString(validateTenantResponse.getStatusCode()));
+}
+
+@And("validate the TenantAware API returns error code {string} " + "and error message {string}")
+public void validateThatTheErrorMessageIsDisplayedAsTenantCannotBeNullOrEmpty(String errorCode, String errorMessage) {
+    assertEquals(errorCode, validateTenantResponse.getError().getCode());
+    assertEquals(errorMessage, validateTenantResponse.getError().getMessage());
+}
+==========================================================================================================================================================
+9. Cucumber expressions
+Cucumber expressions provide typed parameters such as:
+{string}
+{int}
+
+Service: Audit Asset Service; Class: UpdateAuditAssetStatusTest; Lines: 110 and 150
+
+@When("UpdateAuditAssetStatus API receives request with tenant " + "contains more than {int} characters")
+public void tenantContainsMoreThanCharacters(int length) {
+    // Test implementation
+}
+
+@When("UpdateAuditAssetStatus API receives request with errorMessage " + "contains more than {int} characters")
+public void errorMessageContainsMoreThanCharacters(int length) {
+    // Test implementation
+}
+
+Cucumber automatically converts {int} into a Java int and {string} into a Java String.
+==========================================================================================================================================================
+10. Background
+A Background contains steps that must execute before every scenario in the same feature.
+
+Service: Notification Manager; File: OData.feature; Lines: 7–10
+
+Background:
+  When I login with valid username & password
+  And I select my tenant
+  Then I should land in the home page
+
+The login and tenant-selection steps are reused automatically by all scenarios in that feature.
+==========================================================================================================================================================
+11. Tags
+Tags classify features and scenarios.
+
+Service: File Management Service; File: getFileUploadUrlV2.feature; Line: 3
+
+@TEST_CPC-9073 @RegressionTests @FMS @SmokeTests
+Scenario: Test FMS getFileUploadUrl V2 API for positive scenarios
+
+These tags have different purposes:
+- @RegressionTests identifies the regression suite.
+- @SmokeTests identifies the smoke suite.
+- @FMS identifies the service.
+- @TEST_CPC-9073 connects the scenario with its Xray test issue.
+==========================================================================================================================================================
+12. Shared state between steps
+Values created by one step are stored in class fields and used by later steps in the same scenario.
+
+Service: Notification Manager; Class: OdataSteps; Lines: 61–73 and 81–83
+
+private SendNotificationsRequest sendNotificationsRequest;
+private Long notificationId;
+private ODataFeed feed;
+private String response;
+private Exception exceptionResponse;
+
+@Given("I create a new request notification")
+public void i_create_a_new_request_notification() {
+    sendNotificationsRequest = createSendNotificationRequest();
+}
+
+Later When and Then methods in the same scenario can use sendNotificationsRequest, notificationId, feed, and the other stored values.
+==========================================================================================================================================================
+BDD framework and execution concepts
+These support the BDD implementation. They are not Gherkin keywords, but they are important parts of how our Cucumber frameworks work.
+
+13. Feature-path configuration
+The runner tells Cucumber where the feature files are located.
+
+Service: Audit Config Service; Class: TestRunner; Lines: 8–10
+
+@CucumberOptions(
+    features = {"src/test/resources/features"}
+)
+==========================================================================================================================================================
+14. Glue configuration
+glue tells Cucumber which Java packages contain step definitions and hooks.
+
+Service: Audit Config Service; Class: TestRunner; Lines: 12–13
+
+glue = {
+    "com.thermofisher.cloud.automation.audit.config.service.auditconfigtestsuite",
+    "com.thermofisher.cloud.automation.audit.config.service.helper"
+}
+
+Without the correct glue configuration, Cucumber reports the steps as undefined.
+==========================================================================================================================================================
+15. Cucumber-TestNG integration
+The repositories use TestNG to execute Cucumber scenarios.
+
+Service: Audit Config Service; Class: TestRunner; Line: 17
+
+public class TestRunner extends AbstractTestNGCucumberTests {
+}
+
+AbstractTestNGCucumberTests exposes the Cucumber scenarios to TestNG.
+==========================================================================================================================================================
+16. Before-scenario hook
+A Cucumber @Before hook runs before every scenario.
+
+Service: File Management Service; Class: CentralHooks; Lines: 36–40
+
+@Before(order = 10)
+public void beforeScenario(Scenario scenario) {
+    logger.info("===== Starting Scenario: {} =====", scenario.getName());
+    scenarioContext.clear();
+}
+
+This prepares clean scenario-specific state before execution begins.
+==========================================================================================================================================================
+17. Before-step hook
+A @BeforeStep hook runs before each individual Gherkin step.
+
+Service: Notification Manager; Class: AutomationHelperClass; Lines: 82–86
+
+@BeforeStep
+public void logAC(Scenario scenario) throws Exception {
+    String currentStepText = StepUtils.getCurrentStepText(scenario);
+    getReportInstance().logAC(currentStepText);
+}
+
+This records the current BDD step in the report before executing it.
+==========================================================================================================================================================
+18. After-step hook
+An @AfterStep hook runs after every Gherkin step.
+
+Service: File Management Service; Class: CentralHooks; Lines: 47–61
+
+@AfterStep(order = 10)
+public void afterStep() {
+    if (!scenarioContext.hasEntries()) {
+        return;
+    }
+
+    for (LogEntry entry : scenarioContext.getEntries()) {
+        logger.info("[ Step Details ]\n{}", entry.toString());
+
+        AutomationHelperClass.getReportInstance().logPass("[ Step Details ]", entry.toHtmlString());
+    }
+
+    scenarioContext.clear();
+}
+
+This is used to capture step-level details and add them to the Extent report.
+==========================================================================================================================================================
+19. After-scenario hook and cleanup
+A Cucumber @After hook runs after every scenario, regardless of whether it passed or failed.
+
+Service: Notification Manager; Class: LoginSteps; Lines: 280–293
+
+@After
+public void afterScenario(Scenario scenario) {
+    WebClient.client(notificationApiV5).reset();
+    WebClient.client(notificationApiV4).reset();
+
+    try {
+        webDriver.manage().deleteAllCookies();
+    } finally {
+        webDriver.quit();
+    }
+}
+
+This prevents cookies, browser instances, and API-client state from leaking into the next scenario.
+==========================================================================================================================================================
+20. Cucumber Scenario object
+The Scenario object provides information about the currently executing scenario.
+
+Service: Notification Manager; Class: AutomationHelperClass; Lines: 61–69
+
+private void setScenarioTestId(Scenario scenario) {
+    final String[] testIssueKey = {""};
+
+    Collection<String> scenarioTags = scenario.getSourceTagNames();
+
+    scenarioTags.forEach(tag -> {
+        if (tag.contains("TEST_")) {
+            testIssueKey[0] = tag.split("_")[1].trim();
+        }
+    });
+
+    scenarioTestId.set(testIssueKey[0]);
+}
+
+The framework uses the Scenario object to access:
+scenario.getName();
+scenario.getStatus();
+scenario.getSourceTagNames();
+==========================================================================================================================================================
+21. Scenario status handling
+The Scenario status is used to determine whether the test passed, failed, was skipped, or is pending.
+
+Service: Notification Manager; Class: AutomationHelperClass; Lines: 122–129
+
+private void setStatus(Scenario scenario) {
+    Status result = scenario.getStatus();
+
+    if (result == Status.FAILED) {
+        xrayStatus.set("FAILED");
+    } else if (result == Status.PASSED) {
+        xrayStatus.set("PASSED");
+    } else if (result == Status.PENDING) {
+        xrayStatus.set("EXECUTING");
+    }
+}
+==========================================================================================================================================================
+22. Tag-based test execution
+Jenkins selects specific Cucumber suites using tag filters.
+
+Service: Notification Manager; File: jenkins-script_manage_jenkins.sh; Lines: 47–52
+
+case $TESTS_TO_RUN in
+    "SmokeTests")
+        MVN_CMD="... -Dcucumber.filter.tags=\"@SmokeTests\""
+        ;;
+    "RegressionTests")
+        MVN_CMD="... -Dcucumber.filter.tags=\"@RegressionTests\""
+        ;;
+esac
+
+This allows Jenkins to execute only smoke or regression scenarios without changing the feature files.
+==========================================================================================================================================================
+23. Cucumber reporting plugin
+The Cucumber runner registers the Extent Reports adapter.
+
+Service: Data Module Search Service; Class: TestRunner; Lines: 13–14
+
+plugin = {"com.aventstack.extentreports.cucumber.adapter." + "ExtentCucumberAdapter:", "rerun:target/FailedScenarios.txt"}
+
+The Extent adapter generates readable execution reports from Cucumber scenarios and steps.
+==========================================================================================================================================================
+24. Failed-scenario rerun
+The main execution writes failed scenario locations into a rerun file:
+"rerun:target/FailedScenarios.txt"
+A separate runner reads that file.
+
+Service: Data Module Search Service; Class: TestRunnerFailed; Lines: 8–16
+
+@CucumberOptions(
+    features = {"@target/FailedScenarios.txt"},
+
+    glue = {"com.thermofisher.datamodule.search.stepDefinition", "com.thermofisher.datamodule.search"},
+
+    plugin = {"com.aventstack.extentreports.cucumber.adapter." + "ExtentCucumberAdapter:", "rerun:target/FailedScenarios1.txt"}
+)
+public class TestRunnerFailed extends AbstractTestNGCucumberTests {
+}
+
+Only the failed scenarios are executed again.
+==========================================================================================================================================================
+25. Parallel scenario execution
+Cucumber scenarios are supplied through a TestNG DataProvider.
+
+Service: Notification Manager; Class: TestRunner; Lines: 25–28
+
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+
+This allows separate Cucumber scenarios to run concurrently.
+==========================================================================================================================================================
+26. Scenario-scoped dependency injection
+Notification Manager and FMS use scenario-scoped objects so every scenario receives isolated state.
+
+Service: Notification Manager; Class: OdataSteps; Lines: 37–56
+
+@ScenarioScoped
+public class OdataSteps {
+
+    @Inject
+    NotificationSystemApiV4 dedicatedNotificationSystemApiV4;
+
+    @Inject
+    @Named("tenant")
+    String tenant;
+
+    @Inject
+    private ODataClientUtils oDataClientUtils;
+}
+
+This is particularly important when scenarios execute in parallel.
+==========================================================================================================================================================
+27. Custom Cucumber object factory
+Notification Manager uses a custom Cucumber object factory with Guice.
+
+Service: Notification Manager; Class: TestFactory; Lines: 15–45
+
+public class TestFactory implements ObjectFactory {
+
+    private Injector injector;
+
+    public TestFactory() {
+        this.injector = Guice.createInjector(Stage.PRODUCTION, CucumberModules.createScenarioModule(), new TestingModule());
+    }
+
+    @Override
+    public void start() {
+        injector.getInstance(ScenarioScope.class).enterScope();
+    }
+
+    @Override
+    public void stop() {
+        injector.getInstance(ScenarioScope.class).exitScope();
+    }
+
+    @Override
+    public <T> T getInstance(Class<T> type) {
+        return injector.getInstance(type);
+    }
+}
+
+The runner connects this factory to Cucumber:
+objectFactory = com.thermofisher.nmits.bdd.di.TestFactory.class
+
+[TestRunner.java (line 21)](C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/runner/TestRunner.java:21)
+==========================================================================================================================================================
+28. Scenario-scoped context object
+FMS maintains reporting information inside a scenario-scoped context.
+
+Service: File Management Service; Class: ScenarioContext; Lines: 20–32
+
+@ScenarioScoped
+public class ScenarioContext {
+
+    private final List<LogEntry> entries = new ArrayList<>();
+
+    public void log(LogEntry entry) {
+        if (entry != null) {
+            entries.add(entry);
+        }
+    }
+}
+
+This context is injected into the step-definition class:
+public FileUploadUrlStepDefs(ScenarioContext scenarioContext) {
+    this.scenarioContext = scenarioContext;
+}
+==========================================================================================================================================================
+29. Xray test linking through Cucumber tags
+The Xray test ID is extracted from the scenario’s @TEST_... tag.
+
+Service: Notification Manager; Class: AutomationHelperClass; Lines: 61–69
+
+Collection<String> scenarioTags = scenario.getSourceTagNames();
+scenarioTags.forEach(tag -> {
+    if (tag.contains("TEST_")) {
+        testIssueKey[0] = tag.split("_")[1].trim();
+    }
+});
+
+Example tag:
+@TEST_CPC-9073
+This produces the Xray issue key:
+CPC-9073
+==========================================================================================================================================================
+30. Xray status and evidence update
+After a Cucumber scenario finishes, its result and report evidence can be uploaded to Xray.
+
+Service: Notification Manager; Class: AutomationHelperClass; Lines: 139–148
+
+private void uploadStatusToXRay() throws Exception {
+    if (Boolean.parseBoolean(System.getProperty("XrayUpdate"))) {
+        String testRunId = XRayIntegration.getInstance().getTestRunIdFromTestExecutionId(getScenarioTestId());
+
+        if (!isNullOrEmpty(testRunId)) {
+            XRayIntegration.getInstance().updateTestRunStatus(testRunId, xrayStatus.get());
+
+            if (isUpdateEvidence.equalsIgnoreCase("True")) {
+                XRayIntegration.getInstance().uploadEvidence(testRunId, reportFilePath.get());
+            }
+        }
+    }
+}
+==========================================================================================================================================================

@@ -1,0 +1,107 @@
+NoSuchElementException:
+Thrown when the element is not found in the DOM.
+
+ElementClickInterceptedException:
+Thrown when an element is present, but another element receives the click instead (e.g., popup overlaps).
+
+StaleElementReferenceException
+Thrown when the referenced element is no longer attached to the DOM.
+
+TimeoutException
+Thrown when a command doesn’t complete in the specified time, often with WebDriverWait.
+
+InvalidSelectorException
+Thrown when a given selector is invalid (e.g., malformed XPath).
+
+WebDriverException
+Generic exception thrown when the WebDriver is unable to perform the action.
+
+SessionNotCreatedException
+Thrown when the driver session fails to start (often due to version mismatch).
+
+ElementNotInteractableException
+The element is hidden or off-screen.
+It's disabled (e.g., <input disabled>).
+It's not yet fully loaded or rendered.
+It's covered by another element like a modal or loader.
+===========================================================================================================
+
+1. What is Exceptions?
+Exceptions is kind of error, it occurs during the run time. Generally there are 2 types of exceptions.
+1. Checked Exception
+2. Unchecked Exception
+
+1.Checked Exception - it occurs during the compile time. 
+Checked Exceptions are, 
+FileNotFound Exception (File)
+IO Exception (FileInputStream, FileOutputStream)
+SQL Exception (interacting with the database or database access issue)
+Interrupted Exception (Thread.sleep).
+
+2. Unchecked Exception - it occurs during the run time.
+Unchecked Exceptions are,
+NoSuchElement Exception,
+InvalidSelector Exception, (it happen bcz of the syntactical error in the xpath)
+ElementNotInteractable Exception,(loading spinner)
+ElementClickIntercepted Exception, (unexpected popup)
+StaleElementReference Exception, (if we are interacting with element again & again, it will deattach from DOM)
+Socket Exception,
+SessionNotCreated Exception,
+WebDriver Exception.
+
+NoSuchElementException:
+There are few reasons for NoSuchElement Exception like sync issue, invalid locator, expected element might be
+in another window or expected element is inside the frame. 
+To handle this, using driver.switchTo.window or driver.switchTo.frame() methods.
+
+ElementNotInteractableException:
+The element is present in the DOM but not visible or ready for interaction.
+Example:
+The element is still hidden (e.g., display: none in CSS).
+A loading spinner is covering it.
+Element is inside a collapsed panel or tab.
+
+To handle  ElementNotInteractable Exception, first we have to declare the WebDriverWait.
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+after that using that ref, we can use visibilityOfElementLocated method.
+WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("element-id")));
+element.click();
+
+ElementClickInterceptedException:
+The element is visible but something is blocking it when Selenium tries to click — for example:
+A popup (modal, alert, toast) is over it.
+A sticky header or banner is covering the element.
+Animations or overlays are running.
+
+To handle ElementClickIntercepted Exception, first we have to declare the WebDriverWait.
+WebDriver wait = new WebDriverWait(driver, 20);
+after that using that reference we can use inVisibilityOfElementLocated method to disappear that blocking
+element.
+wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("popup-id")));
+WebElement element = driver.findElement(By.id("element-id"));
+element.click();
+
+StaleElementReferenceException:
+To handle StaleElementReference Exception, first we have to declare the WebDriverWait.
+WebDriver wait = new WebDriverWait(driver, 20);
+Then make the element to be visible, for that we are using
+WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("element-id")));
+after that we need to use refresh and stale element method.
+wait.until(ExpectedCondition.refreshed(ExpectedConditions.stalenessOf(element))); 
+after that using that element ref, we can perform whatever the actions we want (element.click();).
+
+Socket Exception - if error occurs in the port while configure btw the server and local system.
+
+SessionNotCreated Exception occurs if the driver and browser version is mismatched.
+WebDriver Exception is a generic exception for all webdriver related exceptions.
+
+
+
+
+
+
+
+
+
+
+

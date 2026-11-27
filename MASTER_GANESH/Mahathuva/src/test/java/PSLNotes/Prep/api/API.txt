@@ -1,0 +1,654 @@
+Below are only the API concepts confirmed in the repositories. Each concept includes an actual code pattern, service, class, and current line reference.
+1. REST API endpoints and resources
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 52
+
+HttpPost httpPost = new HttpPost(DataOrchestrationConstants.INITIALISE_CREATE_FILE_ASSET_URL);
+
+An endpoint identifies the API resource or operation being tested. Our repositories test resources such as assets, metadata, search records, files, notifications, audit records, configurations, and user preferences.
+==========================================================================================================================================================
+2. HTTP GET method
+GET retrieves an existing resource.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 72
+
+public AssetDetailResponse getAssetByAssetId(String assetId, String tenant) {
+    HttpGet httpGet = new HttpGet(DataOrchestrationConstants.GET_ASSET_FROM_ASSETID_URL.replace("{assetId}", assetId).replace("{tenant}", tenant));
+    return customRestClient.execute(httpGet,AssetDetailResponse.class);
+}
+==========================================================================================================================================================
+3. HTTP POST method
+POST creates a resource or sends data for processing.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 52
+
+HttpPost httpPost = new HttpPost(DataOrchestrationConstants.INITIALISE_CREATE_FILE_ASSET_URL);
+httpPost.setEntity(new StringEntity(objectMapper.writeValueAsString(initialiseCreateAssetRequest)));
+==========================================================================================================================================================
+4. HTTP PUT method
+PUT updates a resource or uploads content.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 66
+
+HttpPut httpPut = new HttpPut(DataOrchestrationConstants.COMPLETE_CREATE_ASSET_URL);
+httpPut.setEntity(new StringEntity(objectMapper.writeValueAsString(completeCreateAssetRequest)));
+
+The FMS automation also uses PUT to upload file content to a secure URL.
+==========================================================================================================================================================
+5. HTTP DELETE method
+DELETE removes a resource.
+
+Service: Search; Class: SearchService; Line: 146
+
+HttpDelete httpDelete = new HttpDelete(SEARCH_SERVICE_SVC_BASE_URL + "/api/v1/tenant/" + tenant + "/assetId/" + assetId + "/versionId/" + versionId);
+
+GET, POST, PUT, and DELETE are present in the repositories. I did not find a meaningful PATCH implementation in these 11 repositories.
+==========================================================================================================================================================
+6. Path parameters
+Path parameters identify a specific resource in the endpoint.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 72
+
+GET_ASSET_FROM_ASSETID_URL.replace("{assetId}", assetId).replace("{tenant}", tenant);
+
+Path parameters used in the repositories include:
+tenant
+assetId
+versionId
+applicationName
+metadataName
+notificationId
+fileId
+==========================================================================================================================================================
+7. Query parameters
+Query parameters control filtering, sorting, expansion, and result limits.
+
+Service: Notification Manager; Class: ODataClientUtils; Lines: 219–238
+
+absoluteUri.append("/?$filter=").append(filter).append(keyFilter);
+absoluteUri.append("&$orderby=notificationId+desc");
+
+Query parameters confirmed in Notification Manager include:
+$filter
+$orderby
+$top
+$skip
+$expand
+==========================================================================================================================================================
+8. URL encoding
+URL encoding safely handles spaces and special characters in query values.
+
+Service: Notification Manager; Class: ODataClientUtils; Lines: 224 and 229
+
+String keyFilter = URLEncoder.encode(String.format(" eq %s", id), "UTF-8");
+
+The encoded value is added to the OData filter URL.
+==========================================================================================================================================================
+9. Request headers
+Request headers provide metadata, identity, authentication, and content information.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Lines: 82–86
+
+httpPost.setHeader("Content-Type", "application/json");
+httpPost.setHeader("cookie", token[0]);
+httpPost.setHeader("user-agent", token[1]);
+httpPost.setHeader("tfs-user-info", token[2]);
+
+Headers found in the repositories include:
+Content-Type
+Accept
+Accept-Charset
+Authorization
+Cookie
+User-Agent
+Username
+tfs-user-info
+Sprox-Service
+Sprox-Principal-Id
+Sprox-User-Roles
+dss-testers
+content-md5
+==========================================================================================================================================================
+10. Response headers
+Response headers contain metadata returned by the server.
+
+Service: File Management; Class: SuccessUploadStepDefinitions; Lines: 95–100
+
+Assertions.assertFalse(httpResponse.getFirstHeader("Etag").getValue().isEmpty());
+String versionId = httpResponse.getFirstHeader("x-amz-version-id").getValue();
+
+Response headers used include:
+ETag
+x-amz-version-id
+EEC-Request-Id
+Retry-After
+Set-Cookie
+==========================================================================================================================================================
+11. JSON content type
+JSON APIs specify application/json.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 83
+
+httpPost.setHeader("Content-Type", "application/json");
+
+This informs the API that the request body contains JSON.
+==========================================================================================================================================================
+12. Binary content type
+File-part uploads use binary content.
+
+Service: File Management; Class: MultipartFileUploadStepDefs; Lines: 327–330
+
+HttpPut putRequest = new HttpPut(signedUrl);
+putRequest.setEntity(new ByteArrayEntity(partContent, ContentType.APPLICATION_OCTET_STREAM));
+putRequest.setHeader(HttpHeaders.CONTENT_TYPE, "application/octet-stream");
+==========================================================================================================================================================
+13. Cookie-based authentication
+Some APIs use an authenticated cookie.
+
+Service: Search; Class: DataModuleRestClient; Lines: 80–82
+
+httpUriRequest.setHeader(new BasicHeader("Username", testUser.getUsername()));
+httpUriRequest.setHeader(new BasicHeader("Cookie", loginCookie.getCookie()));
+==========================================================================================================================================================
+14. Bearer-token authentication
+Bearer-token authentication is used for Xray API requests.
+
+Service: Xray reporting API; Class: XRayIntegration; Line: 96
+
+Response response = given()
+    .header("Authorization", "Bearer " + xrayToken)
+    .contentType(ContentType.JSON)
+    .body(jsonBody)
+    .post(graphqlUrl);
+==========================================================================================================================================================
+15. Service-to-service authentication
+Notification Manager uses service identity headers.
+
+Service: Notification Manager; Class: TestingModule; Lines: 91–100
+
+NotificationSystemApi notificationSystemApi = JAXRSClientFactory.create(classicAddress, NotificationSystemApi.class, providers);
+WebClient.client(notificationSystemApi)
+    .header("Sprox-Service", "DHA_NM_SVC");
+WebClient.client(notificationSystemApi)
+    .header("Sprox-Service-Roles", "ROLE_SERVICE");
+
+This represents a service-level API identity rather than an individual user.
+==========================================================================================================================================================
+16. User authorization headers
+Notification Manager also sends user-specific identity and role information.
+
+Service: Notification Manager; Class: TestingModule; Lines: 105–114
+
+WebClient.client(notificationApi)
+    .header("Sprox-Principal-Id", principalId);
+WebClient.client(notificationApi)
+    .header("Sprox-User-Roles", "ROLE_USER");
+
+These headers allow the API to identify the user and apply authorization rules.
+==========================================================================================================================================================
+17. Browser-session reuse for API authentication
+The authenticated browser cookies are reused by Notification Manager API clients.
+
+Service: Notification Manager; Class: LoginSteps; Lines: 239–263
+
+Set<Cookie> cookies = webDriver.manage().getCookies();
+String finalCookie = cookies.stream().map(cookie -> cookie.getName() + "=" + cookie.getValue()).collect(Collectors.joining(";"));
+replaceHeader(notificationApiV5, "Cookie", finalCookie);
+
+The browser user-agent is also applied to the API client.
+==========================================================================================================================================================
+18. Request body or payload
+The request body contains the data sent to the API.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Lines: 52–55
+
+httpPost.setEntity(new StringEntity(objectMapper.writeValueAsString(initialiseCreateAssetRequest)));
+
+Examples of request bodies include:
+- Asset creation request
+- Metadata request
+- Search request
+- Notification request
+- Notification-state request
+- User-preference request
+- Audit configuration request
+- File-upload initialization request
+==========================================================================================================================================================
+19. Request models
+A request model represents the API input.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 52
+
+public InitialiseCreateAssetResponse initialiseCreateFileAsset(InitialiseCreateAssetRequest initialiseCreateAssetRequest)throws IOException {
+    ...
+}
+
+InitialiseCreateAssetRequest is the request model.
+Other request models include:
+CompleteCreateAssetRequest
+SearchRequest
+WildCardSearchRequest
+NotificationRequestDedicated
+SetNotificationsStateRequest
+UploadCompleteRequest
+==========================================================================================================================================================
+20. Response models
+A response model represents the API output.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 55
+
+return customRestClient.execute(httpPost, InitialiseCreateAssetResponse.class);
+
+InitialiseCreateAssetResponse is the typed response model.
+Response models provide access to fields such as:
+response.getAssetId();
+response.getUploadURL();
+response.getStatusCode();
+response.getError();
+==========================================================================================================================================================
+21. JSON serialization
+Serialization converts a Java request object into JSON.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Line: 54
+
+String requestJson = objectMapper.writeValueAsString(initialiseCreateAssetRequest);
+The serialized JSON becomes the HTTP request body.
+==========================================================================================================================================================
+22. JSON deserialization
+Deserialization converts a JSON response into a Java response object.
+
+Service: Audit Config shared REST utility; Class: CustomRestClient; Lines: 41–52
+
+String responseStr = EntityUtils.toString(httpResponse.getEntity());
+response = json.readValue(responseStr, responseClazz);
+response.setStatusCode(httpResponse.getStatusLine().getStatusCode());
+==========================================================================================================================================================
+23. Ignoring unknown response fields
+The response parser allows additional fields that are not present in the Java model.
+
+Service: Audit Config shared REST utility; Class: CustomRestClient; Line: 32
+
+json.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+This prevents parsing from failing when the API adds an unused response field.
+==========================================================================================================================================================
+24. HTTP status-code validation
+The actual HTTP status is compared with the expected status.
+
+Service: Search; Class: DMSearchService_HealthCheckTests; Line: 26
+
+HttpResponse httpResponse = searchService.healthCheck();
+assertEquals(200, httpResponse.getStatusCode());
+
+Status conditions confirmed in the repositories include:
+200 OK
+204 No Content
+400 Bad Request
+401 Unauthorized
+403 Forbidden
+404 Not Found
+405 Method Not Allowed
+503 Service Unavailable
+==========================================================================================================================================================
+25. Response-body validation
+The automation validates business fields returned in the body.
+
+Service: Enterprise Data Orchestration; Class: WildCardSearchMetadataApiTest; Lines: 203–206
+
+CompleteCreateAssetResponse response = dataOrchestrationService.completeCreateAssetResponse(completeCreateAssetRequest);
+assertEquals(200, response.getStatusCode());
+assertEquals(assetName, response.getAssetName());
+
+Response fields validated include:
+- IDs
+- Names
+- Tenant information
+- Notification state
+- Search results
+- Error details
+- File information
+- Metadata values
+- Audit records
+- User preferences
+==========================================================================================================================================================
+26. Positive API testing
+A positive test sends valid input and validates the successful response.
+
+Service: Enterprise Data Orchestration; Class: WildCardSearchMetadataApiTest; Lines: 241–247
+
+SearchResponse searchResponse = dataOrchestrationService.wildCardSearch(tenant, wildCardSearchRequest);
+assertEquals(200, searchResponse.getStatusCode());
+
+Positive testing validates that a valid request returns the expected successful status and business data.
+==========================================================================================================================================================
+27. Negative API testing
+A negative test sends invalid or incomplete input.
+
+Service: Enterprise Data Orchestration; Class: WildCardSearchMetadataApiTest; Lines: 233–238
+
+SearchResponse searchResponse = dataOrchestrationService.wildCardSearch(tenant, null);
+assertEquals(400, searchResponse.getStatusCode());
+assertEquals("DMS-OS-000028", searchResponse.getError().getCode());
+assertEquals("WildCardSearchRequest cannot be null", searchResponse.getError().getMessage());
+
+Negative inputs tested include:
+- Null request
+- Missing mandatory field
+- Invalid identifier
+- Invalid tenant
+- Invalid authentication
+- Invalid checksum
+- Unsupported HTTP operation
+- Unknown resource
+==========================================================================================================================================================
+28. Error-response validation
+The API error contract includes the status, application error code, and error message.
+
+Service: Enterprise Data Orchestration; Class: WildCardSearchMetadataApiTest; Lines: 235–238
+
+assertEquals(expectedStatus, response.getStatusCode());
+assertEquals(expectedErrorCode, response.getError().getCode());
+assertEquals(expectedErrorMessage, response.getError().getMessage());
+
+The test confirms not only that the request failed, but that it failed for the correct reason.
+==========================================================================================================================================================
+29. Unauthorized-response validation
+
+Service: Notification Manager; Class: OdataSteps; Lines: 329–331
+
+assertTrue(exceptionResponse.getMessage().contains(Response.Status.UNAUTHORIZED.getReasonPhrase()));
+
+This validates access without valid authentication.
+==========================================================================================================================================================
+30. Bad-request validation
+
+Service: Notification Manager; Class: NotificationSetStateSteps; Lines: 166–168
+
+assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), webApplicationException.getResponse().getStatus());
+==========================================================================================================================================================
+31. Unsupported-method validation
+
+Service: Notification Manager; Class: OdataSteps; Lines: 293–295
+
+Assert.assertTrue(response.contains(Response.Status.METHOD_NOT_ALLOWED.getReasonPhrase()));
+
+This validates the 405 Method Not Allowed response for an unsupported OData operation.
+==========================================================================================================================================================
+32. API chaining
+API chaining uses a response value in a later request.
+
+Service: Enterprise Data Orchestration; Class: WildCardSearchMetadataApiTest; Lines: 177–205
+
+InitialiseCreateAssetResponse initResponse = dataOrchestrationService.initialiseCreateFileAsset(initialiseCreateAssetRequest);
+assetId = initResponse.getAssetId();
+uploadURL = initResponse.getUploadURL();
+HttpResponse uploadResponse = dataOrchestrationService.uploadFile(uploadURL, checkSum, file);
+completeCreateAssetRequest.setAssetId(assetId);
+CompleteCreateAssetResponse completeResponse = dataOrchestrationService.completeCreateAssetResponse(completeCreateAssetRequest);
+
+The values captured from one response are used to continue the same API workflow.
+==========================================================================================================================================================
+33. CRUD operations
+CRUD represents create, read, update, and delete operations.
+Create
+initialiseCreateFileAsset(request);
+Read
+getAssetByAssetId(assetId, tenant);
+Update
+updateMetadataSet(tenant, updateMetadataRequest);
+Delete
+new HttpDelete(resourceUrl);
+
+CRUD operations are present across Asset, Metadata, Search, User Preference, Audit Config, and other services.
+==========================================================================================================================================================
+34. Business-state transition
+Some API operations change the state of an existing resource.
+
+Service: Notification Manager; Class: NotificationSetStateSteps; Lines: 238–255
+
+switch (state) {
+    case "READ":
+        response = notificationApiV5.readNotifications(request);
+        break;
+
+    case "UNREAD":
+        response = notificationApiV5.unreadNotifications(request);
+        break;
+
+    case "DISMISSED":
+        response = notificationApiV5.dismissNotifications(request);
+        break;
+}
+
+This validates the transition between read, unread, and dismissed states.
+==========================================================================================================================================================
+35. Pagination using a next-page key
+
+Service: Notification Manager; Class: NotificationListSteps; Lines: 125–158
+
+notificationsList = notificationApiV5.getNotificationsList(notificationRequestDedicated);
+compositeNextPageKey = notificationsList.getNextPageKey();
+notificationRequestDedicated.setNextPageKey(compositeNextPageKey);
+secondPageNotificationsList = notificationApiV5.getNotificationsList(notificationRequestDedicated);
+
+The next-page key from the first response retrieves the second page.
+==========================================================================================================================================================
+36. Filtering
+Service: Notification Manager; Class: ODataClientUtils; Lines: 221–230
+
+absoluteUri
+    .append("/?$filter=")
+    .append(filter)
+    .append(keyFilter);
+Filtering is performed using fields such as:
+- Notification ID
+- Principal ID
+- Created date
+- Sent date
+- Notification state
+- Dismissed state
+==========================================================================================================================================================
+37. Sorting
+Service: Notification Manager; Class: ODataClientUtils; Line: 232
+
+absoluteUri.append("&$orderby=notificationId+desc");
+
+This orders notification results by ID in descending order.
+==========================================================================================================================================================
+38. Result limiting using $top
+Service: Notification Manager: Class: ODataClientUtils; Lines: 226–227
+
+absoluteUri
+    .append("?$")
+    .append(filter)
+    .append("=")
+    .append(id.replace("'", ""));
+
+When the filter value is top, this constructs a query such as:
+?$top=2
+The corresponding test verifies that only two notifications are returned.
+==========================================================================================================================================================
+39. OData entity testing
+Service: Notification Manager; Classes: ODataClientUtils and OdataSteps; The automation performs operations such as:
+
+readEdm();
+readFeedWithAbsoluteUri(...);
+readEntry(...);
+filterEntry(...);
+
+OData concepts used include:
+- Entity Data Model
+- Entity sets
+- Entity feeds
+- Individual entries
+- $filter
+- $orderby
+- $top
+- $skip
+- $expand
+==========================================================================================================================================================
+40. API versioning
+Notification Manager tests V4 and V5 clients.
+
+Service: Notification Manager; Class: LoginSteps; Lines: 56 and 59
+
+NotificationApiV4 notificationApiV4;
+NotificationApiV5 notificationApiV5;
+
+Authentication headers are applied to both versions:
+replaceHeader(notificationApiV4, "Cookie", cookieHeader);
+replaceHeader(notificationApiV5, "Cookie", cookieHeader);
+==========================================================================================================================================================
+41. Health-check API
+A health-check endpoint confirms that the deployed service is available.
+
+Service: Search; Class: DMSearchService_HealthCheckTests; Lines: 22–26
+
+HttpResponse httpResponse = searchService.healthCheck();
+assertEquals(200, httpResponse.getStatusCode());
+
+The health check is useful for smoke, deployment, upgrade, and recovery verification.
+==========================================================================================================================================================
+42. Pre-signed upload URL
+FMS first requests a secure upload URL.
+
+Service: File Management; Class: SuccessUploadStepDefinitions; Lines: 69–77
+
+RequestBodyEntity request = Unirest
+            .post(scopeVariables.getFileEndpoint())
+            .header("Content-Type", "application/json")
+            .body(scopeVariables.getUploadFileRequestPayload());
+
+scopeVariables.setActualHttpResponse(request.asJson());
+
+The secure URL is extracted from the response:
+uploadSecureUrl = 
+        body.getObject().get("secureUrl").toString();
+==========================================================================================================================================================
+43. File upload through a secure URL
+Service: File Management; Class: SuccessUploadStepDefinitions; Lines: 86–96
+
+org.apache.http.HttpResponse response = requestUtils.doPutRequest(uploadSecureUrl, fileResourceUtils.getFile(fileName), fileResourceUtils.getBase64MD5FromFile(fileName));
+Assertions.assertEquals(HttpServletResponse.SC_OK, response.getStatusLine().getStatusCode());
+
+The binary file is uploaded to the URL returned by the earlier API.
+==========================================================================================================================================================
+44. Pre-signed download URL
+Service: File Management; Class: DownloadStepDefinitions; Lines: 55–70
+
+String presignedUrl =
+        body.getObject().get("secureUrl").toString();
+
+GetRequest getRequest = Unirest.get(presignedUrl);
+
+scopeVariables.setActualHttpResponse(getRequest.asJson());
+Assertions.assertEquals(200, scopeVariables.getActualHttpResponse().getStatus());
+==========================================================================================================================================================
+45. Multipart upload initialization
+Service: File Management; Class: MultipartFileUploadStepDefs; Lines: 77–110
+
+initResponse =
+        Unirest.post(initUrl)
+            .header("Content-Type", "application/json")
+            .body(initPayload.toString()).asJson();
+Assertions.assertTrue(responseObject.has("assetId"));
+Assertions.assertTrue(responseObject.has("securedUrls"));
+
+The initialization response provides:
+- Asset ID
+- Number of parts
+- Secure URL for every part
+==========================================================================================================================================================
+46. Uploading individual multipart sections
+Service: File Management; Class: MultipartFileUploadStepDefs; Lines: 123–145
+
+for (int index = 0; index < securedUrls.size(); index++) {
+    int partNumber = index + 1;
+    PartUploadResult uploadResult = uploadPart(securedUrls.get(index), partNumber, partContents[index]);
+    uploadedParts.add(uploadResult);
+}
+Each part is uploaded separately using its corresponding secure URL.
+==========================================================================================================================================================
+47. Completing a multipart upload
+Service: File Management; Class: MultipartFileUploadStepDefs; Lines: 149–157
+
+completePayload = buildCompletePayload();
+completeResponse = Unirest.put(completeUrl)
+            .header("Content-Type", "application/json")
+            .body(completePayload.toString()).asJson();
+
+The completion payload contains the uploaded part information required to finalize the file.
+==========================================================================================================================================================
+48. Checksum validation
+The file checksum is sent with the upload request.
+
+Service: Enterprise Data Orchestration; Class: DataOrchestrationService; Lines: 58–62
+
+HttpPut httpPut = new HttpPut(uploadURL);
+httpPut.setHeader("content-md5", checkSum);
+httpPut.setEntity(new FileEntity(file));
+
+The checksum allows the storage service to detect corrupted or altered content.
+==========================================================================================================================================================
+49. ETag validation
+Each successfully uploaded file or multipart section returns an ETag.
+
+Service: File Management; Class: MultipartFileUploadStepDefs; Lines: 332–337
+
+Header eTagHeader = response.getFirstHeader("ETag");
+String eTag = eTagHeader == null ? null : eTagHeader.getValue().replace("\"", "");
+
+The automation verifies that the ETag is present before completing the multipart upload.
+==========================================================================================================================================================
+50. File-version validation
+Service: File Management; Class: SuccessUploadStepDefinitions; Lines: 98–100
+
+String eTag = httpResponse.getFirstHeader("Etag").getValue();
+String versionId = httpResponse.getFirstHeader("x-amz-version-id").getValue();
+
+The ETag and version ID are stored for subsequent file operations and validations.
+==========================================================================================================================================================
+51. Trace or correlation ID
+Enterprise Audit captures the trace ID from the API response.
+
+Service: Enterprise Audit; Class: CustomRestClient Lines: 138–140
+
+Header traceId = httpResponse.getFirstHeader("EEC-Request-Id");
+return traceId == null ? null : traceId.getValue();
+
+The trace ID can be used to match an API failure with the corresponding application logs.
+==========================================================================================================================================================
+52. Maintenance-mode API header
+The API client conditionally adds dss-testers.
+
+Service: Audit Config shared REST utility; Class: CustomRestClient; Lines: 87–95
+
+private void addMaintenanceHeader(HttpUriRequest httpUriRequest) {
+    if (isMaintenanceEnabled()) {
+        httpUriRequest.setHeader("dss-testers", "true");
+    }
+}
+
+This header allows an API request to pass through maintenance-mode protection when that execution mode is enabled.
+==========================================================================================================================================================
+| Code 	| Standard meaning 	   | Meaning in our automation |
+|---:	|--------------------------|---------------------------|
+| 200 	| OK 		   	   | Request completed successfully and usually returned a response body. Used for GET, search, readiness and successful operation validations. |
+| 204 	| No Content 	   	   | Request completed successfully, but the server returned no response body. Commonly used for delete, update, logging and completion operations. |
+| 302	| Found/Temporary Redirect | Request was redirected temporarily. Some Enterprise Audit unauthorized requests redirect the user to the login page. |
+| 400 	| Bad Request		   | Request is invalid because of missing fields, null values, invalid formats, excessive field lengths or incorrect payloads. |
+| 401 	| Unauthorized		   | Authentication is missing, invalid or expired. The client has not been successfully authenticated. |
+| 403	| Forbidden 		   | Authentication may be valid, but the user does not have permission to perform the requested action. |
+| 404 	| Not Found 		   | Requested asset, file, metadata, configuration, user preference or other resource could not be found. |
+| 406	| Not Acceptable	   | The request cannot be processed in an acceptable form based on the supplied values, headers or service validation rules. |
+| 409 	| Conflict 		   | Request conflicts with the current state of the resource—for example, duplicate creation or an already-completed upload. |
+| 412	| Precondition Failed 	   | A required condition was not satisfied—for example, trying to complete an upload before the required upload operation was performed. |
+| 429	| Too Many Requests 	   | Too many requests were sent within a time limit. The framework handles this mainly during Xray API communication. |
+| 500	| Internal Server Error	   | The service encountered an unexpected server-side error or failed while processing the request. |
+| 501 	| Not Implemented 	   | The server does not support the requested functionality. Asset automation expects this when file scanning is disabled for a scan-details operation. |
+| 502 	| Bad Gateway 		   | A gateway or proxy received an invalid response from an upstream service. Enterprise Audit service code detects this and retries the request. |
+
+2xx → Successful responses
+3xx → Redirection responses
+4xx → Client/request/authentication errors
+5xx → Server, gateway or unsupported-operation errors	

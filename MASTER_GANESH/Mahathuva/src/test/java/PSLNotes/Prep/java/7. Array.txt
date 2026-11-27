@@ -1,0 +1,38 @@
+Array:
+1. Array is used to store multiple values of the similar data type in a single variable. 
+2. Array is an object.
+3. It is an index based.
+4. It allows duplicates.
+5. Fixed size. Once size is fixed, we can not add more than the size. If we are trying to add more than the size, 
+   it wont show any error in compile time, but in run time, it will show "ArrayIndexOutOfBoundException". 
+6. It supports 1D, 2D and 3D/multi-dimensional array.
+7. We can use both for loop and enhanced for loop to iterate the value.
+8. We can iterate forward or backward.
+9. We can store primitive and non-primitive data type.
+10. We can store only similar data type.
+11. No pre-defined methods.
+
+Declaration:
+Type 1:
+String[] name = new String[2];
+name[0]="a";
+name[1]="apple";
+
+Type 2:
+String[] name = {"a","apple","home"};
+
+
+Disadvantages of an Array:
+1. Fixed size - once array is created, we cannot change the size. To overcome this, we can go for collections.
+2. It supports only similar data type.
+3. No built-in or pre-defined methods.
+4. Slower insertion/deletion - Because every time we add or remove inside, many elements must be shifted.
+Ex: 
+If we have a line of 5 members: A, B, C, D, E (in order).
+If I want to remove C:
+Now D and E have to move forward to fill C’s spot.
+This moving takes time.
+If I want to add kid X between B and C:
+Now C, D, and E have to move backward to make space for X.
+5. Wasted Space or Overflow Risk - If we make an array too big, extra space is wasted. If it's too small, we 
+can't add more — and we will need to create a new one.

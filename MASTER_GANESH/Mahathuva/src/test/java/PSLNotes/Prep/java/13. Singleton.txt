@@ -1,0 +1,89 @@
+Singleton:
+Singleton is a design pattern that ensures to avoid multiple creation of object, so that we can save the 
+memory. This single instance is globally accessible.
+1. First we have to declare a private static variable.
+2. Then declare a private constructor to prevent creating objects from outside the class. 
+3. Finally create a public static method that checks if the instance is null; if yes, it creates the object 
+and returns it.  
+
+public class WrapperClassConcept { 
+private static WrapperClassConcept wc; 
+private WrapperClassConcept() { 
+} 
+
+public static WrapperClassConcept getInstance() { 
+if (wc==null) { 
+wc = new WrapperClassConcept(); 
+} 
+return wc; 
+} 
+
+now we call this class method into another class method 
+Ex: WrapperClassConcept.getInstance().wrapperTest(); 
+=============================================================================================================
+Note:
+The type of the instance variable must be the class name because it holds an object of that class.
+private static WrapperClassConcept wc; 
+=============================================================================================================
+just for reference:
+Your Code (Lazy Singleton – Not Thread-Safe):
+public class SingletonClass {
+    
+    private static SingletonClass sc;
+
+    private SingletonClass() {} // Private constructor
+
+    public static SingletonClass getInstance() {
+        if (sc == null) {
+            sc = new SingletonClass();
+        }
+        return sc;
+    }
+}
+Problem:
+If multiple threads access getInstance() simultaneously when sc is null, multiple instances could be 
+created — violating Singleton.
+------
+Recommended: Thread-Safe Version (with synchronized)
+public class SingletonClass {
+
+    private static SingletonClass sc;
+
+    private SingletonClass() {}
+
+    public static synchronized SingletonClass getInstance() {
+        if (sc == null) {
+            sc = new SingletonClass();
+        }
+        return sc;
+    }
+}
+This version is thread-safe but a bit slower due to synchronized.
+-----
+Best Practice: Double-Checked Locking (Thread-safe + Fast)
+public class SingletonClass {
+
+    private static volatile SingletonClass sc;
+
+    private SingletonClass() {}
+
+    public static SingletonClass getInstance() {
+        if (sc == null) {
+            synchronized (SingletonClass.class) {
+                if (sc == null) {
+                    sc = new SingletonClass();
+                }
+            }
+        }
+        return sc;
+    }
+}
+This is the most efficient and thread-safe version used in real-world applications.
+
+SUMMARY:
+| Version                | Thread Safe  | Performance  | Recommended  |
+| ---------------------- | -----------  | -----------  | -----------  |
+| Your Code (basic lazy) | ❌ No        | ✅ Fast      | ❌ No        |
+| synchronized` method   | ✅ Yes       | ❌ Slower    | ✅ Okay      |
+| Double-checked locking | ✅ Yes       | ✅ Fast      | ✅ Best      |
+

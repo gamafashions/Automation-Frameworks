@@ -1,0 +1,131 @@
+Abstraction: (Reduces duplication methods across test classes., To enforce a standard structure (like a 
+template).)
+Abstraction means hiding the implementation details and showing only the necessary information to the user.
+
+For example, we use a method without knowing how its internal logic is implemented.
+
+Benefits of Abstraction:
+It helps to avoid unnecessary implementation details.
+It can reduce duplicate common code.
+It can enforce a standard structure or template for child classes.
+
+In Java, abstraction can be achieved using:
+1. Abstract classes
+2. Interfaces
+
+Abstract Class: Used when we want both common implementation and abstraction.
+1. An abstract class is a class declared with the abstract keyword. Java doesn't allow to create an object directly for an abstract class, but we can create main method. If we want to create an object, We have to inherit with normal class and create an object for that normal class, and using that object we can do the implementation for the unimplemented methods. If anyone of the method having abstract keyword, that class should be declared as abstract class.
+2. An abstract class can have:
+- Only normal methods
+- Both abstract and normal methods
+- Only abstract methods
+3. Abstract classes can have a constructors, but they get called only when a subclass object is created. 
+4. Abstract keyword applicable for class and methods, but We can't declare a variable as abstract. 
+5. Access modifiers for abstract methods can be public, protected, or default (package-private).  (A private method cannot be abstract because it cannot be overridden by a child class.)
+6. An abstract class can have Instance variables, Static variables, Final variables.
+7. Abstract class can have abstract, normal, static, final and private methods.
+8. A normal instance method can be overridden by the child class unless it is: final, static, private. Because a final method cannot be overridden. A static method cannot be overridden; it can be hidden. And a private method is not inherited, so it cannot be overridden. 
+
+Interface: Used mainly to define a common contract that different classes can implement.
+1. An interface is mainly used to define a contract that a class must follow.
+2. Variables in an interface are automatically: public static final
+3. interfaces can have Abstract methods, Default methods, Static methods and Private methods. And an Abstract interface methods are public by default.
+4. An interface cannot have a constructor.
+
+
+| Abstract Class                              					| Interface                                     		|
+|-------------------------------------------------------------------------------|---------------------------------------------------------------|
+| Declared using the abstract keyword         					| Declared using the interface keyword          		|
+| Can have abstract and normal methods        					| Can have abstract, default, static and private methods	|
+| Can have instance, static and final variables					| Variables are public, static and final by default        	|
+| Can have constructors                       					| Cannot have constructors                      		|
+| Methods can be public, protected, private or default, depending on the method	| Abstract methods are public by default        		|
+| A class can extend only one class          					| A class can implement multiple interfaces    			|
+| Used for common code + abstraction          					| Mainly used to define a common contract       		|
+| Can have both implemented and unimplemented methods             		| Can have abstract methods and some methods with implementation|
+
+
+But in interfaces, abstract methods are public by default. 
+
+8. All unimplemented methods must be declared as abstract. 
+
+9.  Both abstract class & interface can have main method, but we can't create an object directly.
+
+10. In abstract class supports all variables (static, instance & final), but in interface supports 
+all variable static & final. In interfaces, all variables are public static final by default, even if not 
+written. 
+
+11. In abstract class support static, final, normal & abstract method. But in interface supports 
+only abstract, static and normal methods.
+
+12. If a method having static & final in superclass, we can't override the same method in subclass. 
+But we can create a normal method in the same name in the subclass. 
+
+13. Abstract class (or any class) supports only static, non-static & final variable.  
+
+14. While we inherit the abstract class, the normal method can be overridden, unless they are declared 
+as static, private or final. 
+ 
+15. Final & Static method can't be override, but we can call inside the method bcz the scope of final method 
+& static method within the class.
+
+
+. An interface can have abstract, default, static and private methods.
+ 
+  
+
+Interface: Fully Abstraction
+All interface methods are public and abstract by default.
+Interface variables are public, static, and final.
+
+Abstraction vs Interface:
+Abstract Class								Interface
+Declared using the abstract keyword.		Declared using the interface keyword.
+
+Can have abstract, non-abstract (concrete), Before Java 8: Only abstract methods, Java 8+: Can have default 
+static, and final methods.					and static methods. Java 9+: Can also have private methods.
+
+Can have instance variables (with any 		All variables are public, static, and final (constants) by default.
+access modifier).
+
+Supports single inheritance only.			Supports multiple inheritance (a class can implement multiple 
+											interfaces).
+
+Can have constructors.						Cannot have constructors.
+
+Methods can have any access modifier 		All methods are public by default.
+(public, protected, private).
+
+A class can extend only one abstract class.	A class can implement multiple interfaces.
+
+Best for shared code and common 			Best for contract-based design and API abstraction.
+functionality.
+
+Java 8+ No major changes.					Can have default, static, and private methods from Java 8 onward.
+
+
+
+
+
+
+We cannot create an object of an abstract class, but its constructor is executed when a subclass object is created. 
+class B extends A {
+}
+
+B obj = new B();  // ✅
+
+When B is created, the A constructor runs first, then B's constructor.
+------------
+We cannot create an object of A, but main() is static, so Java can execute it without creating an object.
+------------
+without creating object, we can call thru main method, then we can proceed in that way right?
+You can do that, but it is not a good practice. The purpose of using classes is to keep the code organized and separate responsibilities. The main() method should only start the program and call other methods or classes. Putting all the application logic inside main() makes the code harder to understand, maintain, and reuse.
+
+
+
+
+
+
+
+
+

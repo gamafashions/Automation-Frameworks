@@ -1,0 +1,11 @@
+what is chrome Options?
+Chrome Options is a class in selenium used to customize and configure the behavior of the chrome browser at
+runtime - such as running in headless mode, disable notifications, etc..
+
+methods:
+First we have to create an object for chrome options.
+ChromeOptions opt = new ChromeOptions();
+opt.addArguments("--headless");
+opt.addArguments("--incognito");
+opt.addArguments("--disable-notifications");
+opt.addArguments("--start-maximize");

@@ -1,0 +1,894 @@
+1. Classes and objects
+2. Encapsulation
+3. Inheritance
+4. Abstraction and interfaces
+5. Polymorphism
+6. Collections
+7. Generics
+8. Exception handling
+9. Constructors
+10. Static and final members
+11. Enums
+12. Java Streams and lambda expressions
+13. ThreadLocal
+14. File handling and Properties
+15. JSON serialization and deserialization
+16. Annotations
+17. Environment variables and system properties
+18. Arrays
+19. String operations
+20. Conditional statements
+21.  Type casting
+22. Dependency injection
+23. Parallel execution
+24. Reflection
+25. Assertions
+
+
+
+Java concepts used
+1. Classes and objects
+This is the most frequently used concept.
+Examples include:
+- Step-definition classes
+- Service classes
+- Helper and utility classes
+- Page Object classes
+- API request and response model classes
+- Test runner classes
+For example, DataOrchestrationService creates HTTP request objects, serializes Java request objects and returns typed response objects. [DataOrchestrationService.java (line 46)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-orchestration-service-automation/orchestration_service/src/main/java/com/thermofisher/enterprise/data/orchestration/service/service/DataOrchestrationService.java:46)
+Interview explanation:
+We used Java classes to separate step definitions, service interactions, reusable utilities and request/response models. Objects were created based on the workflow being tested.
+==========================================================================================================================================================
+
+2. Encapsulation
+Request and response classes contain private fields accessed through constructors, getters and setters.
+For example, TenantRequest stores its alias as a private field and exposes it through a getter. [TenantRequest.java (line 11)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/TenantRequest.java:11)
+Used for:
+- Tenant details
+- Asset and metadata payloads
+- User preferences
+- Search requests
+- API response data
+- Authentication information
+
+public class UploadCompleteRequest {
+
+    private String tenant;
+    private String assetId;
+
+    public String getTenant() {
+        return tenant;
+    }
+
+    public void setTenant(String tenant) {
+        this.tenant = tenant;
+    }
+
+    public String getAssetId() {
+        return assetId;
+    }
+
+    public void setAssetId(String assetId) {
+        this.assetId = assetId;
+    }
+}
+
+What it means:
+- Data is kept in private fields.
+- Other classes access the values through public getters and setters.
+- The internal representation is protected from uncontrolled access.
+Interview explanation:
+Request and response POJOs used encapsulation. Payload fields were private, and getters and setters were used to create requests and validate responses.
+==========================================================================================================================================================
+
+3. Inheritance
+Inheritance is used where common framework behaviour is shared.
+Examples:
+- Selenium page classes extending a base class
+- Automation helpers extending a base test
+- Cucumber/TestNG runners extending framework runner classes
+LoginPage extends BaseClass, allowing it to reuse WebDriver and common Selenium functionality. [LoginPage.java (line 13)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-orchestration-service-automation/orchestration_service/src/test/java/com/thermofisher/enterprise/data/orchestration/service/loginmodule/LoginPage.java:13)
+AutomationHelperClass extends BaseTest in Notification Manager. [AutomationHelperClass.java (line 26)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/main/java/com/thermofisher/nmits/helper/AutomationHelperClass.java:26)
+Interview explanation:
+We used inheritance to reuse WebDriver initialization, test setup, teardown and common framework functionality instead of duplicating it in every test class.
+
+public class LoginPage extends BaseClass {
+
+    public LoginPage(WebDriver driver) {
+        super(driver);
+    }
+}
+What it means:
+- LoginPage inherits common functionality from BaseClass.
+- Shared WebDriver setup does not need to be rewritten in every page class.
+- super(driver) calls the parent constructor.
+Another example:
+public class AutomationHelperClass extends BaseTest {
+    ...
+}
+==========================================================================================================================================================
+
+4. Abstraction and interfaces
+Interfaces are used to define common contracts.
+Examples include:
+- LoginService
+- GigyaBasedLoginService implements LoginService
+- Test-category interfaces such as SmokeTests, SanityTests and SecurityTests
+Interview explanation:
+Interfaces provide a common contract while allowing different implementations. For example, login behaviour can be exposed through a login interface and implemented by a specific authentication service.
+public interface LoginService {
+
+    LoginCookie doLogin(User user);
+}
+What it means:
+- The interface declares what a login service must do.
+- It does not expose the internal login implementation.
+- Other code can depend on the interface contract.
+Interview explanation:
+Interfaces were used to define common behaviour. The consuming code knows that a login service provides doLogin(), without depending on the complete implementation.
+==========================================================================================================================================================
+
+5. Polymorphism
+Two types appear in the repositories.
+Method overriding
+- Implementing interface methods
+- Overriding equals(), hashCode() and toString() in request/response models
+- Overriding framework lifecycle methods
+Method overloading
+The REST client has different execute() methods for typed and raw HTTP responses. [CustomRestClient.java (line 29)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/rest/CustomRestClient.java:29)
+Interview explanation:
+We used overriding for interface and framework implementations, and overloaded REST-client methods to support different response-processing requirements.
+public class GigyaBasedLoginService implements LoginService {
+    ...
+}
+@Override
+public LoginCookie doLogin(User testUser) {
+    LoginCookie loginCookie;
+
+    try {
+        loginCookie = loginAndGetCookie(testUser);
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
+
+    if (loginCookie == null) {
+        throw new LoginException(
+                "Unable to get the TFC login cookie");
+    }
+
+    return loginCookie;
+}
+What it means:
+- GigyaBasedLoginService implements the LoginService contract.
+- doLogin() provides the concrete implementation.
+- @Override confirms that the interface method is being implemented.
+This is an example of runtime polymorphism because code can refer to the interface while using the concrete implementation.
+
+Method overriding in model classes
+Service: Asset Service
+Class: UploadCompleteRequest
+Line: 37
+@Override
+public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+
+    UploadCompleteRequest that = (UploadCompleteRequest) o;
+
+    return Objects.equals(tenant, that.tenant)
+            && Objects.equals(assetId, that.assetId);
+}
+
+@Override
+public int hashCode() {
+    return Objects.hash(tenant, assetId);
+}
+
+@Override
+public String toString() {
+    return "UploadCompleteRequest{" +
+            "tenant='" + tenant + '\'' +
+            ", assetId='" + assetId + '\'' +
+            '}';
+}
+[UploadCompleteRequest.java (line 37)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-asset-automation/services-automation/asset_service/src/main/java/com/thermofisher/cloud/automation/asset/service/UploadCompleteRequest.java:37)
+What it means:
+- The class overrides methods inherited from Object.
+- equals() compares request objects.
+- hashCode() supports hashed collections.
+- toString() creates readable logging output.
+
+Method overloading:
+Service: Audit Config shared REST utility
+Class: CustomRestClient
+Lines: 29 and 62
+First method:
+public <T extends HttpResponse> T execute(
+        HttpUriRequest httpUriRequest,
+        Class<T> responseClazz) {
+    ...
+}
+Second method:
+public org.apache.http.HttpResponse execute(
+        HttpUriRequest httpUriRequest) throws IOException {
+    ...
+}
+[CustomRestClient.java (line 29)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/rest/CustomRestClient.java:29)
+What it means:
+- Both methods are named execute.
+- Their parameter lists are different.
+- Java selects the applicable method at compile time.
+Interview explanation:
+The REST client overloaded execute() to support both typed framework responses and raw HTTP responses.
+==========================================================================================================================================================
+
+6. Collections
+Collections are extensively used across all repositories:
+- List
+- ArrayList
+- Map
+- HashMap
+- Set
+- LinkedHashMap
+Used for:
+- API response records
+- Asset and metadata collections
+- Search results
+- Scenario tags
+- HTTP headers
+- Browser cookies
+- Test data
+- Error messages
+For example, Notification Manager stores Selenium elements in List<WebElement> and authentication cookies in Set<Cookie>. [LoginSteps.java (line 106)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/com/thermofisher/nmits/bdd/LoginSteps.java:106)
+
+Set<Cookie> cookies =
+        webDriver.manage().getCookies();
+
+Another collection example:
+List<WebElement> cookieBanner =
+        webDriver.findElements(
+                By.cssSelector("#truste-consent-content"));
+Line: 109
+What it means:
+- Set<Cookie> stores unique browser cookies.
+- List<WebElement> stores zero or more matching elements.
+- Collections are used for API results, metadata, search records, cookies, headers and scenario tags.
+Common collections found in the repositories:
+List<T>
+ArrayList<T>
+Map<K, V>
+HashMap<K, V>
+Set<T>
+LinkedHashMap<K, V>
+
+==========================================================================================================================================================
+
+7. Generics
+Generics provide type-safe reusable methods and collections.
+A strong example is:
+public <T extends HttpResponse> T execute(
+        HttpUriRequest httpUriRequest,
+        Class<T> responseClazz) {
+    ...
+}
+
+This allows the same REST-client method to return different response-model types while remaining type-safe.
+
+What it means:
+- T is a generic response type.
+- T extends HttpResponse restricts it to valid response classes.
+- The same reusable method can return different response types.
+Example calls could return:
+TenantDetailResponse
+AuditConfigResponse
+ReadinessResponse
+HttpErrorResponse
+
+Interview explanation:
+We used generics in reusable REST methods and typed collections so the same utility could handle multiple API response classes without duplicating code.
+==========================================================================================================================================================
+
+8. Exception handling
+Used throughout the repositories:
+- try
+- catch
+- throw
+- throws
+- Multi-catch
+- Custom exceptions
+Examples:
+- Handling API failures
+- Missing property files
+- Invalid configuration
+- Selenium timeouts
+- Element-click failures
+- JSON conversion errors
+- File-operation failures
+TestPropertyProvider throws configuration-specific exceptions and handles property-file loading failures. [TestPropertyProvider.java (line 35)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/provider/TestPropertyProvider.java:35)
+Interview explanation:
+We used exception handling to capture API, Selenium, configuration and file-processing failures, provide meaningful errors and preserve evidence for troubleshooting.
+
+try {
+    org.apache.http.HttpResponse httpResponse =
+            this.execute(httpUriRequest);
+
+    response = json.readValue(responseStr, responseClazz);
+
+} catch (InstantiationException |
+         IllegalAccessException |
+         IOException e) {
+
+    logger.error(e.getMessage(), e);
+    throw new RuntimeException(e);
+}
+
+Concepts demonstrated:
+- try
+- catch
+- Multi-catch using |
+- Logging an exception
+- Wrapping and rethrowing an exception
+Selenium-specific example from Notification Manager:
+try {
+    element.click();
+} catch (ElementClickInterceptedException e) {
+    acceptCookieBannerIfDisplayed();
+    webDriver.findElement(locator).click();
+}
+
+
+
+Custom exceptions:
+Service: Audit Config shared utility
+Class: InvalidPropertyException
+Line: 9
+public class InvalidPropertyException
+        extends RuntimeException {
+
+    public InvalidPropertyException(String message) {
+        super(message);
+    }
+}
+[InvalidPropertyException.java (line 9)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/provider/InvalidPropertyException.java:9)
+Used like this:
+throw new InvalidPropertyException(
+        "'env' system property is not set");
+What it means:
+- A framework-specific exception communicates a configuration problem more clearly than a generic exception.
+==========================================================================================================================================================
+
+9. Constructors
+Constructors initialize:
+- Page objects with WebDriver
+- API request models
+- Service clients
+- Property providers
+- Helper classes
+Example:
+public LoginPage(WebDriver driver) {
+    super(driver);
+}
+This passes the existing WebDriver instance into the page object.
+
+What it means:
+- The constructor receives a WebDriver.
+- It passes the driver to the parent BaseClass.
+- This ensures that the page class uses the initialized browser session.Another example from Audit Config:
+public TenantRequest(String alias) {
+    this.alias = alias;
+}
+[TenantRequest.java (line 15)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/TenantRequest.java:15)
+Interview explanation:
+Constructors were used to initialize page objects, request models, service clients and shared framework objects with required data.
+==========================================================================================================================================================
+
+10. Static and final members
+Used for:
+- API endpoint constants
+- Selenium locators
+- Property keys
+- File paths
+- Logger instances
+- Common test values
+For example, Notification Manager login locators are maintained as private static final fields.
+
+private static final Logger LOGGER =
+        LoggerFactory.getLogger(LoginSteps.class);
+
+private static final By USERNAME_HOST =
+        By.cssSelector(
+                "core-textfield[data-testid='username-field']");
+
+private static final By LOGIN_BUTTON_HOST =
+        By.cssSelector("core-button[type='button']");
+
+private static final By PASSWORD_HOST =
+        By.cssSelector(
+                "core-textfield[data-testid='password-field']");
+Meaning:
+- private: accessible only inside the class.
+- static: belongs to the class rather than an instance.
+- final: cannot be reassigned.
+- Suitable for loggers, locators and constants.
+
+Interview explanation:
+Constants and locators were stored as static final values to avoid repeated object creation and prevent unintended modification.
+==========================================================================================================================================================
+
+11. Enums
+Enums such as ApiAuthType represent a restricted set of supported authentication methods.
+Used for:
+- Authentication types
+- Fixed framework options
+- Status or request categories
+This is safer than passing unrestricted strings.
+public enum ApiAuthType {
+    PUBLIC,
+    USER
+}
+What it means:
+- Only supported authentication types can be supplied.
+- It avoids invalid free-text values such as "PublicUser" or "Normal".
+==========================================================================================================================================================
+12. Java Streams and lambda expressions
+Used for:
+- Iterating Cucumber tags
+- Filtering collections
+- Converting Selenium cookies into an authentication header
+- Processing response lists
+Notification Manager uses streams to transform browser cookies into an API cookie string. [LoginSteps.java (line 239)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/com/thermofisher/nmits/bdd/LoginSteps.java:239)
+Interview explanation:
+We used Java streams and lambda expressions for concise collection filtering, mapping and joining, particularly for scenario tags, API data and browser-session cookies.
+
+String finalCookie = cookies.stream()
+        .map(cookie ->
+                cookie.getName() + "=" + cookie.getValue())
+        .collect(Collectors.joining(";"));
+What it does:
+1. Converts the cookie set into a stream.
+2. Transforms each cookie into name=value.
+3. Joins all cookies using ;.
+4. Produces the cookie header used by API clients.
+Interview explanation:
+We used streams to transform Selenium browser cookies into a reusable API authentication header.
+
+scenarioTags.forEach(tag -> {
+    if (tag.contains("TEST_")) {
+        testIssueKey[0] = tag.split("_")[1].trim();
+    }
+});
+
+What it does:
+- Iterates through Cucumber tags.
+- Finds a tag containing TEST_.
+- Extracts the Xray test ID.
+- Saves it for reporting and result updates.
+The .map(cookie -> ...) operation in LoginSteps is another lambda example.
+==========================================================================================================================================================
+
+13. ThreadLocal
+Notification Manager uses ThreadLocal for scenario-specific values such as:
+- Scenario name
+- Xray test ID
+- Report path
+- Scenario status
+This prevents parallel scenarios from overwriting each other’s data.
+Interview explanation:
+We used ThreadLocal to maintain isolated scenario and reporting data when tests were executed in parallel.
+
+Do not describe this as advanced multithreading development. Your practical usage was test-state isolation.
+
+private static final ThreadLocal<String>
+        previousScenarioName = new ThreadLocal<>(),
+        currentScenarioName = new ThreadLocal<>(),
+        scenarioTestId = new ThreadLocal<>(),
+        reportFilePath = new ThreadLocal<>(),
+        xrayStatus = new ThreadLocal<>();
+
+private static final ThreadLocal<Integer>
+        scenarioExampleIterator = new ThreadLocal<>();
+
+What it means:
+- Each parallel execution thread receives its own value.
+- One scenario does not overwrite another scenario’s:
+  - name,
+  - example number,
+  - Xray ID,
+  - report path,
+  - result status.
+Interview explanation:
+Notification Manager used ThreadLocal to isolate scenario and reporting data during parallel execution.
+
+Do not describe this as designing a complex multithreaded system. It is thread-specific test-state management.
+==========================================================================================================================================================
+
+14. File handling and Properties
+Used for:
+- Global properties
+- Environment configuration
+- JSON test data
+- Upload files
+- Screenshots
+- Evidence files
+- Report generation
+Java APIs involved include:
+- Properties
+- File
+- FileReader
+- FileInputStream
+- Files
+- Input/output streams
+This is particularly relevant to your runtime-property and Jenkins-parameter work.
+
+public void loadEnvironmentProperties(String appName) {
+    properties = new Properties();
+    FileReader fileReader = null;
+
+    try {
+        File globalFile = FileUtils.toFile(
+                ClassLoader.getSystemResource(
+                        "global.properties"));
+
+        fileReader = new FileReader(globalFile);
+        properties.load(fileReader);
+
+    } catch (Exception e) {
+        logger.error(
+                "Error loading global properties", e);
+
+    } finally {
+        if (fileReader != null) {
+            fileReader.close();
+        }
+    }
+}
+
+Concepts present:
+- Properties
+- File
+- FileReader
+- Classpath resource loading
+- try/catch/finally
+- Resource cleanup
+This relates directly to your runtime-property and environment-configuration work.
+==========================================================================================================================================================
+
+15. JSON serialization and deserialization
+Jackson ObjectMapper and model classes convert:
+- Java objects into API request JSON
+- API response JSON into Java objects
+This is used heavily in Asset, Metadata, Search, User Preference, Orchestration, Audit and FMS.
+Interview explanation:
+We created Java POJOs for request and response bodies and used Jackson or REST Assured mapping to serialize requests and deserialize API responses for validation.
+
+public InitialiseCreateAssetResponse
+initialiseCreateFileAsset(
+        InitialiseCreateAssetRequest request)
+        throws IOException {
+
+    HttpPost httpPost = new HttpPost(
+            DataOrchestrationConstants
+                    .INITIALISE_CREATE_FILE_ASSET_URL);
+
+    httpPost.setEntity(
+            new StringEntity(
+                    objectMapper.writeValueAsString(request)));
+
+    return customRestClient.execute(
+            httpPost,
+            InitialiseCreateAssetResponse.class);
+}
+
+What it does:
+- Converts a Java request object into JSON.
+- Places that JSON into the HTTP request body.
+- Executes the API.
+- Returns a typed Java response.
+
+String responseStr =
+        EntityUtils.toString(httpResponse.getEntity());
+
+response = json.readValue(
+        responseStr,
+        responseClazz);
+
+What it does:
+- Reads the API response as a string.
+- Converts JSON into the required Java response class.
+- The generic responseClazz decides the model type.
+==========================================================================================================================================================
+
+16. Annotations
+The framework uses annotations from several libraries:
+- Cucumber: @Given, @When, @Then, @Before, @After
+- TestNG/JUnit: test and runner annotations
+- Jackson: @JsonIgnoreProperties
+- Selenium/PageFactory annotations where applicable
+These are not strictly core-Java concepts, but they show how Java integrates with the automation libraries.
+Best interview answer
+Our automation repositories are Java-based Cucumber frameworks. Java is used in the step definitions, reusable service and helper classes, REST clients, Selenium page objects, request and response POJOs, configuration providers, assertions, evidence generation and Xray reporting.  
+The main Java concepts I worked with were classes and objects, encapsulation, inheritance, interfaces, method overloading and overriding, collections, generics, constructors, exception handling, static and final constants, enums, Java streams, lambda expressions, ThreadLocal, file handling and JSON serialization.  
+For example, Cucumber steps call Java service methods, request POJOs are serialized into JSON, the REST client returns generic typed response objects, collections are used to validate API results, and Selenium helpers handle login and browser interactions. In Notification Manager, ThreadLocal and authenticated-session reuse supported isolated and faster regression execution. I enhanced the existing framework and reusable components; I did not build the entire framework from scratch.
+
+The strongest concepts for you to prepare deeply are: OOP, collections, generics, exceptions, strings, constructors, static/final, streams, file handling, JSON mapping and ThreadLocal. Avoid claiming deep knowledge of advanced concurrency, data structures or framework architecture unless you are comfortable answering follow-up coding questions.
+Cucumber step annotation
+@When("I login with valid username & password")
+public void dummy1() {
+}
+Cucumber runner configuration
+@CucumberOptions(
+    features = {"src/test/resources/features"},
+    glue = {
+        "com.thermofisher.nmits.bdd.di",
+        "com.thermofisher.nmits"
+    },
+    plugin = {
+        "com.aventstack.extentreports.cucumber.adapter." +
+        "ExtentCucumberAdapter:"
+    }
+)
+public class TestRunner
+        extends AbstractTestNGCucumberTests {
+}
+Other annotations used include:
+@Given
+@When
+@Then
+@And
+@Before
+@After
+@BeforeStep
+@DataProvider
+@JsonIgnoreProperties
+@Override
+@Inject
+==========================================================================================================================================================
+
+17. Environment variables and system properties
+Service: Audit Config
+Class: CustomRestClient
+Line: 98
+private String getConfigValue(
+        String key,
+        String defaultValue) {
+
+    String value = System.getenv(key);
+
+    if (value != null && !value.trim().isEmpty()) {
+        return value.trim();
+    }
+
+    value = System.getProperty(key);
+
+    return value != null && !value.trim().isEmpty()
+            ? value.trim()
+            : defaultValue;
+}
+[CustomRestClient.java (line 98)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/rest/CustomRestClient.java:98)
+Concepts present:
+- Environment-variable reading
+- JVM system-property reading
+- Null checks
+- String trimming
+- Conditional logic
+- Ternary operator
+- Default values
+This is directly related to Jenkins parameterization.
+==========================================================================================================================================================
+18. Arrays
+Service: Enterprise Data Orchestration
+Class: DataOrchestrationService
+Line: 78
+public CreateMetadataTypeResponse createMetadataType(
+        String[] token,
+        CreateMetadataTypeRequest request,
+        String tenant) throws Exception {
+
+    httpPost.setHeader("cookie", token[0]);
+    httpPost.setHeader("user-agent", token[1]);
+    httpPost.setHeader("tfs-user-info", token[2]);
+}
+[DataOrchestrationService.java (line 78)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-orchestration-service-automation/orchestration_service/src/main/java/com/thermofisher/enterprise/data/orchestration/service/service/DataOrchestrationService.java:78)
+What it means:
+- String[] stores a fixed indexed group of authentication values.
+- The values are accessed through token[0], token[1] and token[2].
+==========================================================================================================================================================
+19. String operations
+Service: Enterprise Data Orchestration
+Class: DataOrchestrationService
+Line: 72
+HttpGet httpGet = new HttpGet(
+        GET_ASSET_FROM_ASSETID_URL
+                .replace("{assetId}", assetId)
+                .replace("{tenant}", tenant));
+[DataOrchestrationService.java (line 72)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-orchestration-service-automation/orchestration_service/src/main/java/com/thermofisher/enterprise/data/orchestration/service/service/DataOrchestrationService.java:72)
+Other string operations found in the framework include:
+trim()
+isEmpty()
+contains()
+startsWith()
+split()
+replace()
+toLowerCase()
+toUpperCase()
+These are used for configuration, tags, URLs, tenants, authentication and validations.
+==========================================================================================================================================================
+20. Conditional statements
+Service: Audit Config
+Class: CustomRestClient
+Line: 87
+private void addMaintenanceHeader(
+        HttpUriRequest httpUriRequest) {
+
+    if (isMaintenanceEnabled()) {
+        httpUriRequest.setHeader(
+                "dss-testers",
+                "true");
+    }
+}
+[CustomRestClient.java (line 87)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/rest/CustomRestClient.java:87)
+What it does:
+- Evaluates whether maintenance mode is enabled.
+- Adds the header only when the condition is true.
+This is the Java implementation behind the maintenance-mode API handling.
+==========================================================================================================================================================
+21.  Type casting
+Service: Audit Config shared REST utility
+Class: CustomRestClient
+Line: 68
+if (httpUriRequest instanceof HttpPost) {
+    entity = ((HttpPost) httpUriRequest).getEntity();
+
+} else if (httpUriRequest instanceof HttpPut) {
+    entity = ((HttpPut) httpUriRequest).getEntity();
+}
+[CustomRestClient.java (line 68)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/rest/CustomRestClient.java:68)
+Concepts present:
+- instanceof
+- Downcasting from HttpUriRequest to HttpPost
+- Downcasting from HttpUriRequest to HttpPut
+==========================================================================================================================================================
+22. Dependency injection
+This is not a core-Java language feature, but it is an important framework concept.
+Service: Notification Manager
+Class: LoginSteps
+Line: 49
+@Inject
+WebDriver webDriver;
+
+@Inject
+WebDriverWait wait;
+
+@Inject
+NotificationApiV4 notificationApiV4;
+
+@Inject
+NotificationApiV5 notificationApiV5;
+
+@Inject
+ODataClientUtils oDataClientUtils;
+[LoginSteps.java (line 49)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/com/thermofisher/nmits/bdd/LoginSteps.java:49)
+What it means:
+- Required objects are supplied to the step class.
+- The step class does not manually create a new WebDriver or API client.
+- The same browser and framework state can be reused.
+This is relevant to the Notification Manager login/session optimization.
+==========================================================================================================================================================
+23. Parallel execution
+Service: Notification Manager
+Class: TestRunner
+Line: 25
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+[TestRunner.java (line 25)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/runner/TestRunner.java:25)
+What it means:
+- TestNG supplies Cucumber scenarios in parallel.
+- Combined with ThreadLocal, this keeps scenario-specific state isolated.
+- It contributed to reducing execution time.
+==========================================================================================================================================================
+24. Reflection
+Reflection is used by the framework for detailed failure reporting.
+Service: Notification Manager
+Class: AutomationHelperClass
+Line: 89
+@After
+public void tearDown(Scenario scenario) throws Exception {
+
+    if (scenario.getStatus() == Status.FAILED) {
+
+        Field field = scenario.getClass()
+                .getDeclaredField("delegate");
+
+        field.setAccessible(true);
+
+        TestCaseState testCaseState =
+                (TestCaseState) field.get(scenario);
+
+        Field stepResults = testCaseState.getClass()
+                .getDeclaredField("stepResults");
+
+        stepResults.setAccessible(true);
+    }
+}
+[AutomationHelperClass.java (line 89)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/main/java/com/thermofisher/nmits/helper/AutomationHelperClass.java:89)
+What it does:
+- Accesses Cucumber’s internal scenario state.
+- Retrieves individual failed-step results.
+- Adds detailed failure information to the report.
+Interview caution:
+Say that the existing framework uses reflection for failure reporting. Do not claim deep reflection expertise unless you personally modified this part.
+==========================================================================================================================================================
+25. Assertions
+Assertions are testing-library functionality used through Java.
+Service: Search Service
+Class: DMSearchService_HealthCheckTests
+Line: 26
+assertEquals(
+    String.format(
+        "Request Log : %s. Error: Status code comparison",
+        httpResponse.getRequestLog().toString()),
+    200,
+    httpResponse.getStatusCode());
+[DMSearchService_HealthCheckTests.java (line 26)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-data-module-search-service-automation/search_automation/src/test/java/com/thermofisher/datamodule/search/DMSearchService_HealthCheckTests.java:26)
+Assertions validate:
+- HTTP status codes
+- Response bodies
+- Error codes and messages
+- Database values
+- UI state
+- Search results
+- Tenant and asset data
+How these concepts are distributed across the repositories
+==========================================================================================================================================================
+Concise interview answer
+The repositories use Java throughout the automation layers. I worked with classes and objects, encapsulated request and response POJOs, constructors, inheritance, interfaces, method overloading and overriding, collections, generics, exception handling, static and final constants, enums, arrays, string operations, file handling and Java Properties.  
+We also used Java 8 streams and lambda expressions for processing cookies and scenario tags, ThreadLocal for parallel scenario isolation, Jackson for JSON serialization and deserialization, and reflection in the existing reporting framework. Cucumber, TestNG, JUnit, Selenium and dependency-injection annotations connect the Java implementation to feature execution, browser automation and assertions.
+
+For interviews, prepare most deeply for:
+1. Classes, objects and constructors
+2. Encapsulation, inheritance, interfaces and polymorphism
+3. Collections and generics
+4. Exceptions
+5. Strings and arrays
+6. Static and final
+7. Streams and lambdas
+8. File handling and Properties
+9. JSON serialization/deserialization
+10. ThreadLocal and parallel execution
+Those are the concepts most directly supported by your repository work.
+==========================================================================================================================================================
+
+Where Java is used in the framework:
+
+Cucumber feature scenario
+        ↓
+Java step-definition class
+        ↓
+Java service/helper class
+        ↓
+REST API, Selenium UI or database interaction
+        ↓
+Java request/response models and collections
+        ↓
+Assertions, screenshots, evidence and Xray reporting
+
+Repository-level usage: 
+| Repository	 	| Where Java is used                           														    |
+|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Audit Config		| Cucumber test suites, audit-configuration API calls, tenant request/response models, reusable REST client, maintenance headers and property handling 	    |
+| Audit Parser		| Parser API execution, readiness/staging/RabbitMQ response models, request validation and reusable REST utilities 					    |
+| Asset			| Asset creation/update, multipart upload, file-asset workflows, tenant initialization, metadata validation and orchestration-service integration 	    |
+| Metadata 	 	| Metadata type/set/value requests, response models, service utilities, JSON processing and database-related validation 				    |
+| Search 	 	| Search, wildcard search, suggestion and metadata-value APIs, search filters, request/response models and orchestration integration 			    |
+| Audit Asset 	 	| Audit-asset API workflows, tenant-aware requests, database/readiness responses, service helpers and validations 					    |
+| Notification Manager 	| Cucumber steps, Selenium login, tenant selection, API authentication, cookies, reusable sessions, reporting, Xray integration and parallel scenario state |
+| Enterprise Audit	| Audit reporting APIs, query/filter handling, audit orchestration utilities, response models and regression execution 					    |
+| User Preference 	| Preference APIs, service-feature configuration, tenant/user requests, database validation and reusable REST clients 					    |
+| Orchestration 	| Asset, metadata and search orchestration workflows, file uploads, REST services, login page objects and end-to-end validations 			    |
+| File Management 	| File upload/download workflows, file-resource utilities, HTTP requests, audit-file models, properties and API validations 				    |
+
+
+

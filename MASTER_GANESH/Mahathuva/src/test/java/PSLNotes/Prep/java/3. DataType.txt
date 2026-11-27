@@ -1,0 +1,64 @@
+DataType:
+To specify the type of the value.
+There are 2 types are datatypes we have:
+1. primitive data type
+2. non-primitive data type
+
+primitive data types are:
+1. byte
+2. short
+3. int
+4. long
+5. float
+6. double
+7. boolean
+8. char
+
+non-primitive data types are:
+1. all classes like pre-defined and user-defined classes,
+2. String,
+3. Array,
+4. Wrapper class,
+5. Interface,
+6. Object.
+
+Wrapper class:
+We can manipulate from one data type into another data type.
+from primitive to String:
+byte b= 56; 
+short s = 96;
+int i = 5689;
+long l = 45567987;
+float f = 45.2f;
+double d = 45.8956;
+char c = 'v';
+boolean b1 = false;
+
+Byte.toString(b);
+Short.toString(s);
+Integer.toString(i);
+Long.toString(l);
+Float.toString(f);
+Double.toString(d);
+Character.toString(c);
+Boolean.toString(b1);
+
+from String to Primitive:
+byte b= 56; 
+short s = 96;
+int i = 5689;
+long l = 45567987;
+float f = 45.2f;
+double d = 45.8956;
+boolean b1 = false;
+
+Byte.parseByte(b);
+Short.parseShort(s);
+Integer.parseInteger(i);
+Long.parseLong(l);
+Float.parseFloat(f);
+Double.parseDouble(d);
+Boolean.parseBoolean(b1);
+
+Note:
+We cannot change from String to char.

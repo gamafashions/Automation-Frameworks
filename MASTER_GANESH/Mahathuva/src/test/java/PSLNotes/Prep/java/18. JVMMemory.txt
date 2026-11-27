@@ -1,0 +1,145 @@
+What is Class Metadata?
+Class metadata is data about the class itself — information that the JVM stores about a class when it loads it.
+
+What kind of information does class metadata include?
+Class name (e.g., ClassA)
+Superclass name (which class it extends)
+Method signatures (method names, return types, parameters)
+Field info (names and types of variables in the class)
+Access modifiers (public, private, protected)
+Interfaces implemented by the class
+Annotations on the class, methods, or fields
+Constant pool (a table of literals and symbolic references used by the class)
+Bytecode of the methods (the compiled instructions JVM executes)
+
+Where is class metadata stored?
+In the Method Area of the JVM memory.
+
+Why is class metadata important?
+The JVM needs this info to know how to create objects, call methods, and manage variables.
+It supports reflection, letting code inspect classes and members at runtime.
+It helps with dynamic linking (resolving method calls, inheritance, etc.)
+
+Analogy
+Think of class metadata like a blueprint or instruction manual for building and using the class. The JVM 
+reads it to understand how to work with the class.
+
+Java Memory Location Table
+| **Item**                                                                 | **Memory Location**             | **Why?**                                                          |
+| ------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------- |
+| **Class**                                                                | Method Area                     | Class metadata is stored here when class is loaded                |
+| **Instance variable with declaration** (`int x = 10;`)                   | Heap                            | Stored as part of object                                          |
+| **Instance variable without declaration** (`int x;`)                     | Heap                            | Still part of object, gets default value (e.g., 0 for int)        |
+| **Static variable with declaration** (`static int y = 5;`)               | Method Area                     | Stored once per class                                             |
+| **Static variable without declaration** (`static int y;`)                | Method Area                     | Still in method area, default value (0 for int)                   |
+| **Final variable with declaration** (`final int z = 2;`)                 | Heap                            | Treated like a normal instance variable, just cannot be changed   |
+| **Final variable without declaration** (`final int z;`)                  | Compilation Error               | Must be initialized either during declaration or in constructor   |
+| **Static final variable with declaration** (`static final int A = 100;`) | Method Area                     | Constant value stored in method area, sometimes in constant pool  |
+| **Static final variable without declaration** (`static final int A;`)    | Compilation Error               | Must be initialized                                               |
+| **Method (non-static)**                                                  | Method Area                     | Code lives in method area                                         |
+| **Local variable - inside the method**                                   | Stack                           | Created during method execution and destroyed afterward           |
+| **Static variable with declaration - inside method**                     | Compilation Error               | Cannot declare static variables inside methods                    |
+| **Static variable without declaration - inside method**                  | Compilation Error               | Not allowed                                                       |
+| **Final variable with declaration - inside method**                      | Stack                           | Treated as a constant local variable                              |
+| **Final variable without declaration - inside method**                   | Stack (if initialized later)    | Must be assigned once, lives on stack                             |
+| **Static method**                                                        | Method Area                     | Method code is stored here                                        |
+| **Local variable - inside static method**                                | Stack                           | Same as normal method                                             |
+| **Static variable with/without declaration - inside static method**      | Compilation Error               | Cannot declare static variables inside any method                 |
+| **Final variable with/without declaration - inside static method**       | Stack                           | Same as normal method, must be assigned once                      |
+| **Final method**                                                         | Method Area                     | Only means it cannot be overridden, stored same as regular method |
+| **Local variable - inside final method**                                 | Stack                           | Final on method doesn’t affect local variable storage             |
+| **Static variable in final method (with/without)**                       | Compilation Error               | Static variables not allowed inside methods                       |
+| **Final variable (with/without) in final method**                        | Stack                           | Same as above, final only affects mutability, not memory          |
+| **Object** (`new ClassName()`)                                           | Heap                            | All objects go to heap memory                                     |
+| **Reference to object** (`ClassName obj`)                                | Stack                           | The reference (pointer) is on the stack                           |
+| **Using reference to call variables/methods**                            | Stack (reference) + Heap (data) | Reference is in stack, it accesses object members in heap         |
+=============================================================================================================
+✅ 1. final int a;
+public class ClassA {
+final int a;
+}
+⛔ Compilation Error
+Why? Final variables must be assigned exactly once. Here, a is never assigned, so the compiler complains.
+
+✅ 2. final int a = 10;
+public class ClassA {
+final int a = 10;
+}
+✅ No Error
+Why? You declared and initialized the final variable at the same time. It's assigned once = OK.
+
+❌ 3. Final variable initialized inside a method:
+public class ClassA {
+final int a;
+public void m1() {
+a = 10;
+}
+}
+⛔ Compilation Error
+Why? Final instance variables must be initialized in the constructor or an instance initializer block, 
+not inside regular methods. Assigning in m1() is too late — the object may already be created before m1() is 
+ever called.
+
+✅ 4. static int a;
+public class ClassA {
+static int a;
+}
+✅ No Error
+Why? Static variables can be declared without initializing. Their default value is 0 for int.
+
+✅ 5. static int a = 10;
+public class ClassA {
+static int a = 10;
+}
+✅ No Error
+Why? You initialized the static variable at the point of declaration. All good.
+
+✅ 6. static int a; modified inside non-static method:
+public class ClassA {
+static int a;
+public void m1() {
+a = 10;
+}
+}
+✅ No Error
+Why? You’re modifying a static variable inside a method. That's allowed. Static means class-level, but it can 
+be read or written from instance methods too.
+
+✅ 7. static int a; modified inside static method:
+public class ClassA {
+static int a;
+public static void m1() {
+a = 10;
+}
+}
+✅ No Error
+Why? Static method accessing static variable — this is very common and valid. Both belong to the class, so no issue.
+
+✅ Summary Table:
+| Code Snippet                                | Compilation Status   | Reason                                    |
+| ------------------------------------------- | ------------------   |----------------------------------------- |
+| `final int a;`                              | ❌ Error            | Not initialized                           |
+| `final int a = 10;`                         | ✅ OK               | Assigned once                             |
+| `final int a;` → initialized in method      | ❌ Error            | Must be in constructor/init block         |
+| `static int a;`                             | ✅ OK               | Default value = 0                         |
+| `static int a = 10;`                        | ✅ OK               | Explicit assignment                       |
+| Modify `static int a;` in non-static method | ✅ OK               | Static can be accessed in instance method |
+| Modify `static int a;` in static method     | ✅ OK               | Static used with static                   |
+===============================================================================================================
+Java Memory Model — Key Areas:
+| Memory Area                    | What It Stores                                                        |
+| ------------------------------ | --------------------------------------------------------------------- |
+| **Heap**                       | Objects created using `new`, arrays, instance variables               |
+| **Stack**                      | Local variables, method call data, references                         |
+| **Method Area**                | Class metadata, static variables, static methods, constant pool       |
+| **SCP (String Constant Pool)** | Subsection of Method Area — stores string literals & interned strings |
+| **Program Counter (PC)**       | Keeps track of the current executing instruction in a thread          |
+| **Native Method Stack**        | Supports native (non-Java) method execution (like C/C++ code)         |
+| **Runtime Constant Pool**      | Stores symbolic references, part of method area                       |
+
+A Few Highlights:
+SCP is inside the Method Area (or Metaspace in Java 8+).
+Metaspace (replaced Method Area) in Java 8+ but conceptually holds the same data.
+Heap and Stack are the main spaces developers interact with.
+PC and Native Method Stack are lower-level and usually abstracted away.
+===============================================================================================================

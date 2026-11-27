@@ -1,0 +1,420 @@
+- In API-focused repositories, Selenium is mainly used for browser login, authentication-cookie extraction, screenshots, and test setup.
+- In Notification Manager, Selenium performs login and tenant selection, then transfers the authenticated browser session to API clients.
+- Audit Config, Enterprise Audit, and Orchestration contain broader UI automation utilities such as page objects, waits, dropdowns, frames, windows, JavaScript, and Selenium Grid execution.
+Line numbers below refer to the current local checkout.
+
+1. WebDriver interface
+WebDriver is the main Selenium interface used to control the browser.
+Service: Notification Manager; Class: LoginSteps; 
+
+@Inject
+WebDriver webDriver;
+
+The same driver is used for navigation, locating elements, login, cookies, and browser cleanup.
+Interview explanation:
+We used the Selenium WebDriver interface as the central browser-control object and injected it into step-definition classes.
+==========================================================================================================================================================
+2. Local and remote browser execution
+The framework supports both:
+Local execution using ChromeDriver
+Remote execution using RemoteWebDriver and Selenium Grid
+
+Service: Notification Manager; Class: TestingModule; Lines: 207–220
+
+if (useGrid) {
+    RemoteWebDriver remoteDriver = new RemoteWebDriver(new URL(nodeUrlOfHub),options);
+    driver = remoteDriver;
+} else {
+    ChromeDriver chromeDriver = new ChromeDriver(options);
+    driver = chromeDriver;
+}
+
+[TestingModule.java (line 207)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-edt-notification-manager-nmits/notification_manager_automation-bdd/src/test/java/com/thermofisher/nmits/bdd/di/TestingModule.java:207)
+
+Interview explanation:
+The same tests can run locally with ChromeDriver or remotely through Selenium Grid, depending on the runtime configuration.
+
+This was an important part of the Notification Manager execution optimization.
+==========================================================================================================================================================
+3. Selenium Grid
+Selenium Grid is used to execute browsers remotely and support faster or parallel execution.
+
+Service: Notification Manager; Class: TestingModule; Line: 212
+
+RemoteWebDriver remoteDriver = new RemoteWebDriver(new URL(nodeUrlOfHub),options);
+SessionId sessionId = remoteDriver.getSessionId();
+
+Grid-related browser creation is also present in Audit Config, Enterprise Audit, and Orchestration.
+
+Important distinction:
+Selenium Grid is not a separate UI-testing concept such as a locator or wait. It is the remote browser-execution infrastructure used by Selenium tests.
+==========================================================================================================================================================
+4. ChromeOptions and browser capabilities
+ChromeOptions configures how Chrome should start.
+
+Service: Notification Manager; Class: TestingModule; Line: 185
+
+ChromeOptions options = new ChromeOptions();
+
+options.addArguments("--remote-allow-origins=*");
+options.addArguments("--disable-dev-shm-usage");
+options.addArguments("--no-sandbox");
+options.addArguments("--disable-gpu");
+
+options.setCapability("se:downloadsEnabled", true);
+
+Concepts used:
+- Browser arguments
+- Browser capabilities
+- Download enablement
+- Incognito execution
+- Extension disabling
+- Certificate handling
+- Proxy configuration
+==========================================================================================================================================================
+5. Browser navigation
+Service: Enterprise Audit shared utility; Class: WebdriverUtils; Lines: 67–93
+
+driver.get(url);
+
+driver.navigate().to(url);
+driver.navigate().refresh();
+driver.navigate().back();
+
+String currentURL = driver.getCurrentUrl();
+
+[WebdriverUtils.java (line 67)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-audit-service-automation/services-automation/automation-support-utilities/src/main/java/com/thermofisher/cloud/automation/utility/loginmodule/WebdriverUtils.java:67)
+
+These methods are used to:
+- Open the application.
+- Move to another URL.
+- Refresh the page.
+- Navigate backwards.
+- validate the current URL.
+==========================================================================================================================================================
+6. Selenium locators
+Different locator strategies are used.
+
+By.id("runReportButton");
+By.name("searchBoxInput");
+By.cssSelector("#ar-table-tbody .ar-tbody-row");
+By.xpath("//button[normalize-space()='Submit']");
+
+Locator types confirmed in the repositories include:
+- By.id
+- By.name
+- By.className
+- By.tagName
+- By.cssSelector
+- By.xpath
+
+Service: Audit Config; Class: AuditConfigurationPage; Lines: 25–36
+[AuditConfigurationPage.java (line 25)](/C:/Users/mahathuvasri/IdeaProjects/dsbu-audit-config-service-automation/services-automation/audit-config-service-bdd/src/main/java/com/thermofisher/cloud/automation/audit/config/service/helper/pageObjects/AuditConfigurationPage.java:25)
+==========================================================================================================================================================
+7. WebElement handling
+WebElement represents an element found on the webpage.
+Service: Notification Manager; Class: LoginSteps;
+
+WebElement searchBox = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+searchBox.clear();
+searchBox.sendKeys(tenant);
+
+Common element operations used include:
+click()
+clear()
+sendKeys()
+getText()
+isDisplayed()
+getAttribute()
+==========================================================================================================================================================
+8. findElement() and findElements()
+Service: Notification Manager; Class: LoginSteps; Lines: 109–113
+
+findElement()
+Used when a single element is expected:
+WebElement acceptCookieButton = webDriver.findElement(By.cssSelector("#truste-consent-button"));
+
+findElements()
+Used when an element may be optional:
+List<WebElement> cookieBanner = webDriver.findElements(By.cssSelector("#truste-consent-content"));
+if (!cookieBanner.isEmpty()) {
+    // Cookie banner is present
+}
+
+Using findElements() for optional elements avoids immediately throwing NoSuchElementException.
+==========================================================================================================================================================
+9. Page Object Model
+Page classes keep locators and page-specific actions outside the step definitions.
+Service: Audit Config; Class: AuditConfigurationPage; Line: 22
+
+public class AuditConfigurationPage extends CommonPage {
+    private static final By SAVE_BUTTON = By.xpath("//core-button[@label='Save']");
+    private final WebDriver driver;
+    public AuditConfigurationPage(WebDriver driver) {
+        super(driver);
+        this.driver = driver;
+    }
+}
+Benefits:
+- Centralized locators
+- Reusable page actions
+- Reduced duplication
+- Easier locator maintenance
+- Separation between business scenarios and Selenium implementation
+Page-object classes confirmed include:
+- HomePage
+- CommonPage
+- AuditConfigurationPage
+- LoginPage
+- MainPage
+==========================================================================================================================================================
+10. PageFactory
+The shared Enterprise Audit utility also uses Selenium PageFactory.
+Service: Enterprise Audit; Class: WebdriverUtils; Line: 283
+
+reusableUtils = PageFactory.initElements(driver, ReusableUtils.class);
+
+This initializes page-object fields using the current WebDriver.
+==========================================================================================================================================================
+11. Explicit waits
+Explicit waits wait for a particular condition before continuing.
+Service: Audit Config; Class: CommonPage; Lines: 79–86
+WebDriverWait wait = new WebDriverWait(rwDriver, Duration.ofSeconds(timeInSec));
+wait.until(ExpectedConditions.elementToBeClickable(locator));
+
+Another example:
+wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+
+Expected conditions used include:
+- visibilityOf
+- visibilityOfElementLocated
+- visibilityOfAllElements
+- presenceOfElementLocated
+- elementToBeClickable
+- urlContains
+==========================================================================================================================================================
+12. Implicit wait
+Service: Notification Manager; Class: TestingModule; Line: 225
+
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWaitSeconds));
+
+Implicit wait applies a default element-search timeout to the WebDriver session.
+
+Interview caution:
+Our framework contains both implicit and explicit waits. For individual dynamic elements, explicit waits provide more precise synchronization.
+==========================================================================================================================================================
+13. JavaScript and application-readiness waits
+The framework checks whether the browser and JavaScript application have finished loading.
+
+Service: User Preference shared helper; Class: JSWaiter; Lines: 24–60
+
+this.jsExec = (JavascriptExecutor) this.jsWaitDriver;
+boolean jsReady = this.jsExec.executeScript("return document.readyState").toString().equals("complete");
+if (!jsReady) {
+    this.jsWait.until(jsLoad);
+}
+
+The shared waiter also checks:
+- document.readyState
+- Active jQuery requests
+- Angular pending requests
+- Loading elements
+This helper pattern appears in several service repositories.
+==========================================================================================================================================================
+14. JavaScriptExecutor
+JavaScript execution is used when normal Selenium interaction is insufficient.
+
+Service: Notification Manager; Class: LoginSteps; Line: 138
+
+((JavascriptExecutor) webDriver).executeScript("arguments[0].click();",acceptCookieButton);
+
+It is also used for:
+- Clicking an intercepted element.
+- Working with Shadow DOM.
+- Scrolling elements into view.
+- Reading the browser user-agent.
+- Checking page readiness.
+==========================================================================================================================================================
+15. Shadow DOM handling
+The login fields are inside web-component Shadow DOM.
+
+Service: Notification Manager; Class: LoginSteps; Lines: 158–175
+
+WebElement shadowHost = wait.until(ExpectedConditions.presenceOfElementLocated(shadowHostLocator));
+Boolean valueSet = (Boolean) ((JavascriptExecutor) webDriver).executeScript("var root=arguments[0].shadowRoot;" + "var input=root.querySelector('input');"  + "input.value=arguments[1];", shadowHost, value);
+
+Interview explanation:
+Standard locators found the Shadow Host, and JavaScript was used to access the shadow root and enter values into the internal input element.
+==========================================================================================================================================================
+16. Dropdown handling using Select
+
+Service: Audit Config; Class: UIHelper; Line: 150
+
+Select select = new Select(findWebElementBy(By.xpath("//select[@aria-label='items per page']")));
+select.selectByValue(value);
+
+The framework also retrieves the selected option using:
+select.getFirstSelectedOption().getText();
+
+Custom dropdowns that are not HTML <select> elements are handled through XPath and click operations.
+==========================================================================================================================================================
+17. Actions class
+Actions is used for advanced mouse interaction.
+
+Service: Enterprise Audit shared utility; Class: WebdriverUtils; Lines: 128–140
+
+Actions action = new Actions(driver);
+action.moveToElement(element).build().perform();
+
+Other actions used:
+action.contextClick(element);
+action.click(element);
+
+These support:
+- Mouse hover
+- Right-click
+- Action-based click
+==========================================================================================================================================================
+18. Frame handling
+
+Service: Enterprise Audit shared utility; Class: WebdriverUtils; Lines: 144–149
+
+driver.switchTo().frame(frameElement);
+driver.switchTo().defaultContent();
+
+This switches from the main document into an iframe and then returns to the main page.
+==========================================================================================================================================================
+19. Multiple-window and tab handling
+
+Service: Enterprise Audit shared utility; Class: WebdriverUtils; Lines: 280–313
+
+String parentHandle = driver.getWindowHandle();
+for (String windowHandle : driver.getWindowHandles()) {
+    driver.switchTo().window(windowHandle);
+}
+driver.switchTo().window(parentHandle);
+
+The utility also closes unwanted windows and switches back to the original one.
+==========================================================================================================================================================
+20. Cookie and authenticated-session handling
+This is one of the most important Selenium uses in Notification Manager.
+
+Service: Notification Manager; Class: LoginSteps; Lines: 239–249
+
+Set<Cookie> cookies = webDriver.manage().getCookies();
+String finalCookie = cookies.stream().map(cookie -> cookie.getName() + "=" + cookie.getValue()).collect(Collectors.joining(";"));
+
+The browser user-agent is also collected:
+String userAgent = (String) ((JavascriptExecutor) webDriver).executeScript("return navigator.userAgent;");
+
+These values are transferred to the API clients.
+
+Interview explanation:
+Selenium performed the browser authentication once. We then reused the browser cookies and user-agent in the API clients instead of repeating UI login for every test.
+
+This contributed to reducing Notification Manager regression execution from approximately eight hours to fifteen minutes.
+==========================================================================================================================================================
+21. Screenshot capture
+
+Service: Search shared reporting utility; Class: Reports; Lines: 142–145
+
+TakesScreenshot screenshotDriver = (TakesScreenshot) webDriver;
+String screenshot = screenshotDriver.getScreenshotAs(OutputType.BASE64);
+
+The Base64 screenshot is attached to the test report as evidence.
+This pattern also exists in several other service repositories.
+==========================================================================================================================================================
+22. Selenium exception handling and retries
+Examples found include:
+- ElementClickInterceptedException
+- StaleElementReferenceException
+- NoSuchElementException
+- TimeoutException
+- WebDriverException
+
+Intercepted click
+Service: Notification Manager; Class: LoginSteps; Lines: 142–148
+try {
+    element.click();
+} catch (
+    ElementClickInterceptedException e) {
+
+    acceptCookieBannerIfDisplayed();
+    webDriver.findElement(locator).click();
+}
+
+Stale element retry
+Service: Audit Config; Class: UIHelper; Lines: 388–393
+
+try {
+    super.scrollToView(locator);
+} catch (
+    StaleElementReferenceException e) {
+
+    super.scrollToView(locator);
+}
+These recover from temporary browser and DOM problems.
+==========================================================================================================================================================
+23. Selenium proxy configuration
+During maintenance-mode testing, the Chrome session is routed through a proxy.
+
+Service: Notification Manager; Class: TestingModule; Lines: 242–258
+
+Proxy seleniumProxy = new Proxy();
+seleniumProxy.setProxyType(Proxy.ProxyType.MANUAL);
+seleniumProxy.setHttpProxy(proxyAddress);
+seleniumProxy.setSslProxy(proxyAddress);
+options.setProxy(seleniumProxy);
+options.setAcceptInsecureCerts(true);
+
+This allows the proxy to inject the dss-testers header into browser requests.
+The same pattern is present in Audit Config, Enterprise Audit, and Orchestration.
+==========================================================================================================================================================
+24. Browser lifecycle management
+Before execution:
+driver.manage().deleteAllCookies();
+After execution:
+webDriver.quit();
+
+Service: Notification Manager; Classes: TestingModule and LoginSteps; Lines: 224 and 280–292
+
+The purpose is to:
+- Start each scenario with controlled browser state.
+- Avoid stale authentication between scenarios.
+- Release local or Grid browser sessions.
+- Prevent session and resource leakage.
+==========================================================================================================================================================
+25. UI validation using Selenium state
+The tests validate browser state using methods such as:
+webDriver.getCurrentUrl();
+element.isDisplayed();
+element.getText();
+element.getAttribute("value");
+For example:
+wait.until(ExpectedConditions.urlContains(homePage));
+assertTrue(webDriver.getCurrentUrl().startsWith(homePage));
+
+Service: Notification Manager; Class: LoginSteps; Lines: 232–236
+
+The assertion itself is from the testing library, while Selenium supplies the actual browser value.
+==========================================================================================================================================================
+Repository-level Selenium usage
+Repository/service	Main Selenium usage
+Audit Config		Page objects, locators, UI actions, waits, dropdowns, JavaScript, Grid, proxy handling, stale-element recovery
+Audit Parser		Browser setup, authentication support, JavaScript waits, screenshots and reporting
+Asset			Browser authentication, driver setup, JavaScript waits, screenshots and reporting
+Metadata		Browser authentication, driver setup, JavaScript waits, screenshots and reporting
+Search			JavaScript waits, screenshots and reporting
+Audit Asset		Browser authentication, driver setup, JavaScript waits, screenshots and reporting
+Notification Manager	UI login, Shadow DOM, tenant selection, explicit waits, cookies, session reuse, Grid, proxy handling and browser cleanup
+Enterprise Audit	Browser factory, page objects, Actions, frames, windows, navigation, waits, screenshots, Grid and proxy handling
+User Preference		Browser authentication, JavaScript waits, screenshots and reporting
+Orchestration		Browser login, page objects, locators, waits, Grid, proxy handling and authenticated session support
+File Management		Browser authentication, JavaScript waits, screenshots and reporting
+
+
+Best interview answer
+We used Selenium mainly for browser-based authentication, UI interaction, tenant selection, and evidence capture. The frameworks use WebDriver, ChromeDriver and RemoteWebDriver, Selenium Grid, ChromeOptions, different locator strategies, WebElement operations, page objects, implicit and explicit waits, JavaScriptExecutor, Shadow DOM handling, Select, Actions, frames, multiple windows, cookies, screenshots, exception recovery, and browser lifecycle management.
+In Notification Manager, Selenium had an important hybrid role. We logged in through the browser, extracted the authenticated cookies and user-agent, and reused them in the API clients. Together with Selenium Grid and reduced repeated setup, this helped reduce regression execution from approximately 8 hours to 15 minutes.
+I enhanced and maintained these existing Selenium components and test flows; I did not build the complete Selenium framework from scratch.
+==========================================================================================================================================================

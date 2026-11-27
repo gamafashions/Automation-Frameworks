@@ -1,0 +1,94 @@
+Inheritance:
+We can access one class property into another class. It helps to code reusability and creates a relationship 
+between classes. 
+[If we are doing inheritance, we dont need to create an object for the another class, so we
+can save the memory.]
+
+We can achieve inheritance using extends and implements keyword.
+
+Class to class & Interface to Interface we can use extends keyword
+Class to interface we can use implements keyword.
+Interface to class is not possible. (A class cannot extend an interface, and an interface cannot implement a class.)
+
+[
+class extends class 
+interface extends interface
+interface extends interface1, interface2 
+class implements interface 
+class extends class implements interface1, interface2, interface3  - Hybrid Inheritance (only python, c++)
+]
+
+There are 5 types of inheritance we have.
+1. Single Inheritance
+2. MultiLevel Inheritance
+3. Hierarchy Inheritance
+4. Multiple Inheritance
+5. Hybrid Inheritance
+
+1. Single Inheritance:
+From one child class inherit with one parent class.
+Ex: Class B extends class A.
+
+2. MultiLevel Inheritance:
+One class inherits from another, which is already a child of some other class.
+Ex: 
+Class B extends Class A
+Class C extends Class B
+
+3. Hierarchy Inheritance: One parent - multiple child
+One parent class has multiple child classes.
+Ex:
+Class B extends Class A
+Class C extends Class A
+Class D extends Class A
+
+4. Multiple Inheritance: one child - multiple parent - class doesnot support, only interface support
+One class inherits from more than one parent class. But Java doesnot support multiple inheritance through classes, but a class can implement multiple interfaces.
+Ex:
+class Child implements Father, Mother
+
+5. Hybrid Inheritance: 
+Hybrid inheritance is a combination of two or more types of inheritance. Java does not support hybrid inheritance through classes, but it can be achieved using interfaces.
+For example, a combination of hierarchical + multiple inheritance can be created using interfaces.
+Hierarchical inheritance:
+       Animal
+       /    \
+     Dog    Cat
+One parent (Animal) has multiple children (Dog and Cat).
+
+Multiple inheritance:
+     Dog    Cat
+       \    /
+        Pet
+One child (Pet) gets behavior from multiple interfaces (Dog and Cat).
+==========================================================================================================================================================
+How to create 4 objects: 
+public class Class B extends Class A
+Class B b = new Class B(); = access both current and parent class property
+Class A a = new Class A(); = access only parent class property
+Class A a1 = new Class B(); = access only parent class property (upcasting)
+Class B b1 = new Class A(); = not possible
+==========================================================================================================================================================
+Class implements Interface:
+When a class implements an interface,  the unimplemented method in that interface will be overridden 
+in the class. Then we give an implementation for that overridden method and use it. 
+
+==========================================================================================================================================================
+Keynotes: 
+
+ore package la iruka class oda property a access panrathuku import no needed. 
+But Different package la iruka class oda property a access panrathuku import venum.  
+
+ 
+without doing inheritance also we can call another class property. we can create an object for that class in the current class, then we can call the method or access the property of the another class. 
+==========================================================================================================================================================
+Upcasting means assigning a child class object to a parent class reference. It is allowed because the child is also a type of the parent.
+A a = new B();   // Upcasting ✅
+Upcasting → child object → parent reference
+Upcasting = child object → parent reference. It is mainly used for runtime polymorphism and flexibility.
+---------
+Downcasting happens when you explicitly cast a parent reference to a child reference.
+B b = (B) a;    // Downcasting ✅ 
+Downcasting → parent reference → child reference
+Downcasting is used when we have a parent reference but need to access the child-specific members.
+==========================================================================================================================================================

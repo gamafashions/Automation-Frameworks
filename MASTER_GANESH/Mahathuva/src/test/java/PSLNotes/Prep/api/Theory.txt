@@ -1,0 +1,738 @@
+What is API Chaining?
+API chaining is the process where the output (response) from one API is used as the input for the next API 
+in a sequence of calls. 
+
+Example (Simple Scenario):
+Imagine an eCommerce app with these APIs:
+Login API → returns a token
+Create Order API → requires that token in the header
+Get Order Details API → needs orderId from the previous response
+
+RestAssured.baseURI="";
+AuthToken tokencred = new AuthToken("username", "password");
+RequestSpecification rs = RestAssured.given();
+Response res = rs.header("Accept","application/json")
+.header("content-Type","application/json")
+.body(tokencred)
+.log().all().post();
+int resCode = res.getStatusCode();
+Assert.assertEquals(rescode, 201 );
+String body = res.getBody().asPrettyString();
+JSONPath path = new JSONPath(body);
+String token = path.getString("token");
+==============================================================================================================
+* Making Request
+*
+* 1.HTTP/HTTPS methods **
+* 2.URL  **
+* 3.Accept/Content-type : application/json
+* 4.Header - key:value (Accept/Content-type : application/json)
+* 5.Request body - POST,PUT,PATCH (Rarely need(95% no need) based on the API design)
+* 6.Params - path/query param
+*   path : /mobile
+*   query:?samsung=a30&ram=4gb&rom=256gb
+* 7.Authorization
+* 8.Cookies
+==============================================================================================================
+* Response
+*
+*  1.Response code/ status code **
+*  2.status line : OK  **
+*  3.Response time  **
+*  4.content-type : application/json **
+*  5.Response body  **
+*  6.Response header (Authorization)
+*  7.Response cookies
+==============================================================================================================
+* CRUD operations:
+* create   - POST		-	For creating new resource we can use POST method. 
+* retrieve - GET		-	For retrieving existing resource we can use GET method. 
+* update   - PUT/PATCH	-	For update existing resource we can use PUT & PATCH method. 
+* delete   - DELETE		-	For deleting the existing resource we can use DELETE method. 
+==============================================================================================================
+*  Head     			- to check only the available header (No response body)
+*  Options  			- to check only the available request methods (No response body)
+==============================================================================================================
+* URI - URL+URN
+* URI- uniformed resource identifier
+* URL- uniformed resource locator
+* URN- uniformed resource number
+==============================================================================================================
+* Authentication vs Authorization
+*
+* Authentication is the process of verifying the identity of a user.
+* Authorization is the process of verifying the permissions of an authenticated user.
+==============================================================================================================
+* Authorization (security & Privilege (Access Restricted))
+*
+* 1. No Auth
+* 2. Basic Auth **
+* 3. Bearer Token Auth **
+* 4. O Auth 2 (2 Factor)
+* 5. O Auth 1
+* 6. JWT (Json web Token ) Auth
+* 7. API Key Auth
+
+* Bearer Token :Bearer fgchjkl;i9876r5e467890iougfsre45trdgfcdsdrtyuiojkhvhcde54trdgfc
+* JWT Token :fgchjkl;i9876r5e467890iougfsre45trdgfcdsdrtyuiojkhvhcde54trdgfc
+-------------------------------------------------------------------------------
+OAuth 2.0 is an authorization framework that allows third-party applications to access a user's resources 
+without sharing their credentials (like username/password).
+
+How to Explain as a Senior API Test Engineer:
+As an API test engineer, we often test endpoints that require secure and controlled access. OAuth 2.0 helps us 
+authorize users or systems without exposing sensitive data like passwords. It provides access tokens that 
+represent the user's permission to access specific resources."
+
+As a Test Engineer, You Should Validate:
+Token expiry and refresh flows
+Scopes (permissions) — e.g., read-only vs write access
+Unauthorized access (invalid/missing token)
+Token revocation and reuse
+Rate limiting and security boundaries per token
+------------------------------------------------------------------------------------
+What is Rate Limiting (in APIs)?
+Rate limiting is a technique used to control how many requests a user, client, or IP can make to an API 
+within a given time window.
+ 
+Rate limiting restricts how often someone can hit your API — to prevent abuse, protect servers, and ensure 
+fair usage.
+
+"100 requests per minute" — means a client can only send 100 requests every 60 seconds.
+On the 101st request, the server will respond with an error like 429 Too Many Requests.   
+==============================================================================================================
+* Request body mandatory			* Response body mandatory
+*									*
+* POST								* POST
+* PUT								* PUT
+* PATCH								* GET
+==============================================================================================================
+* No Request body					* No Response body
+*									*
+* GET								* PATCH
+* DELETE							* DELETE
+==============================================================================================================
+What is Idempotent?
+The same request with the same data, when hit multiple times by the client, results in the same outcome and 
+doesn't cause additional changes on the server — this is called an idempotent method in APIs.
+
+No matter how many times you make the same request, the result stays the same.
+-- same request | multiple times | same result --
+	         
+Idempotent HTTP Methods:
+Idempotent Method
+GET		-	Doesn’t change data
+PUT		-	Replaces resource — same data, same result
+DELETE	-	Once deleted, further deletes do nothing
+HEAD	-	Just fetches headers
+OPTIONS	-	Just checks allowed methods
+PATCH	-		 
+		
+Not Idempotent Methods:
+POST	-	Creates a new resource each time — multiple posts = duplicates
+PATCH	-	Not always idempotent — it partially updates, so effect may change every time
+==============================================================================================================
+* Web Services
+*
+* Widely used webservies:
+*
+* 1. Rest webservices / Restful webservices - 60%  - stateless (no session memory on server)
+* 2. Soap webservices                       - 20%  - stateful (session memory on server)
+		
+* All webservices are API, but All API are not webservices
+		
+REST is an architectural style that uses the HTTP protocol to build web services, called RESTful web services.
+SOAP is a protocol (not an architectural style) used to build web services, called SOAP web services.
+==============================================================================================================
+HTTP Method Used in SOAP Web Services:
+SOAP typically uses the POST method to send requests.
+	 
+Why POST?
+SOAP messages are sent in an XML format inside the body of the HTTP request.
+	 
+POST is the most suitable method for sending data in the body, especially when the request is complex
+(like SOAP envelopes).
+	 
+Even for reading data (like a GET in REST), SOAP will still use POST, because the request body carries 
+the XML.
+
+* Key Points:
+Method: Always POST
+Content-Type: text/xml
+Payload: SOAP XML envelope
+==============================================================================================================
+1. Can we create new resource using PUT method? 
+Yes.  
+
+How? 
+While creating a new resource we have to provide the existing id.  
+==============================================================================================================
+2. HTTPS Methods: 
+POST 
+PUT 
+PATCH 
+GET 
+DELETE 
+HEAD 
+OPTIONS are widely using http methods for restful webservices.  
+
+SOAP supports its own method like POST.  
+==============================================================================================================
+3. Versioning? 
+Versioning means maintaining different versions of an API to support changes without breaking existing 
+clients. 
+
+Why it's needed: 
+To update or improve an API (e.g., adding new features or fixing design mistakes) 
+While still supporting older clients who use the previous version 
+
+Method								Example 
+URL Path Versioning					/api/v1/users or /api/v2/users 
+Header Versioning					Accept: application/vnd.api.v1+json 
+Query Param Versioning				/users?version=1 
+---------------------------------------------------------------------------------------------
+What is Versioning in APIs?
+API Versioning is the practice of managing changes and updates to an API without breaking existing client 
+integrations.
+
+Why It’s Needed:
+Imagine you update an API to change the response format or add new fields.
+Old apps using the previous format might break if you don’t manage this properly.
+
+That’s where versioning helps — it allows you to maintain backward compatibility.
+
+As a Senior API Test Engineer, You Can Say:
+“API versioning ensures consumers of the API can continue to use older versions reliably while we evolve or 
+enhance newer versions. It helps us support multiple consumers with different expectations.”
+
+Common Versioning Strategies:
+Method				Example									Notes
+URI versioning		/api/v1/users							Most common and visible. Easy to test/debug.
+Header versioning	Accept: application/vnd.myapi.v1+json	Clean URLs, but needs custom header handling.
+Query param			/users?version=1						Quick to implement, but not RESTful.
+Media type version	Content-Type: application/json;v=1		Used in enterprise-level APIs.
+ 
+As a Tester, You Should Validate:
+1. Each version returns expected structure and behavior.
+2. Backward compatibility is maintained (v1 still works after v2 is released).
+3. Version-specific behavior (e.g., fields added, removed, renamed).
+4. Deprecation notices for older versions (headers, logs, responses).
+5. Documentation is clear and separate per version.
+
+Example:
+v1:
+GET /api/v1/user/123{ "name": "Raj", "email": "raj@example.com" } 
+v2:
+GET /api/v2/user/123{ "fullName": "Raj Kumar", "email": "raj@example.com", "phone": "1234567890" } 
+Old clients continue using v1; new clients use v2.
+
+Summary (You Can Say in a Team Meeting):
+“Versioning is critical in API development — it prevents breaking changes from impacting users. As testers, 
+we ensure that old and new versions coexist correctly, and each behaves as documented.”
+===================================================================================================================== 
+4. Session id?  
+A session ID is a unique identifier assigned to a user session after login or first visit, stored in cookies 
+or URL. 
+
+Why it’s needed: 
+To track the user’s session across multiple requests. 
+Especially in stateless protocols like HTTP (which forgets everything between requests). 
+==============================================================================================================
+5. Stateless? 
+Stateless means the server does not store any information about the client's previous requests — every request 
+is treated as a new, independent one. 
+
+Why it matters: 
+Makes systems scalable and easier to maintain. 
+Each request contains everything the server needs to process it. 
+
+Feature					Stateless						Stateful 
+Server memory 			Doesn’t store session info 		Stores session or client info 
+Scalability				Highly scalable					Harder to scale 
+Example					REST API						Traditional web apps (with sessions) 
+==============================================================================================================
+6. What is cookies? 
+A cookie stores user-related data on the client-side (browser) to remember things like login status, 
+preferences, and session IDs. 
+
+Where is it used? 
+Use Case					Example 
+Session management			Keep users logged in 
+Personalization				Remember theme, language, preferences 
+Tracking					Analytics and user behavior tracking 
+E-commerce					Remember items in cart 
+==============================================================================================================
+7. What is the purpose of headers? 
+Headers are used to send additional information between the client and server — like instructions, settings, 
+or metadata.  
+Cache - Control, Tells how the response should be cached. 
+Cookie - Sends saved cookies from client to server. 
+Authorization - Sends credentials (like token or basic auth) to authenticate the client 
+Content type – client instructing the server about the format of the request body 
+Accept – Tells the server what type of response the client expects 
+==============================================================================================================
+8. What is an API? 
+API stands for Application Programming Interface.  
+It's acts as a intermediator to communicate between two different applications or 2 different modules.   
+The communication will be  request and response. 
+The request will be sent from client to server thru API and response will be received from server to client 
+thru API. 
+If communication happened over the internet, it is called webservices. Widely we are using 2 webservices like 
+Restful webservices and SOAP webservices.  
+All the webservices are API, whereas all APIs are not webservices. 
+Ex: API – Selenium dependency. Web: Payment Gateway 
+==============================================================================================================
+9. What’s the difference between SOAP and REST APIs? 
+REST is an architectural style that uses the HTTP protocol to build web services, called RESTful web services. 
+SOAP is a protocol (not an architectural style) used to build web services, called SOAP web services. 
+REST supports POST, PUT, GET, DELETE, PATCH. Whereas SOAP supports only its own method POST thru XML. 
+REST supports formats like JSON, XML, HTML, Javascript, text, etc.. Whereas SOAP supports only XML formats. 
+REST supports mostly HTTP, whereas SOAP support HTTP, SMTP, TCP, etc.. 
+REST is lightweight and faster, whereas SOAP is heavier and more complex. 
+Most companies prefer REST nowadays because of its simplicity and speed. 
+In my project i used REST Webservices.  
+==============================================================================================================
+10. Making Request or What’s the structure of a typical API request? 
+An API request includes the HTTP method, the endpoint URL, headers (like content type), optional body for 
+methods like POST/PUT, path or query parameters for filtering, authorization for secure access, and 
+sometimes cookies for session management. Each part helps in building a complete and meaningful request to the 
+server. 
+
+End Point (URL) - This is the address where the request is sent. (Example: https://api.example.com/users) 
+
+HTTP Method - Defines what action to perform.(GET – to fetch data, POST – to create data, PUT – to update data, 
+DELETE – to remove data, Patch – to partial update) 
+
+Headers - Extra information sent with the request, like Content-Type: application/json, Authorization: 
+Bearer <token> 
+
+Body - Used mainly in POST, PUT, etc., to send data to the server (usually in JSON format). 
+
+Params - Help to filter or customize the request.  
+
+Path Params: Part of the URL. Example: /products/{id} → /products/123 
+
+Query Params: Come after ? in the URL. Example: ?brand=Samsung&ram=4gb&rom=256gb 
+
+Authorization - Used to verify the identity of the user or app. Example: Authorization: Bearer <token> 
+
+Cookies - (Rarely used in API testing) - Stores small data pieces between client and server. Mainly used for 
+session management. 
+==============================================================================================================
+11. Making Response or What’s the structure of a typical API response? 
+
+A typical API response includes the status code, status line, response time, content-type, response body, 
+headers, and sometimes cookies. All these parts help validate whether the request worked properly and how the 
+server responded. 
+
+Response Code / Status Code  - Tells whether the request succeeded or failed. 
+Example: 200, 404, 500 
+
+Status Line - Includes the HTTP version, status code, and status text. 
+Example: HTTP/1.1 200 OK 
+
+Response Time - Time taken to get the response (in ms). 
+Example: Response Time: 120 ms 
+
+Content-Type  - Shows the data format of the response. 
+Example: application/json, text/html, etc. 
+
+Response Body - The actual content/data returned by the API. Usually in JSON or XML. 
+Example: 
+{ 
+  "userId": 1, 
+  "name": "java" 
+} 
+ 
+Response Headers - Metadata about the response. 
+Example: 
+Authorization: Bearer abc123 
+Cache-Control: no-cache 
+Content-Length: 450 
+
+Response Cookies - Any cookies set by the server. Used in sessions, login, tracking, etc. 
+Example: Set-Cookie: sessionId=abc123; HttpOnly 
+==============================================================================================================
+12. What is the difference between PUT and POST? 
+POST is used to create a new resource, and it's not idempotent — sending it multiple times creates multiple 
+records.  
+PUT is used to update or replace an existing resource, and it's idempotent — sending it multiple times 
+results in the same output. 
+
+POST							 
+Purpose	:	To create a new resource 		 
+ 		  	Not idempotent (multiple requests create multiple items) 			 
+Usage	:	Used when the server decides the new resource ID 
+
+PUT
+Purpose	:	To update an existing resource (or create if it doesn’t exist)
+			Idempotent (same request = same result every time)
+Usage	:	Used when the client provides the resource ID
+==============================================================================================================
+13. What is idempotency in API calls? 
+No matter how many times you make the same request, the result stays the same. Methods like GET, PUT, and 
+DELETE are idempotent, while POST is not — because it creates a new resource each time. 
+
+Idempotent HTTP Methods: 
+Method 			What it does 
+GET				Fetches data — no change on server 
+PUT				Replaces the entire resource — same data = same result 
+DELETE			Deletes a resource — deleting again has no extra effect 
+HEAD			Gets only headers — no data changed 
+OPTIONS			Checks which methods are allowed — no change 
+
+Not Idempotent Methods: 
+Method			Why it's not idempotent 
+POST			Creates a new resource every time — causes duplicates (Will create a new user every time. 
+				So if you send it 5 times, you'll have 5 users.) 
+PATCH 			Partially updates — result may differ depending on current data 
+==============================================================================================================
+14. How do you validate a response in Postman? 
+In Postman, we can write test scripts using JavaScript in the Tests tab to validate the API response. 
+In Postman, I use the Tests tab to write JavaScript-based assertions to check status code, headers, response 
+time, and response body. This helps automate API validation and also acts like a mini test case inside Postman. 
+==============================================================================================================
+15. How do you handle dynamic data in Postman tests? 
+In Postman, we use variables and scripts to capture dynamic values from one request and reuse them in other 
+requests. This helps us chain requests and make the testing flow dynamic. 
+To handle dynamic data in Postman, I capture values from one response using JavaScript in the Tests tab and 
+store them in environment variables. These variables are then reused in the next requests to create dynamic 
+and chained workflows. 
+==============================================================================================================
+16. What are pre-request scripts and test scripts in Postman? 
+Pre-request scripts run before the request is sent — I use them to set up things like dynamic values, headers, 
+or tokens.  
+Test scripts run after the response — I use them to validate the response and extract dynamic data for 
+chaining requests. 
+
+Feature					Purpose 
+Pre-request Scripts 	Code that runs before the request is sent 
+Test Scripts			Code that runs after the response is received 
+
+Pre-request Script — Example Use Cases: 
+Generate timestamp, random data, UUID, tokens 
+Set or update environment variables 
+Add dynamic headers 
+
+Test Script — Example Use Cases: 
+Validate status code, response body, headers 
+Extract data from the response (e.g., token, ID) 
+Chain requests by setting variables 
+==============================================================================================================
+17. How do you manage environments and variables in Postman? 
+In Postman, I use environments and variables to manage different configurations like base URLs, tokens, and 
+dynamic data. This helps me switch easily between DEV, QA, and PROD setups without rewriting requests. 
+
+Type				Scope							Use Case 
+Global				Available everywhere 			Quick testing, rarely used in real projects 
+Environment			Specific to selected env		Most commonly used (e.g., dev, QA, staging) 
+Collection			Only within that collection		Helpful for shared tokens across requests 
+Local				Only inside one request			Temporary values, like inside pre-request/test scripts 
+Data (iteration)	Used in Collection Runner 		For running with CSV/JSON data 
+==============================================================================================================
+18. How to chain requests in Postman? 
+Chaining means using the output of one request (like an ID or token) as the input to another request. We do 
+this using variables and scripts. 
+(chain requests in Postman by extracting data from one response and storing it in variables using the Tests 
+tab. These variables are then used in the following requests — like passing auth tokens or resource IDs — to 
+simulate real-life API workflows.) 
+==============================================================================================================
+19. What is Rest Assured? Why is it used? 
+Rest Assured is a Java library I use for REST API automation testing. It helps me validate API responses 
+easily using simple syntax. I use it to check status codes, headers, and JSON body values. It integrates well 
+with TestNG/JUnit for automation and reporting. 
+
+Why it is used: 
+Because REST APIs usually return data in JSON/XML format, and manually validating that with plain Java + 
+HttpClient would be messy. 
+
+Rest Assured makes it: 
+Clean – Easy-to-read code 
+Fast – No need to parse JSON manually 
+Flexible – Works well with TestNG, JUnit, Maven, etc. 
+Secure – Supports auth (OAuth, basic, etc.) 
+Powerful – You can validate everything: status code, headers, response body, cookies, etc. 
+==============================================================================================================
+20. How do you validate status codes and response body using Rest Assured? 
+I use the then().statusCode() method to validate the HTTP response code, and body() method with matchers like 
+equalTo, hasItems, etc., to validate specific fields in the JSON response. Rest Assured makes it very 
+readable and easy to maintain. 
+==============================================================================================================
+21. How do you pass parameters in GET and POST requests in Rest Assured? 
+For GET requests, I use queryParam() for query parameters and pathParam() for dynamic paths. 
+For POST requests, I usually send JSON data using body() with proper content-type headers. 
+I’ve also used formParam for login APIs that accept form-encoded input. 
+==============================================================================================================
+22. How do you handle authentication (basic/token) in Rest Assured? 
+I’ve handled various types of authentication using Rest Assured. For basic auth, I use .auth().basic(). 
+For token-based APIs, I usually store the token in a variable and pass it in the Authorization header. 
+I’ve also tested APIs that require API keys in headers or query params. 
+(Want me to show you how to fetch a token dynamically from a login API and reuse it in the next requests 
+(i.e., chaining + auth together)? That’s a killer combo in automation! ) 
+==============================================================================================================
+23. What are request and response specifications in Rest Assured? 
+RequestSpecification and ResponseSpecification are reusable blueprints that define the common setup/config 
+used across multiple API requests or responses. They help reduce code duplication and improve readability. 
+
+1. RequestSpecification 
+A RequestSpecification is used to define common things like: 
+Base URI 
+Base path 
+Headers (like Content-Type) 
+Query params 
+Authentication 
+Body (if needed) 
+
+2. ResponseSpecification 
+A ResponseSpecification is used to define expected things in response like: 
+Status code 
+Content-Type 
+Response time 
+Body validations 
+==============================================================================================================
+24. How do you parse JSON and XML response in Rest Assured? 
+I use JsonPath to extract values from JSON responses and XmlPath for XML. Based on the path, I can get values 
+like strings, ints, or lists and validate them in my tests. 
+==============================================================================================================
+25. How do you validate a JSON response? 
+I validate JSON responses using body() in Rest Assured. I check for specific field values using JSON paths 
+and Hamcrest matchers like equalTo, hasItem, or notNullValue. I also validate status code, content type, 
+Response body (JSON fields), Header values and response time to ensure the API is returning correct and 
+expected results. 
+
+Common Hamcrest Matchers Used: 
+Matcher				Meaning 
+equalTo()			Exact match 
+containsString() 	Partial match 
+hasKey()			Key exists in JSON object 
+hasItem()			Value exists in JSON array 
+notNullValue()		Field is not null 
+greaterThan()		Numeric comparison 
+==============================================================================================================
+26. What’s the difference between JSON Object and JSON Array? 
+A JSON Object is a set of key-value pairs and starts with {}, while a JSON Array is an ordered list of items 
+and starts with []. Arrays usually hold multiple objects, and I access them using index values. Objects are 
+used to represent single entities. 
+
+Feature				JSON Object				JSON Array 
+Structure			Key-Value pairs			List of values (can be objects too) 
+Starts With			{}						[] 
+Accessed By			Keys (e.g., user.name)	Index (e.g., users[0].name) 
+Real-Life Example 	One user’s data			A list of users 
+==============================================================================================================
+27. What are some libraries used for JSON validation in Java (e.g., JsonPath, Jackson, Gson)? 
+For JSON validation in Java, I mostly use JsonPath with Rest Assured to extract and assert values. In larger 
+frameworks, I use Jackson or Gson to serialize and deserialize JSON to Java objects. 
+Each has its use — JsonPath for testing, Jackson for structured data handling, and Gson for lightweight needs. 
+
+Library		Use Case										Key Features 
+JsonPath	Easy way to extract data from JSON 				Like XPath but for JSON, used in Rest Assured 
+Jackson		Parsing, reading, writing JSON (de/serialize) 	Fast, flexible, widely used in APIs 
+Gson		Similar to Jackson, by Google					Simple and lightweight JSON parsing 
+org.json	Basic built-in library							Minimal but useful for simple JSON parsing 
+==============================================================================================================
+28. How do you integrate API automation into a CI/CD pipeline (e.g., with Jenkins)? 
+I integrate API automation into Jenkins by creating a Maven-based job that pulls code from Git, runs Rest 
+Assured tests using mvn clean test, and optionally generates reports. I set it up to run on schedule or on 
+code push, and use plugins for reporting and notifications. 
+==============================================================================================================
+29. How do you manage test data for API automation? 
+For API automation, I manage test data through a combination of approaches. For simple cases, I use static 
+test data; for dynamic data, I prefer random generation. I often store test data in external files (JSON/CSV) 
+for better reusability and flexibility. For real-time scenarios, I fetch data from the database, and if I need 
+to isolate services, I use mocking techniques like WireMock. 
+
+Static Test Data (Hardcoded): 
+What it is: Predefined data stored in your test scripts or configuration files. 
+When to use: Simple scenarios or when you don’t need dynamic data. 
+
+Pros: 
+Easy to set up. 
+Good for small, isolated tests. 
+
+Cons: 
+Not flexible — changes in the data require code updates. 
+Maintenance nightmare as tests grow. 
+
+Dynamic Test Data (Generated): 
+What it is: Data generated on the fly during test execution. 
+When to use: Scenarios that require randomness (e.g., creating new users, unique emails). 
+
+Pros: 
+More flexible and scalable. 
+Useful for stress testing with unique data. 
+
+Cons: 
+Test data might not be repeatable unless properly controlled (e.g., storing seeds for random data). 
+
+External Test Data (JSON/CSV/XML files) 
+What it is: Store test data in external files (e.g., JSON, CSV, Excel) and load them at runtime. 
+When to use: Complex scenarios or when tests need to run with different data sets. 
+
+Pros: 
+Decouples test data from test logic. 
+Easier to maintain and update data outside code. 
+
+Cons: 
+Requires file handling (JSON parsing, CSV readers). 
+Dependency on file availability and structure. 
+
+Database-Driven Test Data 
+What it is: Fetch test data directly from a database. 
+When to use: When tests depend on real-time data stored in a database or need to verify responses based on actual data. 
+
+Pros: 
+Allows for realistic testing with actual data. 
+Useful for integration tests with backend services. 
+
+Cons: 
+Dependency on the database being up and running. 
+Complexity increases if data needs to be reset before/after tests. 
+
+Mocking or Stubbing Test Data 
+What it is: Create mock responses for services that are not available or require a controlled environment (e.g., 3rd-party services). 
+When to use: For isolated testing when you want to control the API responses. 
+
+Pros: 
+Ensures tests are not dependent on real-time external services. 
+Easier to test edge cases and error responses. 
+
+Cons: 
+Needs an extra setup for mocking frameworks. 
+Not useful when you need to test actual API behaviors. 
+
+Environment-Specific Test Data 
+What it is: Separate test data for different environments (e.g., dev, QA, staging). 
+When to use: If you have separate environments and want to run tests with different data in each environment. 
+
+Pros: 
+Tailored data for each environment. 
+Can test across multiple environments without code changes. 
+
+Cons: 
+Requires managing multiple configuration files. 
+==============================================================================================================
+API mocking?
+API mocking means simulating the behavior of a real API by creating a fake or dummy API response without 
+making actual network calls to the real backend.
+
+Why use API Mocking?
+Backend not ready – Frontend or testing teams can work before APIs are fully developed.
+Faster test execution – No dependency on slow or unstable external services.
+Isolated testing – You can test how your code handles various API responses (success, failure, timeout, etc.).
+Cost saving – Avoids hitting paid or rate-limited APIs during test runs.
+
+Where is it used in automation?
+In API test automation, you might mock APIs to:
+Simulate server errors (like 500 or 404) to test error handling.
+Provide controlled responses to validate schema or business logic.
+Use tools like:
+	WireMock (Java-based local mocking)
+	MockServer
+	Postman Mock Server
+	Rest Assured (with static response setup)
+	
+Example: Mocking a GET request
+Imagine the real /users/1 endpoint is not ready. You can use WireMock to mock:
+GET /users/1
+→ returns:
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com"
+}
+
+In WireMock (Java):
+stubFor(get(urlEqualTo("/users/1"))
+    .willReturn(aResponse()
+    .withHeader("Content-Type", "application/json")
+    .withBody("{ \"id\": 1, \"name\": \"John Doe\" }")
+    .withStatus(200)));
+
+Now your tests run against this mock server instead of the real one.
+==============================================================================================================
+how you can modify the token regeneration and retry mechanism to work with Java 7, since Java 7 doesn’t 
+support features like java.time.*, lambda expressions, or newer syntactic sugar.
+
+1. TokenManager.java – for Java 7
+import io.restassured.RestAssured;
+import io.restassured.response.Response;
+import io.restassured.http.ContentType;
+
+public class TokenManager {
+    private static String token;
+    private static long tokenExpiryTime;
+
+    public static String getToken() {
+        long currentTime = System.currentTimeMillis();
+        if (token == null || currentTime >= tokenExpiryTime) {
+            regenerateToken();
+        }
+        return token;
+    }
+
+    public static void regenerateToken() {
+        Response response = RestAssured.given()
+            .baseUri("https://api.example.com")
+            .contentType(ContentType.JSON)
+            .body("{ \"username\": \"abc\", \"password\": \"xyz\" }")
+            .post("/auth/login");
+
+        token = response.jsonPath().getString("token");
+
+        // Set expiry time to 50 minutes from now
+        tokenExpiryTime = System.currentTimeMillis() + (50 * 60 * 1000);
+    }
+}
+
+2. APIManager.java – with retry logic in Java 7
+import io.restassured.RestAssured;
+import io.restassured.response.Response;
+
+public class APIManager {
+
+    public Response getWithAuthRetry(String endpoint) {
+        String token = TokenManager.getToken();
+        Response response = sendRequestWithToken(endpoint, token);
+
+        if (response.getStatusCode() == 401) {
+            // Token expired, regenerate and retry once
+            TokenManager.regenerateToken();
+            token = TokenManager.getToken();
+            response = sendRequestWithToken(endpoint, token);
+        }
+
+        return response;
+    }
+
+    private Response sendRequestWithToken(String endpoint, String token) {
+        return RestAssured.given()
+            .baseUri("https://api.example.com")
+            .auth().oauth2(token)
+            .get(endpoint);
+    }
+}
+
+3. Sample Test Class (TestNG)
+import io.restassured.response.Response;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class UserTests {
+
+    @Test
+    public void testGetUserDetails() {
+        APIManager api = new APIManager();
+        Response response = api.getWithAuthRetry("/users/123");
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        // Add more assertions if needed
+    }
+}
+
+
+Java 7 Compatibility Notes:
+Avoid java.time.LocalDateTime — use System.currentTimeMillis() as above.
+No lambda expressions or streams.
+Make sure you use compatible RestAssured and TestNG versions that support Java 7.
+==============================================================================================================

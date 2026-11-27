@@ -1,0 +1,430 @@
+1. What is Selenium?
+
+1. Selenium is an open source tool that is used to automate the web based applications.
+2. It supports multiple operating system like windows, mac, linux...
+3. It supports multiple languages like java, python, ruby, c#...
+4. It supports multiple frameworks like testng, cucumber, junit...
+
+============================================================================================================
+2. Selenium Architecture? (Selenium architecture explains how our automation command reaches the browser.)
+currently we are using selenium 3 & 4. 
+In selenium 3 the communication between selenium libraries and driver follows json wire protocol, 
+whereas selenium 4 follows w3c protocol.
+Both protocols define how requests and responses are exchanged between the Selenium library and the browser driver. JSON Wire is the older protocol, while W3C WebDriver is the standardized protocol.
+In selenium 3 & 4 they both follow the communication between the Selenium library and the browser driver follows http 
+protocol. We prefer Selenium 4 because it follows the W3C WebDriver standard and provides better compatibility between Selenium, browser drivers and modern browsers.
+
+Selenium 3 last Version 3.141.59;
+Selenium 4 latest version 4.51.0, which was released on October 9, 2026.
+
+The main reason is that Selenium 3 became a legacy version, while modern browsers and browser drivers follow the W3C WebDriver standard used by Selenium 4.
+-Selenium 3 is now a legacy version, while Selenium 4 is the current supported version.
+-Selenium 3 has browser compatibility, but Selenium 4 has better compatibility with currently updated browsers and drivers.
+-W3C standardization gives more consistent behaviour across browsers.
+-Selenium Grid 4 provides better parallel and distributed execution.
+-Selenium 4 includes new features such as improved window handling, relative locators and Selenium Manager.
+-Selenium 4 receives current bug fixes, browser compatibility updates, security improvements and new features.
+============================================================================================================
+3. Selenium Components?
+There are 4 types of selenium components, which is
+1. Selenium IDE,
+2. Selenium RC,
+3. Selenium WebDriver and
+4. Selenium Grid.
+
+Selenium IDE is used to record and play the user interactions.
+Selenium RC is deprecated.(Selenium RC → Replaced by Selenium WebDriver)
+Selenium WebDriver is used to automate the web based applications.
+Selenium Grid is used to execute tests remotely and in parallel across multiple machines, browsers or operating systems.
+
+============================================================================================================
+4. Selenium 4 advantages?
+1. In Selenium 3 for WebDriverSetup, we need to initialize WebDriverManager.Setup(). It is provided by 
+Boni García. But in Selenium 4 (Selenium 4.6) we dont need this setup, we can directly initialize the driver. 
+2. In selenium 3 the communication between selenium libraries and browser driver follows json wire protocol, 
+whereas selenium 4 follows w3c protocol. We prefer Selenium 4 because it follows the W3C WebDriver standard and provides better compatibility between Selenium, browser drivers and modern browsers.
+3. Selenium 3 is now a legacy version, while Selenium 4 is the current supported version.
+4. Selenium 4 receives current bug fixes, browser compatibility updates, security improvements and new features.
+5. They introduced relative locators like near, above, below, toRightOf, toLeftOf.
+6. In Selenium 3, Shadow DOM elements were usually handled using JavaScriptExecutor. Selenium 4 introduced direct Shadow DOM methods.
+7. DesiredCapabilities replaced by option like ChromeOptions, FirefoxOptions, EdgeOptions.
+8. And some of the methods are updated and introduced in selenium 4, like
+   driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20)); (old-> driver.manage().timeouts().implicitlyWait(20, TimeUnit.SECONDS);
+   driver.switchTo().newWindow(WindowType.WINDOW); 
+   driver.switchTo().newWindow(WindowType.TAB); 
+9. Selenium 4 supports capturing a screenshot of a specific web element (not entire browser page) using the WebElement.getScreenshotAs() method.
+	WebElement logo = driver.findElement(By.id("logo"));
+	File screenshot = logo.getScreenshotAs(OutputType.FILE);
+
+Window handling:
+Selenium 3 supported windows and tabs using window handles:
+String parentWindow = driver.getWindowHandle();
+
+for (String window : driver.getWindowHandles()) {
+    driver.switchTo().window(window);
+}
+Selenium 4 introduced a simpler API for creating and switching to new tabs or windows:
+driver.switchTo().newWindow(WindowType.TAB);
+Therefore:
+Selenium 3 → Window handling available
+Selenium 4 → Improved and simpler window/tab API
+
+Relative locators:
+Relative locators were introduced in Selenium 4:
+with(By.tagName("button")).below(username);
+
+Selenium Manager:
+Selenium Manager was introduced in Selenium 4.6.
+It can automatically manage browser drivers:
+WebDriver driver = new ChromeDriver();
+Previously, the ChromeDriver path normally had to be configured manually or managed using an external library.
+
+Current fixes and updates:
+Selenium 3 received bug fixes and browser updates when it was actively maintained.
+Now:
+Selenium 3 → Legacy version
+Selenium 4 → Currently maintained version
+Therefore, Selenium 4 receives current:
+- Bug fixes
+- Browser compatibility changes
+- Security improvements
+- New automation features
+This is one of the strongest reasons for moving to Selenium 4.
+
+Shadow DOM methods:
+WebElement shadowHost = driver.findElement(By.id("shadow-host"));
+SearchContext shadowRoot = shadowHost.getShadowRoot();
+WebElement element = shadowRoot.findElement(By.id("shadow-element"));
+============================================================================================================
+5. what is Sauce Lab?
+Sauce Labs is a cloud-based testing platform used to test web and mobile applications. It supports cross-browser and cross-platform testing across different browsers, browser versions, operating systems, real mobile devices, emulators and simulators.
+
+Emulator - It behaves like an Android mobile device, but it is not a physical phone.
+Simulator - It is commonly associated with iOS testing.
+
+============================================================================================================
+6. How to handle shadow dom element?
+First we have to findElement for Shadow host.
+Then downcast the driver (WebDriver instance) to JavascriptExecutoe.
+After that using that reference, like
+WebElement shadowRoot = (WebElement) js.executeScript("return arguments[0].shadowRoot", shadowhost);
+After this using the reference, we have to findElement for Shadow Element.
+
+Structure:
+<host-element>
+  #shadow-root
+    <div class="inside-shadow">Click Me</div>
+</host-element>
+
+Code:
+public static void main(String[] args) {
+WebDriver driver = new ChromeDriver();
+driver.get("https://example.com");
+
+// Step 1: Locate the shadow host element
+WebElement shadowHost = driver.findElement(By.cssSelector("host-element"));
+
+// Step 2: Use JavaScriptExecutor to get shadow root
+JavascriptExecutor js = (JavascriptExecutor) driver;
+WebElement shadowRoot = (WebElement) js.executeScript("return arguments[0].shadowRoot", shadowHost);
+
+// Step 3: Find element inside shadow root
+WebElement insideShadow = shadowRoot.findElement(By.cssSelector(".inside-shadow"));
+
+// Step 4: Interact with the shadow DOM element
+insideShadow.click();
+
+driver.quit();
+}
+
+Why do we put (WebElement) before js.executeScript(...)?
+This is called type casting in Java.
+executeScript() returns a generic Object.
+But we know that the returned value is a DOM element (specifically, a shadow root), which Selenium 
+treats as a WebElement.So we cast it.
+
+Why do we write return in the script?
+In JavaScript, return is used to send a value back to the Java Selenium code.
+Here, we're asking JavaScript to: Return the shadow root of the element passed (shadowHost).
+Without return, the script would run but give no result back to Selenium.
+
+============================================================================================================
+7. How to handle svg element?
+SVG refers Scalable Vector Graphics. SVG elements commonly used for graphics in web pages.
+Commonly used for icons, charts, and interactive diagrams.
+The syntax is:
+
+//*[local-name()='svg']//*[local-name()='circle']
+
+============================================================================================================
+8. WebDriver driver = new ChromeDriver(); what is it?
+We are creating an object for chromeDriver and assigning it to the webdriver instance.This is called upcast,
+and it is a runtime polymorphism, a kind of method overrride.
+============================================================================================================
+9. If your Selenium script works fine locally but fails with a NoSuchElementException in the pipeline 
+(e.g., Jenkins, GitLab CI/CD, Azure DevOps, etc.), here are the common causes and solutions
+✅ --headless
+Purpose: Runs Chrome in headless mode (i.e., without opening a visible browser window).
+
+Why: CI/CD pipelines often run in environments without a display, so headless mode is needed.
+
+✅ --window-size=1920,1080
+Purpose: Sets the browser window size.
+
+Why: In headless mode, if the window size is not explicitly set, the default may be too small, causing 
+elements to be hidden or off-screen. This leads to NoSuchElementException or 
+ElementNotInteractableException.
+============================================================================================================
+10. Flaky test in selenium?
+Flaky test cases in software testing, especially when using Java with Selenium, are tests that 
+intermittently(not continuously) pass or fail without any changes to the code. These can be frustrating 
+because they reduce trust in the test suite and slow down development.
+
+Common Reasons for Flaky Test Cases in Java Selenium:
+Timing Issues / Race Conditions
+Cause: The test tries to interact with a page element before it is available (not yet rendered or 
+interactive).
+Mitigation:
+Use Explicit Waits (WebDriverWait) instead of hardcoded sleeps (Thread.sleep).
+Avoid Implicit Waits mixed with Explicit Waits — it can lead to unpredictable delays.
+
+Element Not Found or Detached
+Cause: DOM updates or page re-renders after you locate an element.
+Mitigation:
+Re-locate the element just before interaction.
+Use ExpectedConditions.stalenessOf() or catch StaleElementReferenceException.
+
+Test Dependencies
+Cause: Tests depend on shared state or on the execution order of other tests.
+Mitigation:
+Ensure test isolation: Use setup and teardown methods to clean state.
+Avoid shared mutable data across tests.
+
+Unstable Test Data or Environment
+Cause: Backend, database, or network variability.
+Mitigation:
+Use mock servers or stubs where possible.
+Control test data creation (e.g., use an API to reset or inject test data before running UI tests).
+
+Browser or Selenium Driver Issues
+Cause: Inconsistencies in WebDriver behavior, especially across versions or browsers.
+Mitigation:
+Use stable versions of browsers and drivers.
+Regularly update Selenium/WebDriver binaries.
+Use a headless browser only if needed and test for compatibility.
+
+Animations and AJAX Calls
+Cause: Page elements changing or loading in the background.
+Mitigation:
+Wait for AJAX requests to complete using JavaScript conditions.
+
+Improper Cleanup
+Cause: Previous test artifacts affecting the current test.
+Mitigation:
+Clear cookies, local storage, or reset database between tests.
+✅ Best Practices to Reduce Flakiness
+ 
+Practice									Benefit
+Use Page Object Model						Encapsulates locators and actions, reducing duplication and bugs
+Use Retry Logic for flaky tests (sparingly)	Helps in CI/CD runs but should not mask bugs
+Run tests in headless mode in CI			Reduces UI inconsistencies
+Parallel testing with isolation				Faster and more robust test execution
+Regularly review and refactor flaky tests	Improves long-term maintainability
+============================================================================================================
+11. Why test cases are  failing  in CI/CD pipeline but not in local:
+1. Slower Execution
+CI servers are often shared virtual machines with limited CPU/RAM.
+
+2. Network Latency
+Cloud-based CI environments may take longer to hit services or load content, especially with staging 
+URLs or VPN tunnels.
+
+3. Headless Mode Timing Glitches
+Headless browsers can behave differently — DOM might report elements as not yet attached/rendered even 
+though they would be visible in a full browser.
+
+4. Parallel Test Execution
+In CI, tests often run in parallel, increasing load on the system and causing delays.
+  
+How it works fine locally :
+1. Faster System Resources
+
+Your local machine might load pages, APIs, or DOM elements faster due to:
+	No network proxy or firewall latency
+	Local caching
+	Higher CPU/memory speed
+
+2. Manual Observability
+Even if you didn’t add an explicit wait, you might unknowingly give the app time while debugging or 
+watching the browser.
+
+3. Non-headless Browsing
+Running locally might open a full browser (non-headless), which behaves slightly differently than headless 
+mode used in CI (e.g., animations are sometimes skipped or delayed in headless).
+============================================================================================================  
+
+grooming - test case analyze and prioritize the test the test cases - sprint start panrathuku munnadi
+planning - resource estimation and test case design - - sprint start panrathuku munnadi
+daily standup - what did yesterday, what am doin now - 30 mins
+review - end of the sprint - overall review for the all story for the sprint
+retrospective - what went good, what went bad, what action need to be taken - aduthe sprint oda 1st day
+
+
+epic - contains large user story
+============================================================================================================  
+Selenium architecture:
+Assume you write:
+driver.get("https://google.com");
+
+This command travels like this:
+
+Your Java code
+      ↓
+Selenium Java library
+      ↓
+ChromeDriver
+      ↓
+Chrome browser
+
+The browser opens Google and sends the result back:
+
+Chrome browser
+      ↓
+ChromeDriver
+      ↓
+Selenium Java library
+      ↓
+Your test code
+
+What does each component do?
+- Your code: Tells Selenium what action to perform.
+- Selenium library: Converts the Java code into a message.
+- ChromeDriver: Acts as a middleman between Selenium and Chrome.
+- Chrome: Performs the actual action.
+
+Think of it like this:
+
+You speak Java
+      ↓
+Selenium converts your instruction
+      ↓
+ChromeDriver explains it to Chrome
+      ↓
+Chrome performs the action
+
+Selenium 3 versus Selenium 4:
+The main difference is the language or format used between:
+Selenium library ↔ Browser driver
+
+Selenium 3:
+Selenium 3 mainly used the older JSON Wire Protocol:
+
+Selenium library
+      ↓
+Old message format: JSON Wire Protocol
+      ↓
+ChromeDriver
+
+Selenium 4:
+Selenium 4 uses the standardized W3C WebDriver Protocol:
+
+Selenium library
+      ↓
+Standard message format: W3C WebDriver
+      ↓
+ChromeDriver
+
+It is similar to changing from an older communication language to one standard language understood by everyone.
+
+Selenium 3 → Older communication standard
+Selenium 4 → Common W3C communication standard
+
+What is HTTP?
+HTTP is simply the method used to send the command.
+Both Selenium 3 and Selenium 4 send commands using HTTP.
+
+Selenium 3:
+JSON Wire message sent through HTTP
+
+Selenium 4:
+W3C WebDriver message sent through HTTP
+
+Therefore:
+- HTTP is the delivery method.
+- JSON Wire/W3C defines how the message is written.
+
+Think of it like sending a letter:
+HTTP = Postal service
+JSON Wire Protocol = Old letter format
+W3C Protocol = New standardized letter format
+
+Simple example
+Your code:
+driver.findElement(By.id("login")).click();
+
+What happens:
+1. Java code asks Selenium to click Login.
+2. Selenium converts it into a WebDriver message.
+3. The message is sent to ChromeDriver through HTTP.
+4. ChromeDriver tells Chrome to click the Login button.
+5. Chrome clicks the button.
+6. ChromeDriver returns the result to Selenium.
+
+Why do we prefer Selenium 4?
+We prefer Selenium 4 because:
+- Selenium 3 is an older version.
+- Selenium 4 uses the standard W3C protocol.
+- Modern browsers and drivers follow this standard.
+- Communication is more consistent.
+- It has improved Selenium Grid support.
+- It supports newer browser automation features.
+
+Avoid saying only:
+Selenium 4 is easy and stable.
+
+A better statement is:
+We prefer Selenium 4 because it follows the W3C WebDriver standard and provides better compatibility between Selenium, browser drivers and modern browsers.
+
+Simple interview answer
+Selenium architecture consists of the test code, Selenium library, browser driver and browser. For example, when I execute a Selenium command in Java, the Selenium library converts it into a WebDriver request and sends it through HTTP to ChromeDriver. ChromeDriver communicates with Chrome and performs the requested action. Selenium 3 mainly used the older JSON Wire Protocol, while Selenium 4 uses the standardized W3C WebDriver Protocol. Both use HTTP to transfer requests and responses. We prefer Selenium 4 because it follows the current standard and provides better browser and driver compatibility.
+============================================================================================================  
+Cross-browser:
+Cross-browser testing means executing the same application tests in different browsers to verify that the application works correctly in all supported browsers.
+switch (browser) {
+    case "chrome":
+        driver = new ChromeDriver();
+        break;
+
+    case "firefox":
+        driver = new FirefoxDriver();
+        break;
+
+    case "edge":
+        driver = new EdgeDriver();
+        break;
+}
+============================================================================================================  
+In Selenium 3, we had to configure the browser driver manually or use the third-party WebDriverManager library from Boni García. From Selenium 4.6 onward, Selenium Manager is built in, so we can normally initialize the browser driver directly.
+WebDriver driver = new ChromeDriver();
+
+
+Option 1: Configure the driver manually
+System.setProperty(
+    "webdriver.chrome.driver",
+    "C:\\drivers\\chromedriver.exe"
+);
+
+WebDriver driver = new ChromeDriver();
+Option 2: Use Boni García’s WebDriverManager
+WebDriverManager.chromedriver().setup();
+
+WebDriver driver = new ChromeDriver();
+WebDriverManager was a convenient third-party library, not part of Selenium 3.
+The second correction is that built-in driver management became available from Selenium 4.6, not from the first Selenium 4 release.
+============================================================================================================  
+capturing a screenshot of a specific web element using the WebElement.getScreenshotAs() method.
+WebElement logo = driver.findElement(By.id("logo"));
+File screenshot = logo.getScreenshotAs(OutputType.FILE);
+
+For a full-page or visible-browser screenshot, we use the driver:
+File screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);============================================================================================================  

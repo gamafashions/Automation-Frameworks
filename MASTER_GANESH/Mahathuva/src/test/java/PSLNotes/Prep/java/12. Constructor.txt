@@ -1,0 +1,33 @@
+Constructor:
+A constructor is a special method in Java that is used to create and initialize objects of a class. 
+
+1. It has the same name as the class 
+2. It has no return type, not even void 
+3. Default constructor runs automatically when an object is created 
+4. If a class doesn't have a constructor, a default constructor has taken place implicitly. 
+5. No need to provide any access specifier, void or any return type.
+6. If implementation is inside a method, it must be called explicitly using an object reference. 
+   If it's inside a default constructor, it runs automatically when the object is created.
+7. Constructor can be overloaded, but cannot be override. Because a constructor must be in the name of class 
+   name, so each class having unique constructor.   
+8. We cannot call the constructor in the main method of another class. 
+9. Constructor can be call inside the another constructor using this() or super(). It cannot be call inside 
+   the method whether in the same class or another class.
+10. When using this() or super() to call another constructor, it must be the first statement in the constructor.
+11. A method can be call inside the constructor whether it is in the same class or another class. 
+12. We cannot be call the constructor to another class using extends unlike methods.
+13. Methods and variables can be accessed inside constructors. 
+  
+There are 2 types of Constructor:
+1. default constructor
+2. parameterized constructor 
+=============================================================================================================
+Notes: Execution Order:
+1st static block will be executed, then Instance Block (Non-static Block) will be execute.
+Then constructor, parameterized constructor will be execute,    
+Finally whatever the method we called, it will be execute whether it is a non-static or static method.  
+=============================================================================================================
+ 
+
+ 
+

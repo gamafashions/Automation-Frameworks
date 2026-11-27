@@ -1,0 +1,526 @@
+We use TestNG XML to organize the main Cucumber runner and failed-scenario rerun runners. Parallel execution is configured using parallel="methods" and DataProvider thread settings. We do not use TestNG method priorities or dependency-based ordering. The repositories also contain Maven Surefire alphabetical run ordering, Cucumber hook ordering, and JUnit method ordering, but those are separate from TestNG priority.
+==========================================================================================================================================================
+Below are only the TestNG concepts confirmed in the repositories. The line numbers refer to the current local checkout.
+An important distinction:
+- TestNG mainly runs the Cucumber scenarios.
+- Cucumber supplies the scenarios.
+- TestNG handles suite configuration, data providers, parallel execution and rerun runners.
+- Some shared UI modules also use TestNG lifecycle annotations.
+- Many @Test, @BeforeClass and @AfterClass annotations in the repositories are imported from JUnit, not TestNG.
+The main execution flow is:
+Maven Surefire
+      ↓
+testNG.xml
+      ↓
+TestNG runner class
+      ↓
+AbstractTestNGCucumberTests
+      ↓
+@DataProvider supplies Cucumber scenarios
+      ↓
+Scenarios execute sequentially or in parallel
+      ↓
+Assertions and result processing
+==========================================================================================================================================================
+1. TestNG dependency
+TestNG is added as a test dependency in the automation module.
+
+Service: Notification Manager; File: pom.xml; Lines: 167–172;
+
+<dependency>
+    <groupId>org.testng</groupId>
+    <artifactId>testng</artifactId>
+    <version>7.4.0</version>
+    <scope>test</scope>
+</dependency>
+
+This provides the TestNG runner, annotations, assertions, data providers and suite execution.
+==========================================================================================================================================================
+2. Cucumber-TestNG integration dependency
+The projects use cucumber-testng to connect Cucumber with TestNG.
+
+Service: Notification Manager; File: pom.xml; Lines: 220–224
+
+<dependency>
+    <groupId>io.cucumber</groupId>
+    <artifactId>cucumber-testng</artifactId>
+    <version>${cucumber.framework.version}</version>
+    <scope>test</scope>
+</dependency>
+==========================================================================================================================================================
+3. AbstractTestNGCucumberTests
+The Cucumber runner extends AbstractTestNGCucumberTests.
+
+Service: User Preference Service; Class: TestRunner; Line: 14; 
+
+public class TestRunner extends AbstractTestNGCucumberTests {
+}
+
+This exposes each Cucumber scenario to TestNG as an executable test.
+==========================================================================================================================================================
+4. TestNG @DataProvider
+The runner overrides the Cucumber scenario data provider.
+
+Service: User Preference Service; Class: TestRunner; Lines: 17–20
+
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+
+super.scenarios() returns Cucumber scenarios as an Object[][] to TestNG.
+==========================================================================================================================================================
+5. Parallel data-provider execution
+Setting parallel = true allows TestNG to execute multiple scenarios concurrently.
+
+Service: User Preference Service; Class: TestRunner; Line: 17
+
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+
+Parallel data providers are also present in repositories such as:
+- Notification Manager
+- Audit Config
+- Audit Parser
+- User Preference
+- Enterprise Orchestration
+- Failed-scenario runners in Search
+==========================================================================================================================================================
+6. Sequential data-provider execution
+Some runners deliberately disable scenario-level parallel execution.
+
+Service: Data Module Search Service; Class: TestRunner; Lines: 19–23
+
+@DataProvider(parallel = false)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+
+This is used when the scenarios share data, depend on an execution sequence, or could conflict when executed concurrently.
+==========================================================================================================================================================
+7. TestNG suite XML
+The repositories use testNG.xml to define the TestNG suite.
+
+Service: Enterprise Data Orchestration; File: testNG.xml; Lines: 1–8
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+
+<suite name="Transformers"
+       verbose="1"
+       parallel="methods"
+       data-provider-thread-count="5">
+
+    <test name="TestNG">
+        <classes>
+            <class name="runner.TestRunner"/>
+        </classes>
+    </test>
+</suite>
+==========================================================================================================================================================
+8. Suite, test and class hierarchy
+TestNG XML uses the following hierarchy:
+suite
+  └── test
+       └── classes
+            └── class
+
+Service: User Preference Service; File: testNG.xml; Lines: 3–7
+
+<suite name="Transformers"
+       verbose="1"
+       thread-count="1"
+       parallel="methods">
+
+    <test name="TestNG">
+        <classes>
+            <class name="runner.TestRunner"/>
+        </classes>
+    </test>
+</suite>
+
+<suite> is the complete execution suite.
+<test> is a logical execution block.
+<classes> contains the Java runners.
+<class> identifies the runner to execute.
+==========================================================================================================================================================
+9. XML parallel execution
+The TestNG suite enables method-level parallel execution.
+
+Service: Enterprise Data Orchestration; File: testNG.xml; Line: 3
+
+<suite name="Transformers"
+       verbose="1"
+       parallel="methods"
+       data-provider-thread-count="5">
+
+parallel="methods" allows TestNG methods generated for the Cucumber scenarios to run concurrently.
+==========================================================================================================================================================
+10. Data-provider thread count
+The maximum number of threads used by parallel data providers is configured in the TestNG suite.
+
+Service: Notification Manager; File: testNG.xml; Line: 3
+
+<suite name="Transformers"
+       verbose="1"
+       parallel="methods"
+       data-provider-thread-count="5">
+
+This configuration is directly related to the parallel execution used in Notification Manager.
+==========================================================================================================================================================
+11. Multiple runner classes in one TestNG suite
+The suite contains the main runner and separate failed-scenario runners.
+
+Service: User Preference Service; File: testNG.xml; Lines: 4–22
+
+<test name="TestNG">
+    <classes>
+        <class name="runner.TestRunner"/>
+    </classes>
+</test>
+
+<test name="ExecuteFailedScenarios1">
+    <classes>
+        <class name="runner.TestRunnerFailed1"/>
+    </classes>
+</test>
+
+<test name="ExecuteFailedScenarios2">
+    <classes>
+        <class name="runner.TestRunnerFailed2"/>
+    </classes>
+</test>
+
+<test name="ExecuteFailedScenarios3">
+    <classes>
+        <class name="runner.TestRunnerFailed3"/>
+    </classes>
+</test>
+
+This creates staged execution:
+Main runner
+    ↓
+Failed runner 1
+    ↓
+Failed runner 2
+    ↓
+Failed runner 3
+==========================================================================================================================================================
+12. Failed-scenario runner
+A failed runner reads the scenario locations produced by the previous execution.
+
+Service: Data Module Search Service; Class: TestRunnerFailed; Lines: 8–21
+
+@CucumberOptions(
+    features = {"@target/FailedScenarios.txt"},
+
+    glue = {
+        "com.thermofisher.datamodule.search.stepDefinition",
+        "com.thermofisher.datamodule.search"
+    },
+
+    plugin = {
+        "com.aventstack.extentreports.cucumber.adapter." +
+        "ExtentCucumberAdapter:",
+
+        "rerun:target/FailedScenarios1.txt"
+    }
+)
+public class TestRunnerFailed extends AbstractTestNGCucumberTests {
+
+    @DataProvider(parallel = true)
+    public Object[][] scenarios() {
+        return super.scenarios();
+    }
+}
+
+TestNG executes this runner as another <test> block in testNG.xml.
+==========================================================================================================================================================
+13. @BeforeSuite
+@BeforeSuite executes once before the complete TestNG suite.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 68–74
+
+@BeforeSuite
+public void extentSetup(ITestContext context) {
+    ExtentManager.setOutputDirectory(context);
+    extent = ExtentManager.getInstance();
+
+    extent.config()
+        .documentTitle(
+            "Enterprise Audit UI Automation Report")
+        .reportName(
+            "UI RegressionReport on - ");
+}
+
+It initializes the shared reporting configuration.
+==========================================================================================================================================================
+14. ITestContext
+ITestContext provides information about the current TestNG execution context.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 68–71
+
+@BeforeSuite
+public void extentSetup(ITestContext context) {
+    ExtentManager.setOutputDirectory(context);
+    extent = ExtentManager.getInstance();
+}
+
+The framework uses the context to configure the output directory for execution reports.
+==========================================================================================================================================================
+15. @BeforeTest
+@BeforeTest executes before a <test> block defined in testNG.xml.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 74–76
+
+@BeforeTest
+@Parameters(value = {"browser", "version"})
+public String[] TestSetUp(
+        @Optional String browser,
+        @Optional String version,
+        boolean whiteListedUser)
+        throws Exception {
+
+    // Driver and login setup
+}
+
+This setup prepares the browser and login details before the TestNG test block executes.
+==========================================================================================================================================================
+16. TestNG @Parameters
+@Parameters maps values from TestNG configuration to Java method arguments.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 75–76
+
+@Parameters(value = {"browser", "version"})
+public String[] TestSetUp(
+        @Optional String browser,
+        @Optional String version,
+        boolean whiteListedUser)
+        throws Exception {
+}
+
+The browser and version parameters are supplied to the setup method at runtime.
+==========================================================================================================================================================
+17. TestNG @Optional
+@Optional allows a TestNG parameter to be omitted.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Line: 76
+
+public String[] TestSetUp(
+        @Optional String browser,
+        @Optional String version,
+        boolean whiteListedUser)
+        throws Exception {
+}
+
+If the browser or version is not supplied, the method can use its configured fallback behaviour.
+==========================================================================================================================================================
+18. @BeforeMethod
+@BeforeMethod executes before each TestNG test method.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 218–230
+
+@BeforeMethod
+public void startExtent(Method method) {
+    Browserfactory = PageFactory.initElements(driver, BrowserFactory.class);
+    ExtentReportManager.startTest("Verifying the " + method.getName(), method.getDeclaringClass().getName().substring(28));
+    ExtentReportManager.getTest().assignCategory(Browsername);
+}
+
+It creates an Extent Report test entry before the test method begins.
+==========================================================================================================================================================
+19. Java reflection with @BeforeMethod
+TestNG supplies the current Java Method object to the setup method.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 218–223
+
+@BeforeMethod
+public void startExtent(Method method) {
+    ExtentReportManager.startTest("Verifying the " + method.getName(), method.getDeclaringClass().getName().substring(28));
+}
+
+The framework uses it to obtain the current method name and class for reporting.
+==========================================================================================================================================================
+20. @AfterMethod
+@AfterMethod executes after each TestNG test method.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 232–250
+
+@AfterMethod
+public void afterEachTestMethod(
+        ITestResult result) {
+
+    String testCaseName = result.getName();
+
+    if (result.getStatus() == 1) {
+        ExtentReportManager.getTest().log(LogStatus.PASS, "Test Passed");
+    } else if (result.getStatus() == 2) {
+        ExtentReportManager.getTest().log(LogStatus.FAIL, "Test Failed");
+    } else if (result.getStatus() == 3) {
+        ExtentReportManager.getTest().log(LogStatus.SKIP, "Test Skipped");
+    }
+}
+
+The implementation also captures screenshots and flushes the Extent report.
+==========================================================================================================================================================
+21. ITestResult
+ITestResult provides the result of the completed TestNG method.
+
+Service: Enterprise Data Orchestration; Class: MainSuite; Lines: 232–250
+
+@AfterMethod
+public void afterEachTestMethod(ITestResult result) {
+
+    String testCaseName = result.getName();
+
+    if (result.getStatus() == 1) {
+        // Passed
+    } else if (result.getStatus() == 2) {
+        // Failed
+        result.getThrowable().getMessage();
+    } else if (result.getStatus() == 3) {
+        // Skipped
+    }
+}
+
+The framework uses it to retrieve:
+result.getName();
+result.getStatus();
+result.getThrowable();
+==========================================================================================================================================================
+22. TestNG assertEquals
+assertEquals verifies that the actual and expected values are equal.
+
+Service: Metadata Service; Class: getSecurityGroupDetailsTest; Lines: 103–110
+
+@Then("validate the getSecurityGroup API " + "returns expected status code")
+public void validateTheGetSecurityGroupAPIReturnsExpectedStatusCode() {
+
+    requestMap.forEach((scenarioName, value) -> {
+        JsonObject request = value.getAsJsonObject();
+        HttpResponse response = responseMap.get(scenarioName);
+        int expectedStatusCode = request.get("expectedCode").getAsInt();
+        Assert.assertEquals(response.getStatusCode(), expectedStatusCode);
+    });
+}
+==========================================================================================================================================================
+23. TestNG assertNull and assertNotNull
+These assertions validate whether a value is absent or present.
+
+Service: User Preference Service; Class: BDD_SearchUserDetailsAPI; Lines: 236–242
+
+@And("the user information for search user info API " + "should return the successUserDetails")
+public void validateUserInformationAPIResponse() {
+
+    Map.Entry<String, UserDetailsForSearchResponse>
+        firstEntry = searchUserDetailsResponse.getSuccessUserdetails().entrySet().stream().findFirst().get();
+    Assert.assertNull(firstEntry.getValue().getFirstName());
+    Assert.assertNotNull(firstEntry.getValue().getCeUserId());
+    Assert.assertNotNull(firstEntry.getValue().getLastName());
+}
+==========================================================================================================================================================
+24. TestNG assertTrue and assertFalse
+These validate Boolean conditions.
+
+Service: User Preference Service; Class: BDD_SearchUserDetailsAPI; Lines: 316–317
+
+Assert.assertTrue(invalidEmailIds.contains(firstEntryForFailedUser.getKey()));
+Assert.assertEquals("emailId not found", firstEntryForFailedUser.getValue());
+
+An assertFalse example is also present.
+
+Service: Enterprise Data Orchestration; Class: CreateSecurityGroup_Test; Line: 205
+
+Assert.assertFalse(getAuditRecordResponse.getAuditRecordList().isEmpty());
+==========================================================================================================================================================
+25. TestNG Assert.fail
+Assert.fail explicitly marks the test as failed.
+
+Service: User Preference Service; Class: BDD_SearchUserDetailsAPI; Lines: 269–283
+
+if (firstEntry.getKey().equalsIgnoreCase(userDetailsRequest.getEmailId())) {
+    // Validate first user
+} else if (firstEntry.getKey().equalsIgnoreCase(userDetailsRequest1.getEmailId())) {
+    // Validate second user
+} else if (firstEntry.getKey().equalsIgnoreCase(userDetailsRequest2.getEmailId())) {
+    // Validate third user
+} else {
+    Assert.fail("No valid emailId info details found for " + firstEntry.getKey());
+}
+==========================================================================================================================================================
+26. Maven Surefire integration
+Maven Surefire launches the TestNG suite during Maven test execution.
+
+Service: Enterprise Data Orchestration; File: pom.xml; Lines: 235–244
+
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <version>2.22.1</version>
+
+    <configuration>
+        <suiteXmlFiles>
+            <suiteXmlFile>
+                testNG.xml
+            </suiteXmlFile>
+        </suiteXmlFiles>
+
+        <redirectTestOutputToFile>
+            false
+        </redirectTestOutputToFile>
+
+        <runOrder>
+            alphabetical
+        </runOrder>
+    </configuration>
+</plugin>
+
+The normal command flow is:
+mvn test
+   ↓
+Maven Surefire
+   ↓
+testNG.xml
+   ↓
+TestRunner
+   ↓
+Cucumber scenarios
+==========================================================================================================================================================
+27. TestNG suite execution order
+The testNG.xml files declare the main runner followed by failed-scenario rerun runners:
+<suite name="Transformers"
+       parallel="methods"
+       data-provider-thread-count="5">
+
+    <test name="TestNG">
+        <classes>
+            <class name="runner.TestRunner"/>
+        </classes>
+    </test>
+
+    <test name="ExecuteFailedScenarios1">
+        <classes>
+            <class name="runner.TestRunnerFailed1"/>
+        </classes>
+    </test>
+
+    <test name="ExecuteFailedScenarios2">
+        <classes>
+            <class name="runner.TestRunnerFailed2"/>
+        </classes>
+    </test>
+</suite>
+
+Example: [testNG.xml (line 3)](C:/Users/mahathuvasri/IdeaProjects/dsbu-enterprise-data-orchestration-service-automation/orchestration_service_BDD/testNG.xml:3)
+This represents the intended execution stages:
+Main runner
+    ↓
+Failed-scenario rerun 1
+    ↓
+Failed-scenario rerun 2
+    ↓
+Failed-scenario rerun 3
+However, the suite uses parallel="methods", and there is no dependsOnMethods, dependsOnGroups, or preserve-order configuration. Therefore, we should not claim that TestNG strictly guarantees this sequence through dependencies.
+==========================================================================================================================================================

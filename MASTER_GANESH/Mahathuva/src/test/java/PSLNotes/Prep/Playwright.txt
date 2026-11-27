@@ -1,0 +1,17 @@
+Playwright
+→ locators
+→ assertions
+→ waits/auto-waiting
+→ browser/context/page
+→ fixtures
+→ hooks
+→ Page Object Model
+→ data-driven testing
+→ screenshots/videos/traces
+→ parallel execution
+→ configuration
+→ reporting
+→ API testing with Playwright
+→ authentication/session handling
+→ framework architecture
+→ CI/CD

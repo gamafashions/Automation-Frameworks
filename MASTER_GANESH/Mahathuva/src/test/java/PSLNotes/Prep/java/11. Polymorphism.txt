@@ -1,0 +1,49 @@
+Polymorphism:
+
+There are 2 types of polymorphism.
+1. Method Overloading or Compile time polymorphism
+2. Method Overriding or Run time polymorphism
+
+1. Method Overload: Static Polymorphism
+We create a multiple methods with the same name, but providing different parameters. 
+1. Using different data types 
+2. Modifying data type order 
+3. Modifying data type count by increasing/decreasing
+
+For Method Overloading we can say SendKeys & frames:
+In SenKeys- the method name sendKeys is same, but inside the parameter we can pass, String or 
+WebElement and String. It is compile time polymorphism.
+1. WebElement input = driver.findElement(By.id("username"));
+   input.sendKeys("java");
+
+2. Actions action = new Actions(driver);
+   action.sendKeys(input, "java").perform(); 
+   
+In frames - the method name frame is same, but inside the parameter we can pass, WebElement, String or index.
+driver.switchTo.frame(element);
+driver.switchTo.frame("");
+driver.switchTo.frame(1);
+
+
+Keynotes: 
+All methods can be overloaded. (non-static, static, final, abstract, main, constructor)  
+
+2. Method Overriding: Dynamic Polymorphism
+If we are not satisfying with the implementation of superclass, without changing the method signature, 
+we can modify in subclass. Without creating new method in a subclass, we have to use the same method of
+superclass. 
+
+(WebDriver driver = new ChromeDriver(); // Upcasting
+driver.get("https://example.com");     // Method Overriding → Runtime Polymorphism)
+
+Keynotes: 
+All methods cannot be override.  
+we can override only non-static & abstract methods.  
+We cannot override final, static, constructor & main method.  
+
+
+
+
+
+
+ 
